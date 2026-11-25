@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
@@ -31,6 +31,7 @@ const SearchResultsPage = () => {
   const purposeParam = searchParams.get('purpose') || '';
   const minPriceParam = searchParams.get('minPrice') || '';
   const maxPriceParam = searchParams.get('maxPrice') || '';
+  const sortParam = ['VIEWS', 'RATING'].includes(searchParams.get('sort')) ? searchParams.get('sort') : '';
 
   // État local du formulaire de la sidebar
   const [cityInput, setCityInput] = useState(cityParam);
@@ -52,9 +53,11 @@ const SearchResultsPage = () => {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const requestVersion = useRef(0);
 
   // Appel de l'API de recherche lorsque les filtres dans l'URL changent
   const fetchSearchResults = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
     setError(null);
     try {
@@ -64,7 +67,10 @@ const SearchResultsPage = () => {
         purpose: purposeParam,
         minPrice: minPriceParam,
         maxPrice: maxPriceParam,
+        sort: sortParam,
       });
+
+      if (version !== requestVersion.current) return;
 
       if (Array.isArray(data)) {
         setProperties(data);
@@ -72,12 +78,14 @@ const SearchResultsPage = () => {
         setProperties([]);
       }
     } catch (err) {
-      setError(err.message || 'Impossible de récupérer les résultats de recherche.');
-      setProperties([]);
+      if (version === requestVersion.current) {
+        setError(err.message || 'Impossible de récupérer les résultats de recherche.');
+        setProperties([]);
+      }
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, [cityParam, typeParam, purposeParam, minPriceParam, maxPriceParam]);
+  }, [cityParam, typeParam, purposeParam, minPriceParam, maxPriceParam, sortParam]);
 
   useEffect(() => {
     fetchSearchResults();
@@ -93,6 +101,7 @@ const SearchResultsPage = () => {
     if (purposeInput.trim()) newParams.set('purpose', purposeInput.trim().toUpperCase());
     if (minPriceInput) newParams.set('minPrice', minPriceInput);
     if (maxPriceInput) newParams.set('maxPrice', maxPriceInput);
+    if (sortParam) newParams.set('sort', sortParam);
 
     setSearchParams(newParams);
   };
@@ -154,6 +163,19 @@ const SearchResultsPage = () => {
                   </span>
                 )}
               </p>
+            </div>
+
+            <div className="search-sort-control">
+              <label htmlFor="sort-properties">Trier par</label>
+              <select id="sort-properties" className="filter-select" value={sortParam} onChange={(e) => {
+                const params = new URLSearchParams(searchParams);
+                if (e.target.value) params.set('sort', e.target.value); else params.delete('sort');
+                setSearchParams(params);
+              }}>
+                <option value="">Ordre par défaut</option>
+                <option value="VIEWS">Les plus visionnées</option>
+                <option value="RATING">Les mieux notées</option>
+              </select>
             </div>
 
             {activeFiltersCount > 0 && (

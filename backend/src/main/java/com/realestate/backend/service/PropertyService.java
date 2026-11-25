@@ -16,12 +16,17 @@ import com.realestate.backend.repository.AgencyProfileRepository;
 import com.realestate.backend.repository.PropertyRepository;
 import com.realestate.backend.repository.ResidenceRepository;
 import com.realestate.backend.repository.UserRepository;
+import com.realestate.backend.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Comparator;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +36,7 @@ public class PropertyService {
     private final UserRepository userRepository;
     private final ResidenceRepository residenceRepository;
     private final AgencyProfileRepository agencyProfileRepository;
+    private final ReviewRepository reviewRepository;
 
     public List<PropertyDTO> getAllProperties() {
         return propertyRepository.findByVerificationStatusAndIsDeletedFalse(VerificationStatus.VERIFIED).stream()
@@ -219,7 +225,11 @@ public class PropertyService {
                 .toList();
     }
 
-    public List<PropertyDTO> searchProperties(String city, String type, String purpose, BigDecimal minPrice, BigDecimal maxPrice) {
+    @Transactional(readOnly = true)
+    public List<PropertyDTO> searchProperties(String city, String type, String purpose, BigDecimal minPrice, BigDecimal maxPrice, String sort) {
+        String sortKey = sort == null ? "" : sort.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!sortKey.isEmpty() && !sortKey.equals("VIEWS") && !sortKey.equals("RATING"))
+            throw new IllegalArgumentException("Critère de tri invalide.");
         PropertyType propertyType = null;
         if (type != null && !type.trim().isEmpty()) {
             try {
@@ -238,9 +248,24 @@ public class PropertyService {
 
         String searchCity = (city != null && !city.trim().isEmpty()) ? city.trim() : null;
 
-        return propertyRepository.searchProperties(searchCity, propertyType, propertyPurpose, minPrice, maxPrice).stream()
-                .map(DtoMapper::toPropertyDTO)
-                .toList();
+        List<PropertyDTO> results = propertyRepository.searchProperties(searchCity, propertyType, propertyPurpose, minPrice, maxPrice).stream()
+                .map(DtoMapper::toPropertyDTO).collect(Collectors.toCollection(ArrayList::new));
+        if (!results.isEmpty()) {
+            Map<Long, ReviewRepository.PropertyRating> ratings = reviewRepository.summarizeByPropertyIds(results.stream().map(PropertyDTO::getId).toList()).stream()
+                    .collect(Collectors.toMap(ReviewRepository.PropertyRating::getPropertyId, item -> item));
+            for (PropertyDTO property : results) {
+                var rating = ratings.get(property.getId());
+                property.setAverageRating(rating == null ? null : rating.getAverageRating());
+                property.setReviewCount(rating == null ? 0L : rating.getReviewCount());
+            }
+        }
+        if (sortKey.equals("VIEWS")) {
+            results.sort(Comparator.comparing((PropertyDTO p) -> p.getViews() == null ? 0 : p.getViews(), Comparator.reverseOrder()).thenComparing(PropertyDTO::getId));
+        } else if (sortKey.equals("RATING")) {
+            results.sort(Comparator.comparing(PropertyDTO::getAverageRating, Comparator.nullsLast(Comparator.reverseOrder()))
+                    .thenComparing(PropertyDTO::getReviewCount, Comparator.reverseOrder()).thenComparing(PropertyDTO::getId));
+        }
+        return results;
     }
 
     public void hardDeleteProperty(Long id) {

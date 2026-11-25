@@ -260,6 +260,11 @@ const PropertyCard = ({
       <div className="property-body">
         {isClient && error && <p role="alert" className="agency-alert-error">{error}</p>}
         <div className="property-price">{priceDisplay}</div>
+        {property.reviewCount != null && <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: 4 }}>
+          {property.reviewCount > 0 && property.averageRating != null
+            ? `★ ${Number(property.averageRating).toLocaleString('fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} / 5 · ${property.reviewCount} avis`
+            : 'Aucun avis'}
+        </div>}
         <h3 className="property-title" title={property.title}>
           <Link
             to={`/properties/${property.id}`}

@@ -308,6 +308,7 @@ export const searchProperties = async (filters = {}) => {
     if (filters.maxPrice !== undefined && filters.maxPrice !== null && filters.maxPrice !== '') {
       params.maxPrice = filters.maxPrice;
     }
+    if (filters.sort) params.sort = filters.sort;
 
     const response = await api.get('/properties/search', { params });
     return response.data;

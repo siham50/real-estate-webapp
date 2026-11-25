@@ -38,6 +38,8 @@ public class PropertyDTO {
     private boolean isAvailable;
     private boolean archived;
     private Integer views;
+    private Double averageRating;
+    private Long reviewCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private UserSummaryDTO owner;

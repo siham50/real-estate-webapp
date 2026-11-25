@@ -37,9 +37,11 @@ public class PropertyController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String purpose,
             @RequestParam(required = false) BigDecimal minPrice,
-            @RequestParam(required = false) BigDecimal maxPrice
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String sort
     ) {
-        return ResponseEntity.ok(propertyService.searchProperties(city, type, purpose, minPrice, maxPrice));
+        try { return ResponseEntity.ok(propertyService.searchProperties(city, type, purpose, minPrice, maxPrice, sort)); }
+        catch (IllegalArgumentException e) { return ResponseEntity.badRequest().build(); }
     }
 
     @GetMapping("/{id}")
