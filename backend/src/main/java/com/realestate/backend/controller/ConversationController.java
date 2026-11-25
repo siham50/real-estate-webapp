@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/conversations")
@@ -18,19 +19,19 @@ public class ConversationController {
     private final ConversationService conversationService;
 
     @PostMapping
-    public ResponseEntity<ConversationDTO> createOrGetConversation(@RequestBody Conversation conversation) {
+    public ResponseEntity<ConversationDTO> createOrGetConversation(@RequestBody Conversation conversation, Authentication auth) {
         try {
-            ConversationDTO result = conversationService.getOrCreateConversation(conversation);
+            ConversationDTO result = conversationService.getOrCreateConversation(conversation, auth.getName());
             return ResponseEntity.status(HttpStatus.CREATED).body(result);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
-        } catch (RuntimeException e) {
+        } catch (java.util.NoSuchElementException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<ConversationDTO>> getConversationsByUser(@PathVariable Long userId) {
-        return ResponseEntity.ok(conversationService.getConversationsByUserId(userId));
+    public ResponseEntity<List<ConversationDTO>> getConversationsByUser(@PathVariable Long userId, Authentication auth) {
+        return ResponseEntity.ok(conversationService.getConversationsByUserId(userId, auth.getName()));
     }
 }

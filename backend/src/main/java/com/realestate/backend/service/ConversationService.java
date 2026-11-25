@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import org.springframework.security.access.AccessDeniedException;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +23,7 @@ public class ConversationService {
     private final UserRepository userRepository;
     private final PropertyRepository propertyRepository;
 
-    public ConversationDTO getOrCreateConversation(Conversation conversation) {
+    public ConversationDTO getOrCreateConversation(Conversation conversation, String email) {
         Long user1Id = conversation.getResolvedUser1Id();
         Long user2Id = conversation.getResolvedUser2Id();
         Long propertyId = conversation.getResolvedPropertyId();
@@ -30,6 +31,10 @@ public class ConversationService {
         if (user1Id == null || user2Id == null) {
             throw new IllegalArgumentException("Les identifiants user1Id et user2Id sont requis pour créer une conversation");
         }
+
+        User caller = userRepository.findByEmail(email).orElseThrow(() -> new AccessDeniedException("Compte introuvable."));
+        if (!Objects.equals(caller.getId(), user1Id) && !Objects.equals(caller.getId(), user2Id))
+            throw new AccessDeniedException("Vous devez participer à la conversation.");
 
         // Règle métier : Un utilisateur ne peut pas se parler à lui-même
         if (Objects.equals(user1Id, user2Id)) {
@@ -70,7 +75,9 @@ public class ConversationService {
         return DtoMapper.toConversationDTO(saved);
     }
 
-    public List<ConversationDTO> getConversationsByUserId(Long userId) {
+    public List<ConversationDTO> getConversationsByUserId(Long userId, String email) {
+        User caller = userRepository.findByEmail(email).orElseThrow(() -> new AccessDeniedException("Compte introuvable."));
+        if (!Objects.equals(caller.getId(), userId)) throw new AccessDeniedException("Accès refusé.");
         return conversationRepository.findByUserId(userId).stream()
                 .map(DtoMapper::toConversationDTO)
                 .toList();

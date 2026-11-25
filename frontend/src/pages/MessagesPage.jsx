@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getUserConversations } from '../services/api';
@@ -14,6 +14,7 @@ const MessagesPage = () => {
   const [error, setError] = useState(null);
   const [searchFilter, setSearchFilter] = useState('');
   const [selectedConversationId, setSelectedConversationId] = useState(null);
+  const requestVersion = useRef(0);
 
   // Identifiant actif extrait de l'URL ?conversationId=X ou sélection locale
   const urlConversationId = searchParams.get('conversationId');
@@ -22,29 +23,29 @@ const MessagesPage = () => {
     : selectedConversationId;
 
   // Chargement des conversations de l'utilisateur connecté
-  const fetchConversations = useCallback(async () => {
+  const fetchConversations = useCallback(async (background = false) => {
     if (!user?.id) return;
-    setLoading(true);
-    setError(null);
+    const version = ++requestVersion.current;
+    if (!background) { setLoading(true); setError(null); }
     try {
       const data = await getUserConversations(user.id);
+      if (version !== requestVersion.current) return;
       const list = Array.isArray(data) ? data : [];
       setConversations(list);
 
-      // Si aucune conversation n'est encore sélectionnée et pas de paramètre URL, sélectionne la 1ère
-      if (!urlConversationId && list.length > 0) {
-        setSelectedConversationId(list[0].id);
-        setSearchParams({ conversationId: list[0].id });
-      }
     } catch (err) {
-      setError(err.message || 'Erreur lors du chargement des conversations.');
+      if (!background && version === requestVersion.current) setError(err.message || 'Erreur lors du chargement des conversations.');
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, [user?.id, urlConversationId, setSearchParams]);
+  }, [user?.id]);
 
   useEffect(() => {
     fetchConversations();
+    const refresh = () => fetchConversations(true);
+    const interval = setInterval(refresh, 3000);
+    window.addEventListener('urbanet:messages-read', refresh);
+    return () => { ++requestVersion.current; clearInterval(interval); window.removeEventListener('urbanet:messages-read', refresh); };
   }, [fetchConversations]);
 
   // Détermination de l'interlocuteur pour chaque conversation
@@ -160,6 +161,7 @@ const MessagesPage = () => {
                     'Interlocuteur';
                   const isSelected = Number(conv.id) === Number(activeConversationId);
                   const lastMessage = conv.lastMessage || (conv.messages && conv.messages[conv.messages.length - 1]);
+                  const unreadCount = (conv.messages || []).filter(message => !(message.isRead ?? message.read) && Number(message.sender?.id ?? message.senderId) !== Number(user?.id)).length;
 
                   return (
                     <div
@@ -194,9 +196,10 @@ const MessagesPage = () => {
                         )}
 
                         {/* Aperçu du dernier message */}
-                        <p className="conversation-last-preview">
-                          {lastMessage ? lastMessage.content : 'Nouvelle conversation'}
-                        </p>
+                        <div className="conversation-preview-row">
+                          <p className="conversation-last-preview">{lastMessage ? lastMessage.content : 'Nouvelle conversation'}</p>
+                          {unreadCount > 0 && <span className="conversation-unread-badge" aria-label={`${unreadCount} message${unreadCount > 1 ? 's' : ''} non lu${unreadCount > 1 ? 's' : ''}`}>{unreadCount > 5 ? '+5' : unreadCount}</span>}
+                        </div>
                       </div>
                     </div>
                   );

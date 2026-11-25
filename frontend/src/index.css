@@ -6558,6 +6558,32 @@ img {
   margin-bottom: 4px;
 }
 
+.conversation-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.conversation-preview-row .conversation-last-preview {
+  flex: 1;
+  min-width: 0;
+}
+
+.conversation-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
 .conversation-last-preview {
   font-size: 0.82rem;
   color: #64748b;

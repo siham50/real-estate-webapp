@@ -14,6 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.time.LocalDateTime;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
+import com.realestate.backend.entity.enums.Role;
 
 @Service
 @RequiredArgsConstructor
@@ -22,13 +26,16 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
+    private final MessagePolicy messagePolicy;
+    @Value("${urbanet.messaging.client-per-minute:20}") private int perMinute;
+    @Value("${urbanet.messaging.client-per-hour:100}") private int perHour;
 
-    public MessageDTO sendMessage(Message message) {
+    @Transactional
+    public MessageDTO sendMessage(Message message, String email) {
         Long conversationId = message.getResolvedConversationId();
-        Long senderId = message.getResolvedSenderId();
 
-        if (conversationId == null || senderId == null) {
-            throw new IllegalArgumentException("Les identifiants conversationId et senderId sont requis");
+        if (conversationId == null) {
+            throw new IllegalArgumentException("La conversation est requise.");
         }
 
         if (message.getContent() == null || message.getContent().trim().isEmpty()) {
@@ -38,28 +45,43 @@ public class MessageService {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new RuntimeException("Conversation introuvable avec l'id : " + conversationId));
 
-        User sender = userRepository.findById(senderId)
-                .orElseThrow(() -> new RuntimeException("Expéditeur introuvable avec l'id : " + senderId));
+        User sender = userRepository.findByEmailForUpdate(email)
+                .orElseThrow(() -> new AccessDeniedException("Compte introuvable."));
+        Long senderId = sender.getId();
 
         // Vérifier que l'expéditeur fait bien partie de la conversation
         boolean isParticipant = (conversation.getUser1() != null && Objects.equals(conversation.getUser1().getId(), senderId)) ||
                                 (conversation.getUser2() != null && Objects.equals(conversation.getUser2().getId(), senderId));
         if (!isParticipant) {
-            throw new IllegalArgumentException("L'expéditeur ne participe pas à cette conversation");
+            throw new AccessDeniedException("Accès à cette conversation refusé.");
         }
 
-        message.setConversation(conversation);
-        message.setSender(sender);
-        message.setRead(false);
+        String content = message.getContent().trim();
+        if (content.length() > 4000) throw new IllegalArgumentException("Le message ne peut pas dépasser 4 000 caractères.");
+        if (sender.getRole() == Role.CLIENT) {
+            LocalDateTime now = LocalDateTime.now();
+            if (messageRepository.countBySenderIdAndTimestampAfter(senderId, now.minusMinutes(1)) >= perMinute)
+                throw new MessageRateLimitException("Limite de messages atteinte. Réessayez dans une minute.");
+            if (messageRepository.countBySenderIdAndTimestampAfter(senderId, now.minusHours(1)) >= perHour)
+                throw new MessageRateLimitException("Limite de messages atteinte. Réessayez plus tard.");
+        }
+        if (messagePolicy.containsSensitiveContent(content))
+            throw new IllegalArgumentException("Message non envoyé : ne partagez pas de numéro de carte, mot de passe ou code de vérification.");
 
-        Message saved = messageRepository.save(message);
+        Message saved = messageRepository.save(Message.builder().conversation(conversation).sender(sender).content(content).isRead(false).build());
         return DtoMapper.toMessageDTO(saved);
     }
 
-    public List<MessageDTO> getMessagesByConversationId(Long conversationId) {
-        // Vérifier existence de la conversation
-        conversationRepository.findById(conversationId)
-                .orElseThrow(() -> new RuntimeException("Conversation introuvable avec l'id : " + conversationId));
+    private Conversation requireParticipant(Long conversationId, String email) {
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation introuvable."));
+        if (!conversation.getUser1().getEmail().equals(email) && !conversation.getUser2().getEmail().equals(email))
+            throw new AccessDeniedException("Accès à cette conversation refusé.");
+        return conversation;
+    }
+
+    @Transactional(readOnly = true)
+    public List<MessageDTO> getMessagesByConversationId(Long conversationId, String email) {
+        requireParticipant(conversationId, email);
 
         return messageRepository.findByConversationIdOrderByTimestampAsc(conversationId).stream()
                 .map(DtoMapper::toMessageDTO)
@@ -67,17 +89,20 @@ public class MessageService {
     }
 
     @Transactional
-    public void markMessagesAsRead(Long conversationId) {
-        // Vérifier existence de la conversation
-        conversationRepository.findById(conversationId)
-                .orElseThrow(() -> new RuntimeException("Conversation introuvable avec l'id : " + conversationId));
+    public void markMessagesAsRead(Long conversationId, String email, Long throughId) {
+        requireParticipant(conversationId, email);
 
         List<Message> unreadMessages = messageRepository.findByConversationIdAndIsReadFalse(conversationId);
         if (!unreadMessages.isEmpty()) {
             for (Message msg : unreadMessages) {
-                msg.setRead(true);
+                if (!msg.getSender().getEmail().equals(email) && (throughId == null || msg.getId() <= throughId)) msg.setRead(true);
             }
             messageRepository.saveAll(unreadMessages);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public long countUnreadConversations(String email) {
+        return messageRepository.countUnreadConversations(email);
     }
 }

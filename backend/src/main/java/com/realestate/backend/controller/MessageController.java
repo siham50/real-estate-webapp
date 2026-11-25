@@ -3,12 +3,15 @@ package com.realestate.backend.controller;
 import com.realestate.backend.dto.MessageDTO;
 import com.realestate.backend.entity.Message;
 import com.realestate.backend.service.MessageService;
+import com.realestate.backend.service.MessageRateLimitException;
+import org.springframework.security.core.Authentication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -17,33 +20,38 @@ public class MessageController {
 
     private final MessageService messageService;
 
+    @GetMapping("/unread-conversations/count")
+    public Map<String, Long> countUnreadConversations(Authentication auth) {
+        return Map.of("count", messageService.countUnreadConversations(auth.getName()));
+    }
+
     @PostMapping
-    public ResponseEntity<MessageDTO> sendMessage(@RequestBody Message message) {
+    public ResponseEntity<?> sendMessage(@RequestBody Message message, Authentication auth) {
         try {
-            MessageDTO created = messageService.sendMessage(message);
+            MessageDTO created = messageService.sendMessage(message, auth.getName());
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (MessageRateLimitException e) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", e.getMessage()));
         }
     }
 
     @GetMapping("/conversation/{conversationId}")
-    public ResponseEntity<List<MessageDTO>> getMessagesByConversation(@PathVariable Long conversationId) {
+    public ResponseEntity<List<MessageDTO>> getMessagesByConversation(@PathVariable Long conversationId, Authentication auth) {
         try {
-            return ResponseEntity.ok(messageService.getMessagesByConversationId(conversationId));
-        } catch (RuntimeException e) {
+            return ResponseEntity.ok(messageService.getMessagesByConversationId(conversationId, auth.getName()));
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
 
     @PatchMapping("/conversation/{conversationId}/read")
-    public ResponseEntity<Void> markMessagesAsRead(@PathVariable Long conversationId) {
+    public ResponseEntity<Void> markMessagesAsRead(@PathVariable Long conversationId, @RequestParam(required = false) Long throughId, Authentication auth) {
         try {
-            messageService.markMessagesAsRead(conversationId);
+            messageService.markMessagesAsRead(conversationId, auth.getName(), throughId);
             return ResponseEntity.ok().build();
-        } catch (RuntimeException e) {
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }

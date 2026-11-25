@@ -71,7 +71,10 @@ public class UserController {
     }
 
     @PutMapping("/{id}/profile")
-    public ResponseEntity<?> updateProfile(@PathVariable Long id, @RequestBody UpdateProfileDTO dto) {
+    public ResponseEntity<?> updateProfile(@PathVariable Long id, @RequestBody UpdateProfileDTO dto, Authentication authentication) {
+        if (!userService.findUserById(id).getEmail().equals(authentication.getName())) {
+            throw new org.springframework.security.access.AccessDeniedException("Accès refusé.");
+        }
         try {
             return ResponseEntity.ok(userService.updateProfile(id, dto));
         } catch (RuntimeException e) {

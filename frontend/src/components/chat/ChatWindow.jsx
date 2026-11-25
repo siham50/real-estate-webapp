@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getConversationMessages, sendMessage } from '../../services/api';
+import { getConversationMessages, markConversationRead, sendMessage } from '../../services/api';
 
 const ChatWindow = ({ conversationId, currentUser, conversation }) => {
   const [messages, setMessages] = useState([]);
@@ -7,6 +7,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const [sendError, setSendError] = useState('');
 
   const messagesEndRef = useRef(null);
 
@@ -36,6 +37,11 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
         if (isMounted) {
           setMessages(Array.isArray(data) ? data : []);
           setError(null);
+          const unreadReceived = Array.isArray(data) ? data.filter(message => !(message.isRead ?? message.read) && Number(message.sender?.id ?? message.senderId) !== Number(currentUser?.id)) : [];
+          if (!document.hidden && unreadReceived.length) {
+            const throughId = Math.max(...unreadReceived.map(message => Number(message.id)));
+            try { await markConversationRead(conversationId, throughId); } catch { /* Le prochain rafraîchissement réessaiera. */ }
+          }
         }
       } catch (err) {
         if (isMounted && showSpinner) {
@@ -58,7 +64,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
       isMounted = false;
       clearInterval(intervalId);
     };
-  }, [conversationId]);
+  }, [conversationId, currentUser?.id]);
 
   // Défilement automatique vers le dernier message
   useEffect(() => {
@@ -74,6 +80,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
     if (!trimmed || sending || !conversationId || !currentUser?.id) return;
 
     setSending(true);
+    setSendError('');
     setNewMessage('');
 
     // Ajout optimiste immédiat dans le state local
@@ -101,10 +108,9 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
         prev.map((msg) => (msg.id === tempId ? savedMessage : msg))
       );
     } catch (err) {
-      console.error("Erreur lors de l'envoi du message:", err);
-      // En cas d'échec, recharger les messages réels du serveur
-      const refreshed = await getConversationMessages(conversationId);
-      setMessages(Array.isArray(refreshed) ? refreshed : []);
+      setMessages(prev => prev.filter(msg => msg.id !== tempId));
+      setNewMessage(previous => previous || trimmed);
+      setSendError(err.message || "Impossible d'envoyer le message.");
     } finally {
       setSending(false);
     }
@@ -197,6 +203,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
       </div>
 
       {/* Zone de saisie en bas */}
+      {sendError && <div role="alert" className="agency-alert-error" style={{ margin: '8px 16px' }}>{sendError}</div>}
       <form onSubmit={handleSend} className="chat-input-container">
         <input
           type="text"
@@ -205,6 +212,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
           onChange={(e) => setNewMessage(e.target.value)}
           disabled={loading || sending}
           className="chat-input-field"
+          maxLength={4000}
         />
         <button
           type="submit"
