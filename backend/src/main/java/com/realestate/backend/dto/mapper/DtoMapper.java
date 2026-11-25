@@ -119,6 +119,7 @@ public class DtoMapper {
                 .verificationStatus(residence.getVerificationStatus())
                 .views(residence.getViews() != null ? residence.getViews() : 0)
                 .owner(toUserSummaryDTO(residence.getOwner()))
+                .archived(residence.isArchived())
                 .images(residence.getImages() != null
                         ? residence.getImages().stream()
                                 .sorted((img1, img2) -> Boolean.compare(img2.isPrimary(), img1.isPrimary()))
@@ -167,6 +168,7 @@ public class DtoMapper {
                 .createdAt(property.getCreatedAt())
                 .updatedAt(property.getUpdatedAt())
                 .owner(toUserSummaryDTO(property.getOwner()))
+                .archived(property.isArchived())
                 .residence(toResidenceSummaryDTO(property.getResidence()))
                 .documentUrl(property.getDocumentUrl())
                 .documents(property.getDocuments() != null
@@ -262,6 +264,9 @@ public class DtoMapper {
                 .reportedUserId(report.getReportedUser() != null ? report.getReportedUser().getId() : null)
                 .reporter(toUserSummaryDTO(report.getReporter()))
                 .reportedUser(toUserSummaryDTO(report.getReportedUser()))
+                .propertyId(report.getPropertyId())
+                .residenceId(report.getResidenceId())
+                .listingTitle(report.getListingTitle())
                 .reason(report.getReason())
                 .status(report.getStatus())
                 .createdAt(report.getCreatedAt())

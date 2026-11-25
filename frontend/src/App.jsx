@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { FavoritesProvider } from './context/FavoritesContext';
 import HomePage from './pages/HomePage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import PropertyDetailsPage from './pages/PropertyDetailsPage';
@@ -23,6 +24,7 @@ import ScrollToTop from './components/utils/ScrollToTop';
 function App() {
   return (
     <AuthProvider>
+      <FavoritesProvider>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -87,6 +89,7 @@ function App() {
           <Route path="reports" element={<AdminReports />} />
         </Route>
       </Routes>
+      </FavoritesProvider>
     </AuthProvider>
   );
 }

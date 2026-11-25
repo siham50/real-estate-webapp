@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
+import { useFavorites } from '../context/FavoritesContext';
 
 export const TYPE_TRANSLATIONS = {
   VILLA: 'Villa',
@@ -53,12 +54,12 @@ const formatPrice = (price, purpose) => {
 
 const PropertyCard = ({
   property,
-  isFav = false,
-  onToggleFav,
   residenceName,
   showTypeTag = true,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { favorites, isClient, toggle, pending, error } = useFavorites();
+  const isFav = favorites.some(item => item.id === property?.id);
 
   if (!property) return null;
 
@@ -226,16 +227,18 @@ const PropertyCard = ({
         </div>
 
         {/* Bouton Favoris */}
-        {onToggleFav && (
+        {isClient && (
           <button
             type="button"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              onToggleFav(property.id);
+              toggle(property);
             }}
             className={`property-fav-btn ${isFav ? 'is-active' : ''}`}
-            aria-label="Ajouter aux favoris"
+            disabled={pending.includes(property.id)}
+            aria-label={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            aria-pressed={isFav}
           >
             <svg
               width="16"
@@ -255,6 +258,7 @@ const PropertyCard = ({
 
       {/* Card Body */}
       <div className="property-body">
+        {isClient && error && <p role="alert" className="agency-alert-error">{error}</p>}
         <div className="property-price">{priceDisplay}</div>
         <h3 className="property-title" title={property.title}>
           <Link

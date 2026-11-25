@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/reports")
@@ -19,12 +21,12 @@ public class ReportController {
     private final ReportService reportService;
 
     @PostMapping
-    public ResponseEntity<ReportDTO> createReport(@RequestBody ReportDTO reportDTO) {
+    public ResponseEntity<?> createReport(@RequestBody ReportDTO reportDTO, Authentication authentication) {
         try {
-            ReportDTO created = reportService.createReport(reportDTO);
+            ReportDTO created = reportService.createListingReport(reportDTO, authentication.getName());
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }

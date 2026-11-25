@@ -104,7 +104,6 @@ const FeaturedProperties = ({ filterResidenceId }) => {
   const [residenceMap, setResidenceMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('ALL'); // 'ALL', 'SALE', 'RENT', 'VILLA', 'APARTMENT'
-  const [favorites, setFavorites] = useState({});
   const [selectedProperty, setSelectedProperty] = useState(null);
 
   useEffect(() => {
@@ -131,13 +130,13 @@ const FeaturedProperties = ({ filterResidenceId }) => {
           if (nonDeleted.length > 0) {
             setProperties(nonDeleted);
           } else {
-            setProperties(DEFAULT_PROPERTIES);
+            setProperties([]);
           }
         } else {
-          setProperties(DEFAULT_PROPERTIES);
+          setProperties([]);
         }
       } catch (err) {
-        setProperties(DEFAULT_PROPERTIES);
+        setProperties([]);
       } finally {
         setLoading(false);
       }
@@ -146,9 +145,6 @@ const FeaturedProperties = ({ filterResidenceId }) => {
     fetchAllData();
   }, []);
 
-  const toggleFavorite = (id) => {
-    setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const formatPrice = (price, purpose) => {
     if (!price) return 'Prix sur demande';
@@ -294,8 +290,6 @@ const FeaturedProperties = ({ filterResidenceId }) => {
               <PropertyCard
                 key={item.id}
                 property={item}
-                isFav={Boolean(favorites[item.id])}
-                onToggleFav={toggleFavorite}
                 residenceName={getResidenceName(item)}
               />
             ))}

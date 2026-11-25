@@ -54,6 +54,9 @@ public class BookingService {
         Property property = propertyRepository.findById(propertyId)
                 .orElseThrow(() -> new IllegalArgumentException("Propriété introuvable avec l'id : " + propertyId));
 
+        if (property.isArchived() || property.isDeleted() || !property.isAvailable())
+            throw new IllegalStateException("Cette annonce n'est plus disponible.");
+
         Availability availability = availabilityRepository.findById(availabilityId)
                 .orElseThrow(() -> new IllegalArgumentException("Créneau introuvable avec l'id : " + availabilityId));
 

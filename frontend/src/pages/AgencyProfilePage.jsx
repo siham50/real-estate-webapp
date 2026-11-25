@@ -47,7 +47,7 @@ const AgencyProfilePage = () => {
             </div>
 
             {/* Right: Statut Agence */}
-            <div className="profile-card">
+            <div className="profile-card profile-card-fit">
               <div className="profile-card-header">
                 <div className="card-icon-badge">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

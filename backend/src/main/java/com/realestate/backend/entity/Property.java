@@ -85,6 +85,10 @@ public class Property {
     @Column(name = "is_deleted", nullable = false)
     private boolean isDeleted = false;
 
+    @Builder.Default
+    @Column(name = "is_archived", nullable = false, columnDefinition = "boolean default false")
+    private boolean archived = false;
+
     @JsonProperty("isAvailable")
     @Builder.Default
     @Column(name = "is_available", nullable = false)

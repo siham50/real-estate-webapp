@@ -63,6 +63,10 @@ public class Residence {
     @Column(name = "is_deleted", nullable = false)
     private boolean isDeleted = false;
 
+    @Builder.Default
+    @Column(name = "is_archived", nullable = false, columnDefinition = "boolean default false")
+    private boolean archived = false;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "verification_status", nullable = false)
     @Builder.Default

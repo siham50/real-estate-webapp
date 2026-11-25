@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -98,7 +99,7 @@ const LoginPage = () => {
 
           <div className="form-group">
             <label htmlFor="password">Mot de passe</label>
-            <input
+            <PasswordInput
               id="password"
               type="password"
               required

@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { getAllPropertiesAdmin, togglePropertyAvailability, hardDeleteProperty } from '../../services/api';
+import { useSearchParams } from 'react-router-dom';
+import { getAllPropertiesAdmin, getAllResidencesAdmin, getModerationActions, showPropertyAdmin, toggleResidenceAvailabilityAdmin, moderateListing } from '../../services/api';
+import { getImageUrl } from '../../utils/imageUtils';
+import ModerationReasonModal from './ModerationReasonModal';
 
 const AdminProperties = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selected, setSelected] = useState(null);
+  const [moderation, setModeration] = useState(null);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('ALL');
@@ -11,14 +17,27 @@ const AdminProperties = () => {
 
   const fetchProperties = async () => {
     setLoading(true);
-    setFeedback({ type: '', message: '' });
     try {
-      const data = await getAllPropertiesAdmin();
-      if (Array.isArray(data)) {
-        setProperties(data);
-      } else {
-        setProperties([]);
+      const [data, residences, actions] = await Promise.all([getAllPropertiesAdmin(), getAllResidencesAdmin(), getModerationActions()]);
+      const latest = new Map();
+      for (const action of actions) {
+        const key = `${action.targetType}-${action.targetId}`;
+        if (!latest.has(key)) latest.set(key, action);
       }
+      const listings = [
+        ...(Array.isArray(data) ? data.map(p => ({ ...p, listingType: 'property' })) : []),
+        ...(Array.isArray(residences) ? residences.map(r => ({ ...r, title: r.name, listingType: 'residence' })) : []),
+      ].map(p => {
+        const action = latest.get(`${p.listingType.toUpperCase()}-${p.id}`);
+        return { ...p, moderationReason: !p.isAvailable && action?.action === 'HIDE' ? action.reason : null };
+      });
+      const existing = new Set(listings.map(p => `${p.listingType.toUpperCase()}-${p.id}`));
+      for (const [key, action] of latest) {
+        if ((action.targetType === 'PROPERTY' || action.targetType === 'RESIDENCE') && action.action === 'DELETE' && !existing.has(key)) {
+          listings.push({ id: action.targetId, title: action.targetName || `Annonce #${action.targetId} (nom indisponible)`, listingType: action.targetType.toLowerCase(), isDeleted: true, permanentlyDeleted: true, moderationReason: action.reason });
+        }
+      }
+      setProperties(listings);
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -33,14 +52,29 @@ const AdminProperties = () => {
     fetchProperties();
   }, []);
 
-  const handleToggle = async (id) => {
-    setActionLoading(id);
+  useEffect(() => {
+    if (loading || !searchParams.get('id')) return;
+    const target = properties.find(p => String(p.id) === searchParams.get('id') && p.listingType === searchParams.get('type'));
+    if (target) {
+      setFilterStatus('ALL');
+      setSearchQuery('');
+      setSelected(target);
+    } else {
+      setFeedback({ type: 'error', message: "L'annonce signalée est introuvable ou a été supprimée définitivement." });
+    }
+    setSearchParams({}, { replace: true });
+  }, [loading, properties, searchParams, setSearchParams]);
+
+  const handleToggle = async (listing) => {
+    const { id, listingType } = listing;
+    setActionLoading(`${listingType}-${id}`);
     setFeedback({ type: '', message: '' });
     try {
-      await togglePropertyAvailability(id);
+      if (listingType === 'residence') await toggleResidenceAvailabilityAdmin(id);
+      else await showPropertyAdmin(id);
       setFeedback({
         type: 'success',
-        message: `La visibilité du bien #${id} a été modifiée avec succès.`,
+        message: `La visibilité ${listingType === 'residence' ? 'de la résidence' : 'du bien'} #${id} a été modifiée avec succès.`,
       });
       // Recharger la liste comme demandé
       await fetchProperties();
@@ -54,19 +88,15 @@ const AdminProperties = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      `Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT le bien #${id} ? Cette action est irréversible.`
-    );
-    if (!confirmed) return;
-
-    setActionLoading(id);
+  const handleModeration = async (listing, action, reason) => {
+    const { id, listingType } = listing;
+    setActionLoading(`${listingType}-${id}`);
     setFeedback({ type: '', message: '' });
     try {
-      await hardDeleteProperty(id);
+      await moderateListing(listingType, id, action, reason);
       setFeedback({
         type: 'success',
-        message: `Le bien #${id} a été définitivement supprimé.`,
+        message: action === 'hide' ? `L'annonce #${id} a été masquée.` : `L'annonce #${id} a été supprimée définitivement.`,
       });
       // Recharger la liste comme demandé
       await fetchProperties();
@@ -110,7 +140,7 @@ const AdminProperties = () => {
         <div>
           <h2 className="admin-view-title">Gestion des Annonces</h2>
           <p className="admin-view-subtitle">
-            Supervisez les biens immobiliers, gérez leur visibilité ou supprimez définitivement les annonces frauduleuses.
+            Consultez les biens et résidences et gérez les annonces immobilières.
           </p>
         </div>
       </div>
@@ -195,6 +225,7 @@ const AdminProperties = () => {
                 <th>Propriétaire</th>
                 <th>Ville</th>
                 <th>Statut</th>
+                <th>Motif de modération</th>
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
@@ -204,14 +235,15 @@ const AdminProperties = () => {
                   `${p.owner?.firstName || ''} ${p.owner?.lastName || ''}`.trim() ||
                   p.owner?.email ||
                   '—';
-                const isProcessing = actionLoading === p.id;
+                const isProcessing = actionLoading === `${p.listingType}-${p.id}`;
 
                 return (
-                  <tr key={p.id}>
+                  <tr key={`${p.listingType}-${p.id}`}>
                     <td className="user-cell-id">#{p.id}</td>
                     <td>
                       <div className="property-title-cell">
                         <span className="user-fullname">{p.title || 'Sans titre'}</span>
+                        <span className="property-price-hint">{p.listingType === 'residence' ? 'Résidence' : 'Bien'}</span>
                         {p.price && (
                           <span className="property-price-hint">
                             {Number(p.price).toLocaleString('fr-FR')} MAD
@@ -230,13 +262,15 @@ const AdminProperties = () => {
                         <span className="badge badge-warning">Masqué</span>
                       )}
                     </td>
+                    <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{p.moderationReason || (!p.isAvailable || p.isDeleted ? 'Aucun motif enregistré' : '—')}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      {!p.permanentlyDeleted && <button type="button" className="btn-action btn-secondary" onClick={() => setSelected(p)}>Voir les détails</button>}
                       {/* Bouton Masquer / Afficher (orange) */}
                       {!p.isDeleted && (
                         <button
                           type="button"
                           className="btn-action btn-warning"
-                          onClick={() => handleToggle(p.id)}
+                          onClick={() => p.isAvailable ? setModeration({ listing: p, action: 'hide' }) : handleToggle(p)}
                           disabled={isProcessing}
                           title={p.isAvailable ? 'Masquer cette annonce' : 'Rendre cette annonce visible'}
                         >
@@ -245,15 +279,15 @@ const AdminProperties = () => {
                       )}
 
                       {/* Bouton Supprimer Définitivement (rouge) */}
-                      <button
+                      {!p.permanentlyDeleted && <button
                         type="button"
                         className="btn-action btn-danger"
-                        onClick={() => handleDelete(p.id)}
+                        onClick={() => setModeration({ listing: p, action: 'delete' })}
                         disabled={isProcessing}
                         title="Supprimer définitivement cette annonce"
                       >
                         {isProcessing ? '...' : 'Supprimer Définitivement'}
-                      </button>
+                      </button>}
                     </td>
                   </tr>
                 );
@@ -262,6 +296,28 @@ const AdminProperties = () => {
           </table>
         )}
       </div>
+      {moderation && <ModerationReasonModal title={moderation.action === 'hide' ? 'Masquer cette annonce' : 'Supprimer définitivement cette annonce'} description={moderation.action === 'delete' ? (moderation.listing.listingType === 'residence' ? 'Cette action est irréversible. Les biens associés seront conservés et détachés de la résidence.' : 'Cette action est irréversible.') : `Annonce : ${moderation.listing.title}`} onCancel={() => setModeration(null)} onConfirm={(reason) => { const { listing, action } = moderation; setModeration(null); handleModeration(listing, action, reason); }} />}
+      {selected && (
+        <div className="agency-modal-overlay" onClick={() => setSelected(null)}>
+          <div className="agency-modal-card" role="dialog" aria-modal="true" aria-labelledby="listing-details-title" onClick={e => e.stopPropagation()} style={{ maxHeight: '90vh', overflowY: 'auto', width: 'min(680px, 95vw)' }}>
+            <div className="agency-modal-header">
+              <h2 id="listing-details-title" className="agency-modal-title">{selected.title || 'Annonce sans titre'}</h2>
+              <button type="button" className="agency-modal-close" aria-label="Fermer" onClick={() => setSelected(null)}>×</button>
+            </div>
+            <div style={{ padding: '20px 28px' }}>
+              <p><strong>Type :</strong> {selected.listingType === 'residence' ? 'Résidence' : 'Bien immobilier'}</p>
+              <p><strong>Adresse :</strong> {[selected.address, selected.city].filter(Boolean).join(', ') || 'Non renseignée'}</p>
+              <p><strong>Propriétaire :</strong> {`${selected.owner?.firstName || ''} ${selected.owner?.lastName || ''}`.trim() || selected.owner?.email || 'Non renseigné'}</p>
+              {selected.price != null && <p><strong>Prix :</strong> {Number(selected.price).toLocaleString('fr-FR')} MAD</p>}
+              {selected.surfaceArea != null && <p><strong>Surface :</strong> {selected.surfaceArea} m²</p>}
+              {selected.type && <p><strong>Catégorie :</strong> {selected.type}</p>}
+              <p><strong>Description :</strong> {selected.description || 'Non renseignée'}</p>
+              <h3>Images</h3>
+              {selected.images?.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>{selected.images.map((img, index) => <img key={img.id || index} src={getImageUrl(img.imageUrl)} alt={`${selected.title || 'Annonce'} — image ${index + 1}`} style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 8 }} />)}</div> : <p>Aucune image disponible.</p>}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -129,7 +129,8 @@ const ClientProfilePage = () => {
               <EditProfileForm onProfileUpdated={(updated) => updateUserState(updated)} />
             </div>
 
-            {/* Right: Vérification d'identité */}
+            {/* Right: Vérification d'identité et favoris */}
+            <div className="profile-side-column">
             <div className="profile-card">
               <div className="profile-card-header">
                 <div className="card-icon-badge">
@@ -291,6 +292,17 @@ const ClientProfilePage = () => {
                   </form>
                 )}
               </div>
+            </div>
+            <div className="action-card profile-favorites-card">
+              <div className="action-card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+              </div>
+              <div className="action-card-content">
+                <h3 className="action-card-title">Mes favoris</h3>
+                <p className="action-card-desc">Retrouvez les biens que vous avez enregistrés.</p>
+                <Link to="/client/dashboard?tab=favorites" className="action-card-link">Voir mes favoris →</Link>
+              </div>
+            </div>
             </div>
           </div>
 

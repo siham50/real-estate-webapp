@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createReport } from '../../services/api';
 
-const ReportModal = ({ property, user, onClose }) => {
+const ReportModal = ({ property, user, onClose, isResidence = false }) => {
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -42,6 +42,7 @@ const ReportModal = ({ property, user, onClose }) => {
       await createReport({
         reporterId: user.id,
         reportedUserId: reportedUserId,
+        ...(isResidence ? { residenceId: property.id } : { propertyId: property.id }),
         reason: reason.trim(),
       });
       setSuccess(true);
@@ -143,7 +144,7 @@ const ReportModal = ({ property, user, onClose }) => {
               }}
             >
               Vous êtes sur le point de signaler le bien{' '}
-              <strong>"{property?.title || 'cette annonce'}"</strong>.
+              <strong>"{property?.title || property?.name || 'cette annonce'}"</strong>.
             </p>
 
             {error && (

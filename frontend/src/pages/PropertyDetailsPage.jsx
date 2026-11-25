@@ -14,6 +14,7 @@ import PropertyMap from '../components/property/PropertyMap';
 import LoanCalculator from '../components/property/LoanCalculator';
 import ContactOwnerButton from '../components/property/ContactOwnerButton';
 import ReportModal from '../components/property/ReportModal';
+import { useFavorites } from '../context/FavoritesContext';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 import {
   DEFAULT_PROPERTIES,
@@ -29,6 +30,7 @@ const PropertyDetailsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated } = useAuth();
+  const { favorites, isClient, toggle: toggleFavorite, pending: pendingFavorites, error: favoritesError } = useFavorites();
   const userRole = String(user?.role || '').toUpperCase();
   const isAgency = userRole === 'PROFESSIONAL' || userRole === 'AGENCE';
   const isAdmin = userRole === 'ADMIN';
@@ -76,37 +78,7 @@ const PropertyDetailsPage = () => {
           setProperty(data);
         }
       } catch (err) {
-        // En cas d'échec ou 404 (ex: propriétés mock 1, 2, 3), recherche dans DEFAULT_PROPERTIES
-        const fallback = DEFAULT_PROPERTIES.find(
-          (p) => String(p.id) === String(id)
-        );
-        if (fallback && isMounted) {
-          setProperty({
-            id: fallback.id,
-            title: fallback.title,
-            description: fallback.description,
-            price: fallback.price,
-            city: fallback.location?.split(',')[1]?.trim() || 'Casablanca',
-            address: fallback.location?.split(',')[0]?.trim() || '',
-            type: fallback.type || 'VILLA',
-            purpose: fallback.purpose || 'SALE',
-            surfaceArea: parseInt(fallback.area, 10) || 200,
-            latitude: fallback.latitude || 33.5731,
-            longitude: fallback.longitude || -7.5898,
-            image: fallback.image,
-            owner: {
-              id: 1,
-              firstName: fallback.agency || 'Atlas',
-              lastName: 'Immobilier',
-              email: 'contact@urbanet.immo',
-              role: 'PROFESSIONAL',
-            },
-          });
-        } else if (isMounted) {
-          setPropertyError(
-            err.message || "Impossible de charger les détails de cette propriété."
-          );
-        }
+        if (isMounted) setPropertyError(err.message || "Impossible de charger les détails de cette propriété.");
       } finally {
         if (isMounted) setLoadingProperty(false);
       }
@@ -216,14 +188,14 @@ const PropertyDetailsPage = () => {
 
   // Vérifie si l'utilisateur connecté peut signaler l'annonce (connecté et non-propriétaire)
   const canReport = useMemo(() => {
-    if (!isAuthenticated || !user?.id || !property) return false;
+    if (!isAuthenticated || userRole !== 'CLIENT' || !user?.id || !property) return false;
     const realOwnerId =
       property.owner?.id ||
       property.ownerId ||
       (typeof property.owner === 'number' ? property.owner : null);
     if (!realOwnerId) return false;
     return user.id !== realOwnerId;
-  }, [isAuthenticated, user, property]);
+  }, [isAuthenticated, user, userRole, property]);
 
   // Image d'affichage principale (priorité absolue à isPrimary === true)
   const propertyHeroImage = useMemo(() => {
@@ -425,6 +397,15 @@ const PropertyDetailsPage = () => {
                   </div>
 
                   <h1 className="property-details-title">{property.title}</h1>
+
+                  {isClient && <div style={{ marginTop: 12 }}><button type="button" className="agency-btn-refresh" disabled={pendingFavorites.includes(property.id)} onClick={() => toggleFavorite(property)} aria-pressed={favorites.some(item => item.id === property.id)}>{favorites.some(item => item.id === property.id) ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris'}</button></div>}
+                  {isClient && favoritesError && <p role="alert" className="agency-alert-error">{favoritesError}</p>}
+
+                  {canReport && (
+                    <button type="button" className="agency-btn-cancel" onClick={() => setIsReportModalOpen(true)} style={{ margin: '12px 0' }}>
+                      🚩 Signaler cette annonce
+                    </button>
+                  )}
 
                   <div className="property-details-location-row">
                     <svg
@@ -711,67 +692,6 @@ const PropertyDetailsPage = () => {
                   )}
                 </div>
 
-                {/* Bouton discret de signalement d'annonce */}
-                {canReport && (
-                  <div
-                    className="report-ad-container"
-                    style={{
-                      marginTop: '20px',
-                      padding: '14px 18px',
-                      background: '#f8fafc',
-                      borderRadius: '12px',
-                      border: '1px solid #e2e8f0',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: '10px',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        color: '#64748b',
-                        fontSize: '0.88rem',
-                      }}
-                    >
-                      <span>Vous avez constaté un problème avec cette annonce ?</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsReportModalOpen(true)}
-                      style={{
-                        background: 'transparent',
-                        border: '1px solid #cbd5e1',
-                        color: '#64748b',
-                        padding: '6px 14px',
-                        borderRadius: '6px',
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        transition: 'all 0.2s ease',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.color = '#ef4444';
-                        e.currentTarget.style.borderColor = '#ef4444';
-                        e.currentTarget.style.background = 'rgba(239, 68, 68, 0.06)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.color = '#64748b';
-                        e.currentTarget.style.borderColor = '#cbd5e1';
-                        e.currentTarget.style.background = 'transparent';
-                      }}
-                    >
-                      <span role="img" aria-label="signaler">🚩</span>
-                      <span>Signaler cette annonce</span>
-                    </button>
-                  </div>
-                )}
               </div>
 
               {/* Colonne Droite : Widget de Réservation de Visite */}

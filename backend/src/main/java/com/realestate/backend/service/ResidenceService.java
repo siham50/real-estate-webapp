@@ -25,9 +25,13 @@ public class ResidenceService {
     private final UserRepository userRepository;
     private final AgencyProfileRepository agencyProfileRepository;
 
+    public List<ResidenceDTO> getAllResidencesForAdmin() {
+        return residenceRepository.findAll().stream().map(DtoMapper::toResidenceDTO).toList();
+    }
+
     public List<ResidenceDTO> getAllResidences() {
         return residenceRepository.findByVerificationStatusAndIsDeletedFalse(VerificationStatus.VERIFIED).stream()
-                .filter(r -> !r.isDeleted() && r.isAvailable() && r.getVerificationStatus() == VerificationStatus.VERIFIED)
+                .filter(r -> !r.isDeleted() && !r.isArchived() && r.isAvailable() && r.getVerificationStatus() == VerificationStatus.VERIFIED)
                 .map(DtoMapper::toResidenceDTO)
                 .toList();
     }

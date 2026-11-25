@@ -30,6 +30,7 @@ public class ResidenceDTO {
 
     @JsonProperty("isDeleted")
     private boolean isDeleted;
+    private boolean archived;
 
     private VerificationStatus verificationStatus;
     private Integer views;

@@ -11,6 +11,8 @@ import AgencyAvailabilities from '../components/agency/AgencyAvailabilities';
 import ResidenceFormModal from '../components/ResidenceFormModal';
 import PropertyFormModal from '../components/PropertyFormModal';
 import PropertyReviewsModal from '../components/property/PropertyReviewsModal';
+import PropertyCard from '../components/PropertyCard';
+import { useFavorites } from '../context/FavoritesContext';
 
 // Alias pour PropertyList et ResidenceList
 const PropertyList = AgencyPropertyList;
@@ -18,6 +20,7 @@ const ResidenceList = AgencyResidenceList;
 
 const ClientDashboard = () => {
   const { user } = useAuth();
+  const { favorites, loading: favoritesLoading, error: favoritesError, refresh: refreshFavorites } = useFavorites();
   const location = useLocation();
 
   // Onglet actif : 'properties' ou 'residences'
@@ -44,7 +47,7 @@ const ClientDashboard = () => {
       setShowPropertyModal(true);
     } else if (params.get('tab')) {
       const tabParam = params.get('tab');
-      if (['properties', 'residences', 'bookings', 'availabilities'].includes(tabParam)) {
+      if (['properties', 'residences', 'bookings', 'availabilities', 'favorites'].includes(tabParam)) {
         setActiveTab(tabParam);
       }
     }
@@ -259,6 +262,9 @@ const ClientDashboard = () => {
               <button type="button" className={`agency-tab ${activeTab === 'availabilities' ? 'active' : ''}`} onClick={() => setActiveTab('availabilities')}>
                 Mes disponibilités
               </button>
+              <button type="button" className={`agency-tab ${activeTab === 'favorites' ? 'active' : ''}`} onClick={() => { setActiveTab('favorites'); refreshFavorites(); }}>
+                Mes favoris <span className="agency-tab-count">{favorites.length}</span>
+              </button>
             </div>
 
             {/* Boutons d'action et d'ajout */}
@@ -310,6 +316,7 @@ const ClientDashboard = () => {
                     <PropertyList
                       properties={properties}
                       onDeleted={handlePropertyDeleted}
+                      onUpdated={handlePropertyUpdated}
                       onEdit={(prop) => setEditingProperty(prop)}
                       onViewReviews={(prop) => setSelectedPropertyForReviews(prop)}
                     />
@@ -322,12 +329,18 @@ const ClientDashboard = () => {
                     <ResidenceList
                       residences={residences}
                       onDeleted={handleResidenceDeleted}
+                      onUpdated={handleResidenceUpdated}
                       onEdit={(res) => setEditingResidence(res)}
                     />
                   </div>
                 )}
                 {activeTab === 'bookings' && <AgencyBookings />}
                 {activeTab === 'availabilities' && <AgencyAvailabilities />}
+                {activeTab === 'favorites' && <section>
+                  <h3 className="table-title">Mes favoris</h3>
+                  {favoritesError && <div className="agency-alert-error" role="alert">{favoritesError} <button type="button" onClick={refreshFavorites}>Réessayer</button></div>}
+                  {favoritesLoading ? <p>Chargement de vos favoris...</p> : favorites.length ? <div className="urbanet-properties-grid">{favorites.map(property => <PropertyCard key={property.id} property={property} />)}</div> : !favoritesError && <p>Vous n'avez pas encore de bien favori. Sélectionnez le cœur sur une annonce pour l'ajouter ici.</p>}
+                </section>}
               </>
             )}
           </div>

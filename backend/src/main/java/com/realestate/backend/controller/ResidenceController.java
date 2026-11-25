@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/residences")
@@ -18,6 +19,11 @@ import java.util.Map;
 public class ResidenceController {
 
     private final ResidenceService residenceService;
+
+    @GetMapping("/all")
+    public ResponseEntity<List<ResidenceDTO>> getAllResidencesForAdmin() {
+        return ResponseEntity.ok(residenceService.getAllResidencesForAdmin());
+    }
 
     @GetMapping
     public ResponseEntity<List<ResidenceDTO>> getAllResidences() {
@@ -30,9 +36,11 @@ public class ResidenceController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResidenceDTO> getResidenceById(@PathVariable Long id) {
+    public ResponseEntity<ResidenceDTO> getResidenceById(@PathVariable Long id, Authentication auth) {
         try {
-            return ResponseEntity.ok(residenceService.getResidenceById(id));
+            ResidenceDTO residence = residenceService.getResidenceById(id);
+            if (residence.isArchived() && (auth == null || (!auth.getName().equals(residence.getOwner().getEmail()) && auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))))) return ResponseEntity.notFound().build();
+            return ResponseEntity.ok(residence);
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }

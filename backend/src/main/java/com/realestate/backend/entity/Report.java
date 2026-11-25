@@ -35,6 +35,10 @@ public class Report {
     @Column(name = "reason", columnDefinition = "TEXT", nullable = false)
     private String reason;
 
+    private Long propertyId;
+    private Long residenceId;
+    private String listingTitle;
+
     @Enumerated(EnumType.STRING)
     @Builder.Default
     @Column(name = "status", nullable = false)
