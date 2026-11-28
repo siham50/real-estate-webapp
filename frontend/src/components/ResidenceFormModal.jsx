@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { createResidence, updateResidence, uploadFile } from '../services/api';
+import { createResidence, updateResidence, uploadFile, uploadPanorama } from '../services/api';
+import PanoramaUploadField, { validatePanoramas } from './PanoramaUploadField';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl } from '../utils/imageUtils';
 import LocationPicker from './shared/LocationPicker';
@@ -16,6 +17,7 @@ const EMPTY_FORM = {
 const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = null }) => {
   const { user } = useAuth();
   const isEditing = Boolean(residenceToEdit && residenceToEdit.id);
+  const [panoramas, setPanoramas] = useState([]);
 
   const userRole = String(user?.role || '').toUpperCase();
   const isAgency =
@@ -144,6 +146,7 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    try { await validatePanoramas(panoramas); } catch (err) { setError(err.message || 'Photo 360° invalide.'); return; }
 
     // Document de propriété obligatoire pour les clients uniquement
     if (!isEditing && isClient && selectedDocuments.length === 0) {
@@ -230,7 +233,9 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
       } else {
         payload.verificationStatus = isAgency ? 'VERIFIED' : 'PENDING';
         payload.isAvailable = isAgency;
-        const created = await createResidence(payload);
+        let created = await createResidence(payload);
+        try { for (let i = 0; i < panoramas.length; i++) created = await uploadPanorama('residences', created.id, panoramas[i], i); }
+        catch (err) { window.alert(`La résidence a été créée, mais certaines photos 360° n'ont pas été enregistrées : ${err.message}. Vous pouvez les ajouter depuis Mon espace.`); }
         if (onCreated) {
           onCreated(created);
         }
@@ -429,6 +434,8 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
               </div>
             )}
           </div>
+
+          {!isEditing && <PanoramaUploadField onChange={setPanoramas} />}
 
           {/* 1. Titre Foncier / Documents de propriété (Multi-documents) - Réservé aux clients uniquement */}
           {isClient && (

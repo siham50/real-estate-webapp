@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { createProperty, updateProperty, uploadFile, uploadCin } from '../services/api';
+import { createProperty, updateProperty, uploadFile, uploadCin, uploadPanorama } from '../services/api';
+import PanoramaUploadField, { validatePanoramas } from './PanoramaUploadField';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl } from '../utils/imageUtils';
 import LocationPicker from './shared/LocationPicker';
@@ -35,6 +36,7 @@ const PROPERTY_PURPOSES = [
 const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = false, propertyToEdit = null }) => {
   const { user, updateUserState } = useAuth();
   const isEditing = Boolean(propertyToEdit && propertyToEdit.id);
+  const [panoramas, setPanoramas] = useState([]);
 
   const [formData, setFormData] = useState(() => {
     if (propertyToEdit) {
@@ -173,6 +175,8 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
     e.preventDefault();
     setError('');
 
+    try { await validatePanoramas(panoramas); } catch (err) { setError(err.message || 'Photo 360° invalide.'); return; }
+
     // Le document de propriété est obligatoire lors de la création pour les clients (non requis pour les agences)
     if (!isEditing && isClient && selectedDocuments.length === 0) {
       setError('Au moins un document de propriété (Titre Foncier / Acte) est obligatoire.');
@@ -275,7 +279,9 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
         }
       } else {
         payload.verificationStatus = 'PENDING';
-        const created = await createProperty(payload);
+        let created = await createProperty(payload);
+        try { for (let i = 0; i < panoramas.length; i++) created = await uploadPanorama('properties', created.id, panoramas[i], i); }
+        catch (err) { window.alert(`Le bien a été créé, mais certaines photos 360° n'ont pas été enregistrées : ${err.message}. Vous pouvez les ajouter depuis Mon espace.`); }
         if (onCreated) {
           onCreated(created);
         }
@@ -581,6 +587,8 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
             </div>
           )}
         </div>
+
+        {!isEditing && <PanoramaUploadField onChange={setPanoramas} />}
 
         {/* 1. Titre Foncier / Documents de propriété (Multi-documents) - Réservé aux clients */}
         {isClient && (

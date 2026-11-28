@@ -18,6 +18,9 @@ public class ResidenceDTO {
     private Long id;
     private String name;
     private String description;
+    private String panoramaUrl;
+    private String panoramaUrl2;
+    private String panoramaUrl3;
     private String address;
     private String city;
     private Double latitude;

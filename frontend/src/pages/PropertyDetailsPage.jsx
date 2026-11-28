@@ -14,6 +14,7 @@ import PropertyMap from '../components/property/PropertyMap';
 import LoanCalculator from '../components/property/LoanCalculator';
 import ContactOwnerButton from '../components/property/ContactOwnerButton';
 import ReportModal from '../components/property/ReportModal';
+import PanoramaSection from '../components/PanoramaSection';
 import { useFavorites } from '../context/FavoritesContext';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 import {
@@ -521,6 +522,8 @@ const PropertyDetailsPage = () => {
                     })}
                   </div>
                 )}
+
+                <PanoramaSection urls={[property.panoramaUrl, property.panoramaUrl2, property.panoramaUrl3]} title={property.title} />
 
                 {/* Grille des caractéristiques clés */}
                 <div className="property-specs-grid-cards">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getAllResidences, getAllProperties, incrementResidenceViews } from '../services/api';
 import ResidenceCard from './ResidenceCard';
 import ReportModal from './property/ReportModal';
+import PanoramaSection from './PanoramaSection';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 
@@ -221,6 +222,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                 />
 
                 <div className="residence-modal-info">
+                  <PanoramaSection key={selectedResidence.id} urls={[selectedResidence.panoramaUrl, selectedResidence.panoramaUrl2, selectedResidence.panoramaUrl3]} title={selectedResidence.name} />
                   <h4 className="residence-modal-subtitle">Description du programme</h4>
                   <p className="residence-modal-desc">
                     {selectedResidence.description || 'Ensemble résidentiel haut de gamme développé avec soin par l’agence partenaire.'}

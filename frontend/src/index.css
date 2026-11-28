@@ -1271,6 +1271,15 @@ img {
   gap: 12px;
 }
 
+.panorama-section { margin: 24px 0; }
+.panorama-section h3 { margin: 0 0 6px; color: #0f172a; }
+.panorama-section p { color: #64748b; }
+.panorama-viewer { margin-top: 14px; }
+.panorama-canvas { position: relative; width: 100%; height: clamp(240px, 40vw, 460px); background: #0f172a; border-radius: 12px; overflow: hidden; }
+.panorama-feedback, .panorama-help { font-size: 0.85rem; margin: 8px 0; }
+.panorama-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.panorama-controls button { min-width: 42px; min-height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; color: #0f172a; background: #fff; cursor: pointer; font-size: 1.1rem; }
+
 /* Skeletons */
 .property-skeleton-card {
   height: 380px;

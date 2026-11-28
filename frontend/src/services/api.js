@@ -227,6 +227,18 @@ export const setListingArchived = async (type, id, archived) => {
   catch (error) { throw new Error(error.response?.data?.message || 'Impossible de modifier l’archivage.'); }
 };
 
+export const uploadPanorama = async (type, id, file, slot = 0) => {
+  const form = new FormData();
+  form.append('file', file);
+  try { return (await api.post(`/owner/${type}/${id}/panorama`, form, { params: { slot }, headers: { 'Content-Type': 'multipart/form-data' } })).data; }
+  catch (error) { throw new Error(error.response?.data?.message || "Impossible d'enregistrer la photo 360°."); }
+};
+
+export const removePanorama = async (type, id, slot = 0) => {
+  try { return (await api.delete(`/owner/${type}/${id}/panorama`, { params: { slot } })).data; }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de retirer la photo 360°.'); }
+};
+
 export const moderateListing = async (type, id, action, reason) => {
   try { await api.post(`/admin/listings/${type}/${id}/${action}`, { reason }); }
   catch (error) { throw new Error(error.response?.data?.message || 'Impossible de traiter cette annonce.'); }
