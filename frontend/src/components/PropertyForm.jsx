@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createProperty, updateProperty, uploadFile, uploadCin, uploadPanorama } from '../services/api';
 import PanoramaUploadField, { validatePanoramas } from './PanoramaUploadField';
+import PanoramaFormModal from './PanoramaFormModal';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl } from '../utils/imageUtils';
 import LocationPicker from './shared/LocationPicker';
@@ -37,6 +38,10 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
   const { user, updateUserState } = useAuth();
   const isEditing = Boolean(propertyToEdit && propertyToEdit.id);
   const [panoramas, setPanoramas] = useState([]);
+  const [panoramaListing, setPanoramaListing] = useState(propertyToEdit);
+  const [showPanoramaModal, setShowPanoramaModal] = useState(false);
+  const panoramaChanged = React.useRef(false);
+  const closeEditor = () => { if (panoramaChanged.current && onUpdated) onUpdated(panoramaListing); onClose?.(); };
 
   const [formData, setFormData] = useState(() => {
     if (propertyToEdit) {
@@ -303,7 +308,7 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
       <div className="agency-modal-header">
         <h2 className="agency-modal-title">{isEditing ? 'Modifier le bien immobilier' : 'Nouveau bien immobilier'}</h2>
         {onClose && (
-          <button type="button" className="agency-modal-close" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="agency-modal-close" onClick={closeEditor} aria-label="Fermer">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -589,6 +594,7 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
         </div>
 
         {!isEditing && <PanoramaUploadField onChange={setPanoramas} />}
+        {isEditing && <div className="agency-field-group"><label>Photos 360° facultatives</label><button type="button" className="agency-btn-action" onClick={() => setShowPanoramaModal(true)}>Gérer les photos 360°</button><small>Les modifications des photos 360° sont enregistrées immédiatement.</small></div>}
 
         {/* 1. Titre Foncier / Documents de propriété (Multi-documents) - Réservé aux clients */}
         {isClient && (
@@ -703,7 +709,7 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
 
         <div className="agency-modal-actions">
           {onClose && (
-            <button type="button" className="agency-btn-cancel" onClick={onClose} disabled={loading}>
+            <button type="button" className="agency-btn-cancel" onClick={closeEditor} disabled={loading}>
               Annuler
             </button>
           )}
@@ -712,6 +718,7 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
           </button>
         </div>
       </form>
+      {showPanoramaModal && <PanoramaFormModal listing={panoramaListing} type="properties" onUpdated={updated => { panoramaChanged.current = true; setPanoramaListing(updated); }} onClose={() => setShowPanoramaModal(false)} />}
     </div>
   );
 

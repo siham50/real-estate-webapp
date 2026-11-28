@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { deleteProperty, setListingArchived } from '../services/api';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
-import PanoramaFormModal from './PanoramaFormModal';
 
 const TYPE_LABELS = {
   HOUSE: 'Maison',
@@ -21,7 +20,6 @@ const AgencyPropertyList = ({ properties, onDeleted, onEdit, onViewReviews, onUp
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
   const [archivingId, setArchivingId] = useState(null);
-  const [panoramaListing, setPanoramaListing] = useState(null);
   const handleArchive = async (item) => {
     setArchivingId(item.id); setError('');
     try { onUpdated(await setListingArchived('properties', item.id, !item.archived)); }
@@ -151,7 +149,6 @@ const AgencyPropertyList = ({ properties, onDeleted, onEdit, onViewReviews, onUp
                 <td>{p.residence?.name || <span className="agency-table-muted">—</span>}</td>
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                    <button type="button" className="agency-btn-action" onClick={() => setPanoramaListing(p)}>{p.panoramaUrl || p.panoramaUrl2 || p.panoramaUrl3 ? 'Gérer les photos 360°' : 'Ajouter des photos 360°'}</button>
                     <button type="button" className="agency-btn-action" disabled={archivingId === p.id} onClick={() => handleArchive(p)}>{p.archived ? 'Désarchiver' : 'Archiver'}</button>
                     {onEdit && (
                       <button
@@ -230,7 +227,6 @@ const AgencyPropertyList = ({ properties, onDeleted, onEdit, onViewReviews, onUp
           </tbody>
         </table>
       </div>
-      {panoramaListing && <PanoramaFormModal listing={panoramaListing} type="properties" onUpdated={onUpdated} onClose={() => setPanoramaListing(null)} />}
     </div>
   );
 };

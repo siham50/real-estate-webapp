@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { uploadPanorama, removePanorama } from '../services/api';
 
 export default function PanoramaFormModal({ listing, type, onClose, onUpdated }) {
@@ -20,7 +21,7 @@ export default function PanoramaFormModal({ listing, type, onClose, onUpdated })
     try { onUpdated(await removePanorama(type, listing.id, slot)); onClose(); }
     catch (err) { setError(err.message); } finally { setBusy(false); }
   };
-  return <div className="agency-modal-overlay">
+  return createPortal(<div className="agency-modal-overlay">
     <div className="agency-modal-card" role="dialog" aria-modal="true" aria-labelledby="panorama-form-title">
       <div className="agency-modal-header"><h2 id="panorama-form-title" className="agency-modal-title">Photo 360° — {listing.title || listing.name}</h2><button type="button" className="agency-modal-close" onClick={onClose} disabled={busy} aria-label="Fermer">×</button></div>
       <form onSubmit={save} className="agency-modal-form">
@@ -35,5 +36,5 @@ export default function PanoramaFormModal({ listing, type, onClose, onUpdated })
         </div>
       </form>
     </div>
-  </div>;
+  </div>, document.body);
 }
