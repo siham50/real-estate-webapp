@@ -5011,6 +5011,21 @@ img {
   white-space: nowrap;
 }
 
+.agency-btn-archive {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.agency-btn-archive:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.agency-btn-archive:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .agency-btn-confirm {
   background-color: #059669;
   color: #ffffff;

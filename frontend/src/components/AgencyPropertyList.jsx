@@ -149,7 +149,7 @@ const AgencyPropertyList = ({ properties, onDeleted, onEdit, onViewReviews, onUp
                 <td>{p.residence?.name || <span className="agency-table-muted">—</span>}</td>
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                    <button type="button" className="agency-btn-action" disabled={archivingId === p.id} onClick={() => handleArchive(p)}>{p.archived ? 'Désarchiver' : 'Archiver'}</button>
+                    <button type="button" className="agency-btn-action agency-btn-archive" disabled={archivingId === p.id} onClick={() => handleArchive(p)}>{p.archived ? 'Désarchiver' : 'Archiver'}</button>
                     {onEdit && (
                       <button
                         type="button"
