@@ -26,6 +26,7 @@ public class UserService {
     public void changePassword(Long id, String email, ChangePasswordDTO dto) {
         User user = findUserById(id);
         if (!user.getEmail().equals(email)) throw new org.springframework.security.access.AccessDeniedException("Accès refusé");
+        if (user.getGoogleSubject() != null) throw new IllegalArgumentException("Ce compte utilise la connexion Google.");
         if (dto == null || dto.currentPassword() == null || !passwordEncoder.matches(dto.currentPassword(), user.getPassword()))
             throw new IllegalArgumentException("Le mot de passe actuel est incorrect.");
         if (dto.newPassword() == null || dto.newPassword().length() < 8 || dto.newPassword().length() > 72 || dto.newPassword().isBlank())
@@ -128,6 +129,9 @@ public class UserService {
         if (dto.getEmail() != null && !dto.getEmail().trim().isEmpty()) {
             String newEmail = dto.getEmail().trim();
             if (!newEmail.equalsIgnoreCase(existingUser.getEmail())) {
+                if (existingUser.getGoogleSubject() != null) {
+                    throw new IllegalArgumentException("Ce compte utilise l’adresse e-mail vérifiée avec Google.");
+                }
                 if (userRepository.existsByEmail(newEmail)) {
                     throw new RuntimeException("Cet email est déjà utilisé par un autre compte.");
                 }

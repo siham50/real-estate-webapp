@@ -221,6 +221,7 @@ const EditProfileForm = ({ onProfileUpdated }) => {
             className="input-field"
             placeholder="Ex: exemple@domaine.com"
             value={email}
+            readOnly={user?.googleAccount}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
@@ -234,7 +235,7 @@ const EditProfileForm = ({ onProfileUpdated }) => {
           {saving ? 'Enregistrement en cours...' : 'Enregistrer les modifications'}
         </button>
       </form>
-      <ChangePasswordForm />
+      {!user?.googleAccount && <ChangePasswordForm />}
     </div>
   );
 };

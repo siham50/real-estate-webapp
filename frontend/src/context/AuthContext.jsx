@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { login as apiLogin, register as apiRegister, getUserProfile } from '../services/api';
+import { login as apiLogin, register as apiRegister, googleLogin, completeGoogleRegistration, getUserProfile } from '../services/api';
 
 const AuthContext = createContext({
   user: null,
@@ -55,10 +55,10 @@ export const AuthProvider = ({ children }) => {
     syncProfile();
   }, []);
 
-  const login = async (data) => {
+  const authenticate = async (request) => {
     setLoading(true);
     try {
-      const response = await apiLogin(data);
+      const response = await request();
 
       // Sauvegarde immédiate du token avant toute autre requête API protégée
       const jwtToken = response?.token || response?.data?.token;
@@ -129,7 +129,9 @@ export const AuthProvider = ({ children }) => {
         token,
         isAuthenticated: Boolean(user && user.id),
         loading,
-        login,
+        login: (data) => authenticate(() => apiLogin(data)),
+        loginWithGoogle: (credential) => authenticate(() => googleLogin(credential)),
+        registerWithGoogle: (ticket, profile) => authenticate(() => completeGoogleRegistration(ticket, profile)),
         register,
         logout,
         updateUserState,

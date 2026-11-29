@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import PasswordInput from '../components/PasswordInput';
+import GoogleAccountButton from '../components/GoogleAccountButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { uploadFile } from '../services/api';
+import { uploadFile, startGoogleRegistration, verifyGoogleCode } from '../services/api';
 
 const RegisterPage = () => {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, registerWithGoogle } = useAuth();
+  const [challenge, setChallenge] = useState(null);
+  const [code, setCode] = useState('');
+  const [ticket, setTicket] = useState('');
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -24,6 +28,46 @@ const RegisterPage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState('');
+
+  const sendCode = async (credential) => {
+    if (loading) return;
+    setLoading(true);
+    setError('');
+    setStatusText('Envoi du code…');
+    try {
+      const response = await startGoogleRegistration(credential);
+      setChallenge({ ...response, credential });
+      setCode('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setStatusText('');
+    }
+  };
+
+  const confirmCode = async (event) => {
+    event.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const response = await verifyGoogleCode(challenge.challengeId, code);
+      setTicket(response.ticket);
+      setChallenge({ email: challenge.email });
+      setCode('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetGoogle = () => {
+    setChallenge(null);
+    setTicket('');
+    setCode('');
+    setError('');
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -80,8 +124,7 @@ const RegisterPage = () => {
       const payload = {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
-        email: formData.email.trim(),
-        password: formData.password,
+        ...(!ticket && { email: formData.email.trim(), password: formData.password }),
         phone: formData.phone.trim(),
         role: formData.role, // "CLIENT" ou "PROFESSIONAL"
         companyName: formData.role === 'PROFESSIONAL' ? formData.companyName.trim() : null,
@@ -91,6 +134,11 @@ const RegisterPage = () => {
         documentUrls: documentUrls.length > 0 ? documentUrls : null,
       };
 
+      if (ticket) {
+        const account = await registerWithGoogle(ticket, payload);
+        navigate(account.role === 'PROFESSIONAL' ? '/agency/dashboard' : '/', { replace: true });
+        return;
+      }
       await register(payload);
 
       // Redirection vers /login avec confirmation
@@ -139,8 +187,30 @@ const RegisterPage = () => {
         {/* Bandeau d'erreur rouge */}
         {error && <div className="auth-alert auth-alert-error">{error}</div>}
 
-        {/* Formulaire d'inscription */}
+        {!challenge && <GoogleAccountButton signup onCredential={sendCode} />}
+        {statusText && !challenge && <p role="status">{statusText}</p>}
+        {challenge && !ticket ? (
+          <form onSubmit={confirmCode} className="auth-form">
+            <p role="status">Un code à six chiffres a été envoyé à <strong>{challenge.email}</strong>. Il est valable 10 minutes.</p>
+            <div className="form-group">
+              <label htmlFor="google-code">Code de vérification</label>
+              <input id="google-code" className="auth-input" type="text" autoFocus autoComplete="one-time-code"
+                inputMode="numeric" required pattern="[0-9]{6}" maxLength={6} value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} />
+            </div>
+            <button className="auth-btn" disabled={loading}>Vérifier le code</button>
+            <button type="button" className="link-highlight" disabled={loading}
+              onClick={() => sendCode(challenge.credential)}>Renvoyer le code</button>
+            <button type="button" className="back-link" disabled={loading} onClick={resetGoogle}>Changer de compte</button>
+          </form>
+        ) : (
         <form onSubmit={handleSubmit} className="auth-form">
+          {ticket && (
+            <div className="auth-alert auth-alert-success">
+              Adresse vérifiée · {challenge.email}
+              <button type="button" className="back-link" disabled={loading} onClick={resetGoogle}>Changer de compte</button>
+            </div>
+          )}
           <div className="form-row-2">
             <div className="form-group">
               <label htmlFor="firstName">Prénom</label>
@@ -170,6 +240,7 @@ const RegisterPage = () => {
             </div>
           </div>
 
+          {!ticket && <>
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
@@ -198,6 +269,7 @@ const RegisterPage = () => {
             />
           </div>
 
+          </>}
           <div className="form-group">
             <label htmlFor="phone">Téléphone</label>
             <input
@@ -435,6 +507,7 @@ const RegisterPage = () => {
             {loading ? (statusText || 'Upload en cours...') : "S'inscrire"}
           </button>
         </form>
+        )}
 
         <div className="auth-link">
           <span>Déjà un compte ? </span>

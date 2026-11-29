@@ -36,6 +36,10 @@ public class User {
     @Column(name = "password", nullable = false, length = 255)
     private String password;
 
+    @JsonIgnore
+    @Column(name = "google_subject", unique = true)
+    private String googleSubject;
+
     @Column(name = "phone", nullable = false, length = 20)
     private String phone;
 

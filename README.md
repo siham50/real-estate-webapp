@@ -448,6 +448,13 @@ SELECT * FROM users;
 
 ---
 
+## Activer l’inscription et la connexion Google
+
+1. Dans Google Cloud, configurez l’écran de consentement et créez un identifiant client OAuth de type **Application Web**. Ajoutez l’origine exacte du frontend aux origines JavaScript autorisées, par exemple `http://localhost:8081` pour Docker ou le port de Vite en développement. [Configuration Google Identity Services](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+2. Dans le fichier `.env` à la racine, renseignez `GOOGLE_CLIENT_ID`, puis `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` et `SMTP_FROM` avec les paramètres du service d’envoi. L’expéditeur doit être autorisé par ce service. La configuration par défaut utilise STARTTLS sur le port 587. Les variables figurent dans `.env.example`.
+3. Appliquez la configuration avec `docker compose up -d --build backend frontend`. Le navigateur récupère l’identifiant client public auprès du backend. Les paramètres SMTP restent côté serveur.
+4. Sur **Créer un compte**, sélectionnez un compte Google, saisissez le code reçu par e-mail, puis complétez le profil client ou agence. Le code expire après 10 minutes et accepte cinq essais. Un nouvel envoi est possible après une minute. Pour revenir sur le compte, utilisez **Se connecter avec Google**.
+
 ## Conclusion
 
 État d'avancement:
@@ -457,4 +464,4 @@ SELECT * FROM users;
 * Un frontend React connecté au backend via API REST
 * Une communication fonctionnelle Frontend ↔ Backend ↔ MySQL
 
-Toute la chaîne est opérationnelle et démontrable. 
+Toute la chaîne est opérationnelle et démontrable.

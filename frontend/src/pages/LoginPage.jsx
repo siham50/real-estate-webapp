@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import PasswordInput from '../components/PasswordInput';
+import GoogleAccountButton from '../components/GoogleAccountButton';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,16 +17,13 @@ const LoginPage = () => {
   // Message transmis depuis la page d'inscription (ex : après inscription réussie)
   const successMessage = location.state?.successMessage;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const signIn = async (request) => {
+    if (loading) return;
     setError('');
     setLoading(true);
 
     try {
-      const loggedUser = await login({
-        email: email.trim(),
-        password: password,
-      });
+      const loggedUser = await request();
 
       // Redirection selon le rôle reçu du backend
       const userRole = String(loggedUser?.role || '').toUpperCase();
@@ -83,7 +81,11 @@ const LoginPage = () => {
         {error && <div className="auth-alert auth-alert-error">{error}</div>}
 
         {/* Formulaire de connexion */}
-        <form onSubmit={handleSubmit} className="auth-form">
+        <GoogleAccountButton onCredential={(credential) => signIn(() => loginWithGoogle(credential))} />
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          signIn(() => login({ email: email.trim(), password }));
+        }} className="auth-form">
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input

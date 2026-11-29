@@ -41,6 +41,7 @@ api.interceptors.response.use(
       // Ne déconnecter QUE pour les routes de session/dashboard protégées
       // Ne JAMAIS déconnecter lors d'actions utilisateur (réservations, consultations de listes/profils)
       const isActionOrConsultationRoute =
+        url.startsWith('/auth/') ||
         url.includes('/bookings') ||
         url.includes('/notifications') ||
         url.includes('/availabilities') ||
@@ -66,6 +67,21 @@ api.interceptors.response.use(
 );
 
 // Authentification - Inscription
+export const getGoogleConfig = async () => (await api.get('/auth/google/config')).data;
+
+async function googleRequest(path, body) {
+  try {
+    return (await api.post(`/auth/google/${path}`, body)).data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Impossible de joindre le service de connexion Google.');
+  }
+}
+
+export const googleLogin = (credential) => googleRequest('login', { credential });
+export const startGoogleRegistration = (credential) => googleRequest('registration/start', { credential });
+export const verifyGoogleCode = (challengeId, code) => googleRequest('registration/verify', { challengeId, code });
+export const completeGoogleRegistration = (ticket, profile) => googleRequest('registration/complete', { ticket, profile });
+
 export const register = async (data) => {
   try {
     const response = await api.post('/auth/register', data);
