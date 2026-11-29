@@ -151,6 +151,19 @@ img {
   letter-spacing: -0.02em;
 }
 
+/* Le symbole est cadré depuis le logo fourni, sans déformer l'image. */
+.urbanet-logo-badge,
+.urbanet-footer-logo-badge,
+.sidebar-logo-badge {
+  background: #0f2342 url('/urbanet-logo.png') 50% 37% / 250% no-repeat;
+}
+
+.urbanet-logo-badge > svg,
+.urbanet-footer-logo-badge > svg,
+.sidebar-logo-badge > svg {
+  display: none;
+}
+
 /* Center Nav Pills */
 .urbanet-nav {
   display: flex;

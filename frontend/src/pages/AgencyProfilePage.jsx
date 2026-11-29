@@ -100,45 +100,6 @@ const AgencyProfilePage = () => {
             </div>
           </div>
 
-          {/* Action Cards */}
-          <div className="profile-actions-grid">
-            <div className="action-card">
-              <div className="action-card-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-              </div>
-              <div className="action-card-content">
-                <h3 className="action-card-title">Portefeuille d'annonces</h3>
-                <p className="action-card-desc">
-                  Gérez le catalogue des biens de l'agence, mettez à jour les prix et les disponibilités.
-                </p>
-                <a href="#annonces" className="action-card-link">
-                  Gérer le portefeuille →
-                </a>
-              </div>
-            </div>
-
-            <div className="action-card">
-              <div className="action-card-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="18" y1="20" x2="18" y2="10" />
-                  <line x1="12" y1="20" x2="12" y2="4" />
-                  <line x1="6" y1="20" x2="6" y2="14" />
-                </svg>
-              </div>
-              <div className="action-card-content">
-                <h3 className="action-card-title">Statistiques & Analyse</h3>
-                <p className="action-card-desc">
-                  Analysez l'engagement sur vos biens, les taux de conversion et les contacts acheteurs.
-                </p>
-                <a href="#statistiques" className="action-card-link">
-                  Consulter les métriques →
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
       </main>
       <Footer />
