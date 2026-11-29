@@ -7,9 +7,12 @@ import ClientReviewsList from '../components/client/ClientReviewsList';
 import EditProfileForm from '../components/profile/EditProfileForm';
 import { useAuth } from '../context/AuthContext';
 import { uploadFile, uploadCin } from '../services/api';
+import PropertyCard from '../components/PropertyCard';
+import { useFavorites } from '../context/FavoritesContext';
 
 const ClientProfilePage = () => {
   const { user, updateUserState, logout } = useAuth();
+  const { favorites, loading: favoritesLoading, error: favoritesError, refresh: refreshFavorites } = useFavorites();
 
   const [cinFile, setCinFile] = useState(null);
   const [cinFilePreview, setCinFilePreview] = useState('');
@@ -129,7 +132,8 @@ const ClientProfilePage = () => {
               <EditProfileForm onProfileUpdated={(updated) => updateUserState(updated)} />
             </div>
 
-            {/* Right: Vérification d'identité */}
+            {/* Right: Vérification d'identité et favoris */}
+            <div className="profile-side-column">
             <div className="profile-card">
               <div className="profile-card-header">
                 <div className="card-icon-badge">
@@ -292,6 +296,17 @@ const ClientProfilePage = () => {
                 )}
               </div>
             </div>
+            <div className="action-card profile-favorites-card">
+              <div className="action-card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+              </div>
+              <div className="action-card-content">
+                <h3 className="action-card-title">Mes favoris</h3>
+                <p className="action-card-desc">Retrouvez les biens que vous avez enregistrés.</p>
+                <a href="#favoris" className="action-card-link">Voir mes favoris ↓</a>
+              </div>
+            </div>
+            </div>
           </div>
 
           {/* Quick Actions / Navigation Cards */}
@@ -334,6 +349,12 @@ const ClientProfilePage = () => {
               </div>
             </div>
           </div>
+
+          <section id="favoris" className="profile-card" style={{ marginTop: 30 }}>
+            <h2 className="card-section-title">Mes favoris</h2>
+            {favoritesError && <div className="agency-alert-error" role="alert">{favoritesError} <button type="button" onClick={refreshFavorites}>Réessayer</button></div>}
+            {favoritesLoading ? <p>Chargement de vos favoris...</p> : favorites.length ? <div className="urbanet-properties-grid" style={{ marginTop: 20 }}>{favorites.map(property => <PropertyCard key={property.id} property={property} />)}</div> : !favoritesError && <p>Vous n'avez pas encore de bien favori. Sélectionnez le cœur sur une annonce pour l'ajouter ici.</p>}
+          </section>
 
           {/* Section Mes réservations */}
           <section className="client-reservations-section" id="reservations">

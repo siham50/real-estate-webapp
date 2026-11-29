@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getAllReportsAdmin, updateReportStatus } from '../../services/api';
 
 const AdminReports = () => {
+  const navigate = useNavigate();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('ALL');
@@ -32,11 +34,16 @@ const AdminReports = () => {
     fetchReports();
   }, []);
 
-  const handleUpdateStatus = async (id, status) => {
+  const handleUpdateStatus = async (id, status, report) => {
     setActionLoading(id);
     setFeedback({ type: '', message: '' });
     try {
       await updateReportStatus(id, status);
+      if (status === 'RESOLVED' && (report.propertyId || report.residenceId)) {
+        const type = report.propertyId ? 'property' : 'residence';
+        navigate(`/admin/properties?type=${type}&id=${report.propertyId || report.residenceId}`);
+        return;
+      }
       setFeedback({
         type: 'success',
         message:
@@ -167,6 +174,7 @@ const AdminReports = () => {
               <tr>
                 <th style={{ width: '60px' }}>ID</th>
                 <th>Utilisateur signalé</th>
+                <th>Annonce</th>
                 <th>Raison</th>
                 <th>Date</th>
                 <th>Statut</th>
@@ -212,6 +220,7 @@ const AdminReports = () => {
                       </div>
                     </td>
 
+                    <td>{r.propertyId || r.residenceId ? <button type="button" className="btn-action btn-secondary" onClick={() => navigate(`/admin/properties?type=${r.propertyId ? 'property' : 'residence'}&id=${r.propertyId || r.residenceId}`)}>{r.listingTitle || (r.propertyId ? `Bien #${r.propertyId}` : `Résidence #${r.residenceId}`)}</button> : 'Annonce non renseignée'}</td>
                     {/* Raison */}
                     <td style={{ maxWidth: '300px' }}>
                       <span className="report-reason-text">{r.reason || 'Non spécifiée'}</span>
@@ -240,7 +249,7 @@ const AdminReports = () => {
                           <button
                             type="button"
                             className="btn-action btn-success"
-                            onClick={() => handleUpdateStatus(r.id, 'RESOLVED')}
+                            onClick={() => handleUpdateStatus(r.id, 'RESOLVED', r)}
                             disabled={isProcessing}
                             title="Résoudre le signalement"
                           >

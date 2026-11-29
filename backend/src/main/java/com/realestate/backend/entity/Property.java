@@ -46,6 +46,14 @@ public class Property {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "panorama_url", length = 255)
+    private String panoramaUrl;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String panoramaUrl2;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String panoramaUrl3;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
     private PropertyType type;
@@ -84,6 +92,10 @@ public class Property {
     @Builder.Default
     @Column(name = "is_deleted", nullable = false)
     private boolean isDeleted = false;
+
+    @Builder.Default
+    @Column(name = "is_archived", nullable = false, columnDefinition = "boolean default false")
+    private boolean archived = false;
 
     @JsonProperty("isAvailable")
     @Builder.Default

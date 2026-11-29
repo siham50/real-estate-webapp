@@ -25,9 +25,13 @@ public class ResidenceService {
     private final UserRepository userRepository;
     private final AgencyProfileRepository agencyProfileRepository;
 
+    public List<ResidenceDTO> getAllResidencesForAdmin() {
+        return residenceRepository.findAll().stream().map(DtoMapper::toResidenceDTO).toList();
+    }
+
     public List<ResidenceDTO> getAllResidences() {
         return residenceRepository.findByVerificationStatusAndIsDeletedFalse(VerificationStatus.VERIFIED).stream()
-                .filter(r -> !r.isDeleted() && r.isAvailable() && r.getVerificationStatus() == VerificationStatus.VERIFIED)
+                .filter(r -> !r.isDeleted() && !r.isArchived() && r.isAvailable() && r.getVerificationStatus() == VerificationStatus.VERIFIED)
                 .map(DtoMapper::toResidenceDTO)
                 .toList();
     }
@@ -139,9 +143,6 @@ public class ResidenceService {
         }
         if (updatedResidence.getLongitude() != null) {
             existingResidence.setLongitude(updatedResidence.getLongitude());
-        }
-        if (updatedResidence.getVerificationStatus() != null) {
-            existingResidence.setVerificationStatus(updatedResidence.getVerificationStatus());
         }
         if (updatedResidence.getOwner() != null && updatedResidence.getOwner().getId() != null) {
             User owner = userRepository.findById(updatedResidence.getOwner().getId())

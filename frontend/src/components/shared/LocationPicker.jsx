@@ -47,6 +47,7 @@ function MapClickHandler({ onLocationChange }) {
  */
 const LocationPicker = ({
   address,
+  city,
   setAddress,
   latitude,
   setLatitude,
@@ -100,8 +101,10 @@ const LocationPicker = ({
     setError('');
 
     try {
+      const cityName = (city || '').trim();
+      const fullQuery = cityName && !query.toLocaleLowerCase().includes(cityName.toLocaleLowerCase()) ? `${query.trim()}, ${cityName}, Maroc` : query.trim();
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query.trim())}&limit=1`
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullQuery)}&limit=1`
       );
 
       if (!response.ok) {
@@ -145,7 +148,7 @@ const LocationPicker = ({
   return (
     <div className="agency-field-group location-picker-container">
       <label htmlFor="location-picker-address">
-        Adresse complète (ex: Rue X, Ville) *
+        Adresse détaillée *
       </label>
       <div className="location-picker-input-row">
         <input
@@ -154,7 +157,7 @@ const LocationPicker = ({
           type="text"
           required
           className="agency-input location-picker-input"
-          placeholder="Ex : Boulevard d'Anfa, Casablanca"
+          placeholder="Ex : 12, boulevard d'Anfa, quartier Gauthier"
           value={address || ''}
           onChange={(e) => setAddress && setAddress(e.target.value)}
           onBlur={(e) => {

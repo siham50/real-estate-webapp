@@ -41,6 +41,14 @@ public class Residence {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "panorama_url", length = 255)
+    private String panoramaUrl;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String panoramaUrl2;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String panoramaUrl3;
+
     @Column(name = "address", nullable = false, length = 255)
     private String address;
 
@@ -62,6 +70,10 @@ public class Residence {
     @Builder.Default
     @Column(name = "is_deleted", nullable = false)
     private boolean isDeleted = false;
+
+    @Builder.Default
+    @Column(name = "is_archived", nullable = false, columnDefinition = "boolean default false")
+    private boolean archived = false;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "verification_status", nullable = false)

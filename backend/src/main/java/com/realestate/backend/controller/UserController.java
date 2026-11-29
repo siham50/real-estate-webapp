@@ -1,6 +1,8 @@
 package com.realestate.backend.controller;
 
 import com.realestate.backend.dto.UpdateProfileDTO;
+import com.realestate.backend.dto.ChangePasswordDTO;
+import org.springframework.security.core.Authentication;
 import com.realestate.backend.dto.UserDTO;
 import com.realestate.backend.entity.User;
 import com.realestate.backend.service.UserService;
@@ -18,6 +20,16 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
+
+    @PutMapping("/{id}/password")
+    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody ChangePasswordDTO dto, Authentication authentication) {
+        try {
+            userService.changePassword(id, authentication.getName(), dto);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
 
     @GetMapping
     public ResponseEntity<List<UserDTO>> getAllUsers() {
@@ -59,7 +71,10 @@ public class UserController {
     }
 
     @PutMapping("/{id}/profile")
-    public ResponseEntity<?> updateProfile(@PathVariable Long id, @RequestBody UpdateProfileDTO dto) {
+    public ResponseEntity<?> updateProfile(@PathVariable Long id, @RequestBody UpdateProfileDTO dto, Authentication authentication) {
+        if (!userService.findUserById(id).getEmail().equals(authentication.getName())) {
+            throw new org.springframework.security.access.AccessDeniedException("Accès refusé.");
+        }
         try {
             return ResponseEntity.ok(userService.updateProfile(id, dto));
         } catch (RuntimeException e) {

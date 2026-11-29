@@ -21,6 +21,9 @@ public class PropertyDTO {
     private Long id;
     private String title;
     private String description;
+    private String panoramaUrl;
+    private String panoramaUrl2;
+    private String panoramaUrl3;
     private PropertyType type;
     private PropertyPurpose purpose;
     private BigDecimal price;
@@ -36,7 +39,10 @@ public class PropertyDTO {
 
     @JsonProperty("isAvailable")
     private boolean isAvailable;
+    private boolean archived;
     private Integer views;
+    private Double averageRating;
+    private Long reviewCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private UserSummaryDTO owner;

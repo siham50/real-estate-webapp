@@ -151,6 +151,30 @@ img {
   letter-spacing: -0.02em;
 }
 
+/* Symbole Urbanet isolé du logo fourni. */
+.urbanet-logo-badge,
+.urbanet-footer-logo-badge,
+.sidebar-logo-badge {
+  background: transparent url('/urbanet-logo-building-v2.svg') center / contain no-repeat;
+}
+
+.urbanet-logo-badge,
+.urbanet-footer-logo-badge,
+.sidebar-logo-badge {
+  width: 34px;
+  height: 34px;
+}
+
+.urbanet-footer-logo-badge {
+  filter: brightness(0) invert(1);
+}
+
+.urbanet-logo-badge > svg,
+.urbanet-footer-logo-badge > svg,
+.sidebar-logo-badge > svg {
+  display: none;
+}
+
 /* Center Nav Pills */
 .urbanet-nav {
   display: flex;
@@ -1266,7 +1290,19 @@ img {
 
 .residence-modal-actions {
   margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
+
+.panorama-section { margin: 24px 0; }
+.panorama-section h3 { margin: 0 0 6px; color: #0f172a; }
+.panorama-section p { color: #64748b; }
+.panorama-viewer { margin-top: 14px; }
+.panorama-canvas { position: relative; width: 100%; height: clamp(240px, 40vw, 460px); background: #0f172a; border-radius: 12px; overflow: hidden; }
+.panorama-feedback, .panorama-help { font-size: 0.85rem; margin: 8px 0; }
+.panorama-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.panorama-controls button { min-width: 42px; min-height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; color: #0f172a; background: #fff; cursor: pointer; font-size: 1.1rem; }
 
 /* Skeletons */
 .property-skeleton-card {
@@ -2028,12 +2064,28 @@ img {
   margin-bottom: 28px;
 }
 
+.profile-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-self: start;
+  min-width: 0;
+}
+
+.profile-favorites-card {
+  margin: 0;
+}
+
 .profile-card {
   background: #ffffff;
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-subtle);
   padding: 28px 30px;
+}
+
+.profile-card-fit {
+  align-self: start;
 }
 
 .profile-card-header {
@@ -3191,6 +3243,13 @@ img {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+}
+
+.urbanet-footer-logo-badge,
+.sidebar-logo-badge {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .sidebar-logo-text {
@@ -4983,6 +5042,21 @@ img {
   white-space: nowrap;
 }
 
+.agency-btn-archive {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.agency-btn-archive:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.agency-btn-archive:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .agency-btn-confirm {
   background-color: #059669;
   color: #ffffff;
@@ -6539,6 +6613,32 @@ img {
   margin-bottom: 4px;
 }
 
+.conversation-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.conversation-preview-row .conversation-last-preview {
+  flex: 1;
+  min-width: 0;
+}
+
+.conversation-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
 .conversation-last-preview {
   font-size: 0.82rem;
   color: #64748b;
@@ -6875,6 +6975,19 @@ img {
 .search-results-main {
   min-height: calc(100vh - 200px);
   padding-bottom: 60px;
+}
+
+.search-sort-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.search-sort-control .filter-select {
+  width: auto;
+  min-width: 190px;
 }
 
 .search-results-header {

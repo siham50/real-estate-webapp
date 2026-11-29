@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { getAllResidences, getAllProperties, incrementResidenceViews } from '../services/api';
 import ResidenceCard from './ResidenceCard';
+import ReportModal from './property/ReportModal';
+import PanoramaSection from './PanoramaSection';
+import { useAuth } from '../context/AuthContext';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 
 const DEFAULT_RESIDENCES = [
@@ -40,6 +43,8 @@ const DEFAULT_RESIDENCES = [
 ];
 
 const FeaturedResidences = ({ onSelectResidence }) => {
+  const { user, isAuthenticated } = useAuth();
+  const [reportResidence, setReportResidence] = useState(null);
   const [residences, setResidences] = useState([]);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -217,6 +222,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                 />
 
                 <div className="residence-modal-info">
+                  <PanoramaSection key={selectedResidence.id} urls={[selectedResidence.panoramaUrl, selectedResidence.panoramaUrl2, selectedResidence.panoramaUrl3]} title={selectedResidence.name} />
                   <h4 className="residence-modal-subtitle">Description du programme</h4>
                   <p className="residence-modal-desc">
                     {selectedResidence.description || 'Ensemble résidentiel haut de gamme développé avec soin par l’agence partenaire.'}
@@ -250,6 +256,9 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                   </div>
 
                   <div className="residence-modal-actions">
+                    {isAuthenticated && user?.role === 'CLIENT' && selectedResidence.owner?.id && user.id !== selectedResidence.owner.id && (
+                      <button type="button" className="agency-btn-cancel" onClick={() => setReportResidence(selectedResidence)}>Signaler cette annonce</button>
+                    )}
                     <a
                       href="#annonces"
                       onClick={() => {
@@ -267,6 +276,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
             </div>
           </div>
         )}
+        {reportResidence && <ReportModal property={reportResidence} user={user} isResidence onClose={() => setReportResidence(null)} />}
       </div>
     </section>
   );

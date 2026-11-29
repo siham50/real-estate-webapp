@@ -1,12 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import NotificationDropdown from './layout/NotificationDropdown';
+import { getUnreadConversationCount } from '../services/api';
 
 const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [searchCity, setSearchCity] = useState('');
+  const [unreadConversations, setUnreadConversations] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setUnreadConversations(0);
+    if (!user?.id) return () => { active = false; };
+    const refresh = async () => {
+      try {
+        const count = await getUnreadConversationCount();
+        if (active) setUnreadConversations(Number(count) || 0);
+      } catch { /* Réessayer au prochain rafraîchissement. */ }
+    };
+    refresh();
+    const timer = setInterval(refresh, 10000);
+    window.addEventListener('urbanet:messages-read', refresh);
+    window.addEventListener('focus', refresh);
+    return () => { active = false; clearInterval(timer); window.removeEventListener('urbanet:messages-read', refresh); window.removeEventListener('focus', refresh); };
+  }, [user?.id]);
 
   // On considère l'utilisateur connecté uniquement s'il possède un id valide
   const isLoggedIn = Boolean(user && user.id);
@@ -182,9 +201,12 @@ const Header = () => {
                 className="urbanet-header-messages-btn"
                 onClick={() => navigate('/messages')}
                 title="Mes discussions"
+                aria-label={unreadConversations ? `Messages : ${unreadConversations} conversation${unreadConversations > 1 ? 's' : ''} non lue${unreadConversations > 1 ? 's' : ''}` : 'Messages'}
+                style={{ position: 'relative' }}
               >
                 <span className="header-messages-icon">✉️</span>
                 <span className="header-messages-text">Messages</span>
+                {unreadConversations > 0 && <span aria-hidden="true" style={{ position: 'absolute', top: -5, right: -5, background: '#ef4444', color: '#fff', borderRadius: 9999, fontSize: '0.68rem', fontWeight: 700, minWidth: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px', boxShadow: '0 0 0 2px #fff' }}>{unreadConversations > 9 ? '9+' : unreadConversations}</span>}
               </button>
 
               {/* Bouton "Mon Espace" pour les clients */}

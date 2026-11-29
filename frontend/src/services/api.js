@@ -1,11 +1,23 @@
 import axios from 'axios';
 
+export const changePassword = async (id, data) => {
+  try {
+    await api.put(`/users/${id}/password`, data);
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Impossible de modifier le mot de passe.');
+  }
+};
+
 const api = axios.create({
   baseURL: 'http://localhost:8080/api',
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+export const getFavorites = async () => (await api.get('/favorites')).data;
+export const addFavorite = async (id) => { await api.put(`/favorites/${id}`); };
+export const removeFavorite = async (id) => { await api.delete(`/favorites/${id}`); };
 
 // Intercepteur de requête : injecter automatiquement le token JWT
 api.interceptors.request.use(
@@ -195,6 +207,48 @@ export const getAllResidences = async () => {
   }
 };
 
+export const getAllResidencesAdmin = async () => {
+  const response = await api.get('/residences/all');
+  return response.data;
+};
+
+export const toggleResidenceAvailabilityAdmin = async (id) => {
+  try { return (await api.patch(`/admin/residences/${id}/toggle-availability`)).data; }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de modifier la visibilité de la résidence.'); }
+};
+
+export const hardDeleteResidenceAdmin = async (id) => {
+  try { await api.delete(`/admin/residences/${id}`); }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de supprimer la résidence.'); }
+};
+
+export const setListingArchived = async (type, id, archived) => {
+  try { return (await api.put(`/owner/${type}/${id}/archive`, null, { params: { archived } })).data; }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de modifier l’archivage.'); }
+};
+
+export const uploadPanorama = async (type, id, file, slot = 0) => {
+  const form = new FormData();
+  form.append('file', file);
+  try { return (await api.post(`/owner/${type}/${id}/panorama`, form, { params: { slot }, headers: { 'Content-Type': 'multipart/form-data' } })).data; }
+  catch (error) { throw new Error(error.response?.data?.message || "Impossible d'enregistrer la photo 360°."); }
+};
+
+export const removePanorama = async (type, id, slot = 0) => {
+  try { return (await api.delete(`/owner/${type}/${id}/panorama`, { params: { slot } })).data; }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de retirer la photo 360°.'); }
+};
+
+export const moderateListing = async (type, id, action, reason) => {
+  try { await api.post(`/admin/listings/${type}/${id}/${action}`, { reason }); }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de traiter cette annonce.'); }
+};
+
+export const showPropertyAdmin = async (id) => {
+  try { return (await api.patch(`/admin/properties/${id}/show`)).data; }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de rendre ce bien visible.'); }
+};
+
 export const getResidencesByOwner = async (ownerId) => {
   return await api.get(`/residences/owner/${ownerId}`);
 };
@@ -266,6 +320,7 @@ export const searchProperties = async (filters = {}) => {
     if (filters.maxPrice !== undefined && filters.maxPrice !== null && filters.maxPrice !== '') {
       params.maxPrice = filters.maxPrice;
     }
+    if (filters.sort) params.sort = filters.sort;
 
     const response = await api.get('/properties/search', { params });
     return response.data;
@@ -573,6 +628,11 @@ export const getAllUsersAdmin = async () => {
   }
 };
 
+export const getModerationActions = async () => {
+  try { return (await api.get('/admin/moderation-actions')).data; }
+  catch (error) { throw new Error(error.response?.data?.message || 'Impossible de charger les motifs de modération.'); }
+};
+
 export const getAllPropertiesAdmin = async () => {
   try {
     const response = await api.get('/properties/all');
@@ -603,9 +663,9 @@ export const getAllReportsAdmin = async () => {
   }
 };
 
-export const toggleUserStatus = async (id, isActive) => {
+export const toggleUserStatus = async (id, isActive, reason) => {
   try {
-    const response = await api.patch(`/admin/users/${id}/status?isActive=${isActive}`);
+    const response = await api.patch(`/admin/users/${id}/status?isActive=${isActive}`, { reason });
     return response.data;
   } catch (error) {
     throw new Error(error.response?.data?.message || error.response?.data?.error || error.message);
@@ -729,6 +789,12 @@ export const updateReportStatus = async (id, status) => {
 };
 
 // ─── Messagerie / Chat (Conversations & Messages) ─────────────────────────────
+
+export const getUnreadConversationCount = async () => (await api.get('/messages/unread-conversations/count')).data.count;
+export const markConversationRead = async (conversationId, throughId) => {
+  await api.patch(`/messages/conversation/${conversationId}/read`, null, { params: { throughId } });
+  window.dispatchEvent(new Event('urbanet:messages-read'));
+};
 
 export const getUserConversations = async (userId) => {
   try {

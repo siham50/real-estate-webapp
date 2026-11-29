@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
-import { deleteResidence } from '../services/api';
+import { deleteResidence, setListingArchived } from '../services/api';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 
-const AgencyResidenceList = ({ residences, onDeleted, onEdit }) => {
+const AgencyResidenceList = ({ residences, onDeleted, onEdit, onUpdated }) => {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
+  const [archivingId, setArchivingId] = useState(null);
+  const handleArchive = async (item) => {
+    setArchivingId(item.id); setError('');
+    try { onUpdated(await setListingArchived('residences', item.id, !item.archived)); }
+    catch (err) { setError(err.message); }
+    finally { setArchivingId(null); }
+  };
 
   const handleDelete = async (id, name) => {
     if (!window.confirm(`Supprimer la résidence "${name}" ? Cette action est irréversible.`)) return;
@@ -89,7 +96,7 @@ const AgencyResidenceList = ({ residences, onDeleted, onEdit }) => {
                 <td>{r.city}</td>
                 <td className="agency-table-address" style={{ maxWidth: 'none' }}>{r.address}</td>
                 <td>
-                  {r.isAvailable ? (
+                  {r.archived ? <span className="agency-badge agency-badge-hidden">Archivée</span> : r.isAvailable ? (
                     <span className="agency-badge agency-badge-available">Disponible</span>
                   ) : (
                     <span className="agency-badge agency-badge-hidden">Masqué</span>
@@ -102,6 +109,7 @@ const AgencyResidenceList = ({ residences, onDeleted, onEdit }) => {
                 </td>
                 <td style={{ textAlign: 'right', paddingRight: '20px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', flexWrap: 'wrap' }}>
+                    <button type="button" className="agency-btn-action agency-btn-archive" disabled={archivingId === r.id} onClick={() => handleArchive(r)}>{r.archived ? 'Désarchiver' : 'Archiver'}</button>
                     {onEdit && (
                       <button
                         type="button"

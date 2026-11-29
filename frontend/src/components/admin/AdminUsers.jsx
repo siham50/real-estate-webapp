@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { getAllUsersAdmin, toggleUserStatus, verifyUser } from '../../services/api';
+import { getAllUsersAdmin, getModerationActions, toggleUserStatus, verifyUser } from '../../services/api';
 import AdminUserDocumentsModal from './AdminUserDocumentsModal';
+import ModerationReasonModal from './ModerationReasonModal';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -9,6 +10,7 @@ const AdminUsers = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState(null);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
+  const [userToBan, setUserToBan] = useState(null);
 
   // Modal pour visualiser les documents uploadés
   const [selectedUserForDocs, setSelectedUserForDocs] = useState(null);
@@ -17,9 +19,13 @@ const AdminUsers = () => {
     setLoading(true);
     setFeedback({ type: '', message: '' });
     try {
-      const data = await getAllUsersAdmin();
+      const [data, actions] = await Promise.all([getAllUsersAdmin(), getModerationActions()]);
+      const latest = new Map();
+      for (const action of actions) {
+        if (action.targetType === 'USER' && !latest.has(action.targetId)) latest.set(action.targetId, action);
+      }
       if (Array.isArray(data)) {
-        setUsers(data);
+        setUsers(data.map(u => ({ ...u, banReason: u.isActive === false && latest.get(u.id)?.action === 'BAN' ? latest.get(u.id).reason : null })));
       } else {
         setUsers([]);
       }
@@ -62,13 +68,13 @@ const AdminUsers = () => {
     }
   };
 
-  const handleToggleStatus = async (id, newStatus) => {
+  const handleToggleStatus = async (id, newStatus, reason = '') => {
     setActionLoading(id);
     setFeedback({ type: '', message: '' });
     try {
-      const updatedUser = await toggleUserStatus(id, newStatus);
+      const updatedUser = await toggleUserStatus(id, newStatus, reason);
       setUsers((prev) =>
-        prev.map((u) => (u.id === id ? { ...u, isActive: newStatus, ...updatedUser } : u))
+        prev.map((u) => (u.id === id ? { ...u, ...updatedUser, isActive: newStatus, banReason: newStatus ? null : reason } : u))
       );
       if (selectedUserForDocs && selectedUserForDocs.id === id) {
         setSelectedUserForDocs((prev) => ({ ...prev, isActive: newStatus, ...updatedUser }));
@@ -194,6 +200,7 @@ const AdminUsers = () => {
   const filteredUsers = users.filter((u) => {
     if (filterRole === 'CLIENT' && u.role !== 'CLIENT') return false;
     if (filterRole === 'PROFESSIONAL' && u.role !== 'PROFESSIONAL' && u.role !== 'AGENCE') return false;
+    if (filterRole === 'BANNED' && u.isActive !== false) return false;
 
     if (searchQuery.trim() !== '') {
       const query = searchQuery.toLowerCase();
@@ -208,6 +215,7 @@ const AdminUsers = () => {
   const countTotal = users.length;
   const countClients = users.filter((u) => u.role === 'CLIENT').length;
   const countProfessionals = users.filter((u) => u.role === 'PROFESSIONAL' || u.role === 'AGENCE').length;
+  const countBanned = users.filter(u => u.isActive === false).length;
 
   return (
     <div className="admin-users-view">
@@ -255,6 +263,9 @@ const AdminUsers = () => {
           >
             Professionnels <span className="pill-count">{countProfessionals}</span>
           </button>
+          <button type="button" className={`admin-filter-pill ${filterRole === 'BANNED' ? 'active' : ''}`} onClick={() => setFilterRole('BANNED')}>
+            Bannis <span className="pill-count">{countBanned}</span>
+          </button>
         </div>
 
         <div className="admin-search-wrapper">
@@ -294,6 +305,7 @@ const AdminUsers = () => {
                 <th>Justificatifs</th>
                 <th>Vérifié</th>
                 <th>Statut</th>
+                <th>Motif du bannissement</th>
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
@@ -395,6 +407,7 @@ const AdminUsers = () => {
                     </td>
 
                     {/* Actions */}
+                    <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{!isActive ? (u.banReason || 'Aucun motif enregistré') : '—'}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {/* Si non vérifié : Bouton Approuver (bleu) */}
                       {!isVerified && (
@@ -414,7 +427,7 @@ const AdminUsers = () => {
                         <button
                           type="button"
                           className="btn-action btn-action-ban"
-                          onClick={() => handleToggleStatus(u.id, false)}
+                          onClick={() => setUserToBan(u)}
                           disabled={isProcessing}
                           title="Bannir l'utilisateur"
                         >
@@ -442,6 +455,7 @@ const AdminUsers = () => {
       </div>
 
       {/* MODAL DE VISUALISATION DES DOCUMENTS POUR APPROBATION ET IMPRESSION */}
+      {userToBan && <ModerationReasonModal title="Bannir cet utilisateur" description={`Utilisateur : ${userToBan.email || `#${userToBan.id}`}`} onCancel={() => setUserToBan(null)} onConfirm={(reason) => { const id = userToBan.id; setUserToBan(null); handleToggleStatus(id, false, reason); }} />}
       {selectedUserForDocs && (
         <AdminUserDocumentsModal
           user={selectedUserForDocs}

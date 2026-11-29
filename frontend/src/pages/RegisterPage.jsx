@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { uploadFile } from '../services/api';
@@ -185,7 +186,7 @@ const RegisterPage = () => {
 
           <div className="form-group">
             <label htmlFor="password">Mot de passe</label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
               type="password"

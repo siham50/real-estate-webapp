@@ -19,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDateTime;
+import com.realestate.backend.entity.ModerationAction;
+import com.realestate.backend.dto.ModerationActionDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +34,75 @@ public class AdminService {
     private final ReportRepository reportRepository;
     private final AgencyProfileRepository agencyProfileRepository;
     private final NotificationService notificationService;
+    private final ModerationActionRepository moderationActionRepository;
+
+    private void recordAction(String email, String action, String type, Long id, String name, String reason) {
+        moderationActionRepository.save(ModerationAction.builder().adminEmail(email).action(action).targetType(type)
+                .targetId(id).targetName(name).reason(reason == null ? "" : reason.trim()).createdAt(LocalDateTime.now()).build());
+    }
+
+    public List<ModerationActionDTO> getModerationActions() {
+        return moderationActionRepository.findAllByOrderByIdDesc().stream()
+                .map(a -> new ModerationActionDTO(a.getId(), a.getAction(), a.getTargetType(), a.getTargetId(), a.getTargetName(), a.getReason(), a.getCreatedAt()))
+                .toList();
+    }
+
+    @Transactional
+    public void moderateListing(String type, Long id, String action, String reason, String email) {
+        if (!type.equals("property") && !type.equals("residence")) throw new IllegalArgumentException("Type d'annonce invalide.");
+        if (!action.equals("hide") && !action.equals("delete")) throw new IllegalArgumentException("Action invalide.");
+        if (reason == null || reason.isBlank()) throw new IllegalArgumentException("Le motif est obligatoire.");
+        if (type.equals("property")) {
+            Property property = propertyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Bien introuvable."));
+            recordAction(email, action.toUpperCase(), "PROPERTY", id, property.getTitle(), reason);
+            if (action.equals("hide")) { property.setAvailable(false); propertyRepository.save(property); }
+            else propertyRepository.delete(property);
+        } else {
+            Residence residence = residenceRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Résidence introuvable."));
+            recordAction(email, action.toUpperCase(), "RESIDENCE", id, residence.getName(), reason);
+            if (action.equals("hide")) { residence.setAvailable(false); residenceRepository.save(residence); }
+            else hardDeleteResidence(id);
+        }
+    }
+
+    @Transactional
+    public UserDTO changeUserStatus(Long id, boolean active, String reason, String email) {
+        if (!active && (reason == null || reason.isBlank())) throw new IllegalArgumentException("Le motif est obligatoire.");
+        recordAction(email, active ? "UNBAN" : "BAN", "USER", id, null, reason);
+        return updateUserStatus(id, active);
+    }
+
+    @Transactional
+    public ResidenceDTO toggleResidenceAvailability(Long id, String email) {
+        Residence residence = residenceRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Résidence introuvable."));
+        if (residence.isDeleted()) throw new IllegalStateException("Cette résidence est supprimée.");
+        if (residence.isAvailable()) throw new IllegalStateException("Un motif est requis pour masquer cette annonce.");
+        recordAction(email, "SHOW", "RESIDENCE", id, residence.getName(), null);
+        residence.setAvailable(!residence.isAvailable());
+        return DtoMapper.toResidenceDTO(residenceRepository.save(residence));
+    }
+
+    @Transactional
+    public PropertyDTO showProperty(Long id, String email) {
+        Property item = propertyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Bien introuvable."));
+        if (item.isDeleted()) throw new IllegalStateException("Ce bien est supprimé.");
+        recordAction(email, "SHOW", "PROPERTY", id, item.getTitle(), null);
+        item.setAvailable(true);
+        return DtoMapper.toPropertyDTO(propertyRepository.save(item));
+    }
+
+    @Transactional
+    public void hardDeleteResidence(Long id) {
+        Residence residence = residenceRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Résidence introuvable."));
+        var properties = propertyRepository.findByResidenceId(id);
+        for (Property property : properties) property.setResidence(null);
+        propertyRepository.saveAllAndFlush(properties);
+        residence.getProperties().clear();
+        residenceRepository.delete(residence);
+        residenceRepository.flush();
+    }
 
     public AdminStatsDTO getAdminStats() {
         long totalUsers = userRepository.count();

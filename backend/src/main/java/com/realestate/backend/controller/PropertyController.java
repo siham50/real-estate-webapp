@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/properties")
@@ -36,15 +37,19 @@ public class PropertyController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String purpose,
             @RequestParam(required = false) BigDecimal minPrice,
-            @RequestParam(required = false) BigDecimal maxPrice
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String sort
     ) {
-        return ResponseEntity.ok(propertyService.searchProperties(city, type, purpose, minPrice, maxPrice));
+        try { return ResponseEntity.ok(propertyService.searchProperties(city, type, purpose, minPrice, maxPrice, sort)); }
+        catch (IllegalArgumentException e) { return ResponseEntity.badRequest().build(); }
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PropertyDTO> getPropertyById(@PathVariable Long id) {
+    public ResponseEntity<PropertyDTO> getPropertyById(@PathVariable Long id, Authentication auth) {
         try {
-            return ResponseEntity.ok(propertyService.getPropertyById(id));
+            PropertyDTO property = propertyService.getPropertyById(id);
+            if (property.isArchived() && (auth == null || (!auth.getName().equals(property.getOwner().getEmail()) && auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))))) return ResponseEntity.notFound().build();
+            return ResponseEntity.ok(property);
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }

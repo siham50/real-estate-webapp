@@ -8,6 +8,8 @@ import com.realestate.backend.entity.enums.ReportStatus;
 import com.realestate.backend.entity.enums.Role;
 import com.realestate.backend.repository.ReportRepository;
 import com.realestate.backend.repository.UserRepository;
+import com.realestate.backend.repository.PropertyRepository;
+import com.realestate.backend.repository.ResidenceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +23,41 @@ public class ReportService {
     private final ReportRepository reportRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final PropertyRepository propertyRepository;
+    private final ResidenceRepository residenceRepository;
+
+    public ReportDTO createListingReport(ReportDTO dto, String email) {
+        if (dto == null || (dto.getPropertyId() == null) == (dto.getResidenceId() == null))
+            throw new IllegalArgumentException("Une annonce est requise.");
+        User reporter = userRepository.findByEmail(email).orElseThrow();
+        User owner;
+        String title;
+        if (dto.getPropertyId() != null) {
+            var property = propertyRepository.findById(dto.getPropertyId()).orElseThrow(() -> new IllegalArgumentException("Bien introuvable."));
+            owner = property.getOwner();
+            title = property.getTitle();
+        } else {
+            var residence = residenceRepository.findById(dto.getResidenceId()).orElseThrow(() -> new IllegalArgumentException("Résidence introuvable."));
+            owner = residence.getOwner();
+            title = residence.getName();
+        }
+        if (owner == null || owner.getId().equals(reporter.getId()))
+            throw new IllegalArgumentException("Vous ne pouvez pas signaler votre propre annonce.");
+        if (dto.getReason() == null || dto.getReason().isBlank())
+            throw new IllegalArgumentException("Le motif du signalement est obligatoire.");
+        Report report = Report.builder().reporter(reporter).reportedUser(owner).reason(dto.getReason().trim())
+                .propertyId(dto.getPropertyId()).residenceId(dto.getResidenceId()).listingTitle(title)
+                .status(ReportStatus.PENDING).build();
+        Report saved = reportRepository.save(report);
+        try {
+            for (User admin : userRepository.findByRole(Role.ADMIN)) {
+                notificationService.createNotification(admin.getId(), "Nouveau signalement : " + title, "REPORT");
+            }
+        } catch (RuntimeException ignored) {
+            // Le signalement est déjà enregistré, même si la notification échoue.
+        }
+        return DtoMapper.toReportDTO(saved);
+    }
 
     public ReportDTO createReport(ReportDTO dto) {
         if (dto == null) {

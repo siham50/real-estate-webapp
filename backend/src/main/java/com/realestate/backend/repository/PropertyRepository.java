@@ -19,8 +19,9 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
     List<Property> findByVerificationStatus(VerificationStatus verificationStatus);
     List<Property> findByVerificationStatusAndIsDeletedFalse(VerificationStatus verificationStatus);
     List<Property> findByOwnerIdAndIsDeletedFalse(Long ownerId);
+    List<Property> findByResidenceId(Long residenceId);
 
-    @Query("SELECT p FROM Property p WHERE p.isDeleted = false AND p.isAvailable = true " +
+    @Query("SELECT p FROM Property p WHERE p.isDeleted = false AND p.archived = false AND p.isAvailable = true " +
            "AND p.verificationStatus = com.realestate.backend.entity.enums.VerificationStatus.VERIFIED " +
            "AND (:city IS NULL OR LOWER(p.city) LIKE LOWER(CONCAT('%', :city, '%'))) " +
            "AND (:type IS NULL OR p.type = :type) " +

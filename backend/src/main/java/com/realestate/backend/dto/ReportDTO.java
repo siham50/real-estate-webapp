@@ -19,6 +19,9 @@ public class ReportDTO {
     private UserSummaryDTO reporter;
     private UserSummaryDTO reportedUser;
     private String reason;
+    private Long propertyId;
+    private Long residenceId;
+    private String listingTitle;
     private ReportStatus status;
     private LocalDateTime createdAt;
 

@@ -279,6 +279,7 @@ const AgencyDashboard = () => {
                     <AgencyPropertyList
                       properties={properties}
                       onDeleted={handlePropertyDeleted}
+                      onUpdated={handlePropertyUpdated}
                       onEdit={(prop) => setEditingProperty(prop)}
                       onViewReviews={(prop) => setSelectedPropertyForReviews(prop)}
                     />
@@ -290,6 +291,7 @@ const AgencyDashboard = () => {
                     <AgencyResidenceList
                       residences={residences}
                       onDeleted={handleResidenceDeleted}
+                      onUpdated={handleResidenceUpdated}
                       onEdit={(res) => setEditingResidence(res)}
                     />
                   </div>

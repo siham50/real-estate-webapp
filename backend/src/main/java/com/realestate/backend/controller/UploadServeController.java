@@ -64,7 +64,6 @@ public class UploadServeController {
                         .contentType(MediaType.parseMediaType(contentType))
                         .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
                         .header(HttpHeaders.CACHE_CONTROL, "max-age=3600")
-                        .header("Access-Control-Allow-Origin", "*")
                         .body(resource);
             }
 
@@ -96,7 +95,6 @@ public class UploadServeController {
                 .contentType(MediaType.parseMediaType("image/svg+xml"))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + ".svg\"")
                 .header(HttpHeaders.CACHE_CONTROL, "no-cache")
-                .header("Access-Control-Allow-Origin", "*")
                 .body(new ByteArrayResource(svg.getBytes(StandardCharsets.UTF_8)));
     }
 

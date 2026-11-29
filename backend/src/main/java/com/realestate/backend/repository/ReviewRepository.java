@@ -12,6 +12,15 @@ import java.util.Optional;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
+    interface PropertyRating {
+        Long getPropertyId();
+        Double getAverageRating();
+        Long getReviewCount();
+    }
+
+    @Query("SELECT r.booking.property.id AS propertyId, AVG(r.rating) AS averageRating, COUNT(r) AS reviewCount FROM Review r WHERE r.booking.property.id IN :propertyIds GROUP BY r.booking.property.id")
+    List<PropertyRating> summarizeByPropertyIds(@Param("propertyIds") List<Long> propertyIds);
+
     @Query("SELECT r FROM Review r WHERE r.targetUser.id = :targetUserId")
     List<Review> findByTargetUserId(@Param("targetUserId") Long targetUserId);
 
