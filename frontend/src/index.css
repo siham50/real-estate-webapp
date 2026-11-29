@@ -151,11 +151,22 @@ img {
   letter-spacing: -0.02em;
 }
 
-/* Le symbole est cadré depuis le logo fourni, sans déformer l'image. */
+/* Symbole Urbanet isolé du logo fourni. */
 .urbanet-logo-badge,
 .urbanet-footer-logo-badge,
 .sidebar-logo-badge {
-  background: #0f2342 url('/urbanet-logo.png') 50% 37% / 250% no-repeat;
+  background: transparent url('/urbanet-logo-building-v2.svg') center / contain no-repeat;
+}
+
+.urbanet-logo-badge,
+.urbanet-footer-logo-badge,
+.sidebar-logo-badge {
+  width: 34px;
+  height: 34px;
+}
+
+.urbanet-footer-logo-badge {
+  filter: brightness(0) invert(1);
 }
 
 .urbanet-logo-badge > svg,
@@ -3232,6 +3243,13 @@ img {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+}
+
+.urbanet-footer-logo-badge,
+.sidebar-logo-badge {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .sidebar-logo-text {
