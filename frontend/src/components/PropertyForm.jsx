@@ -455,15 +455,6 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
           </div>
         </div>
 
-        <LocationPicker
-          address={formData.address}
-          setAddress={(val) => setFormData((prev) => ({ ...prev, address: val }))}
-          latitude={formData.latitude}
-          setLatitude={(val) => setFormData((prev) => ({ ...prev, latitude: val }))}
-          longitude={formData.longitude}
-          setLongitude={(val) => setFormData((prev) => ({ ...prev, longitude: val }))}
-        />
-
         <div className="agency-field-group">
           <label htmlFor="prop-city">Ville *</label>
           <input
@@ -477,6 +468,16 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
             onChange={handleChange}
           />
         </div>
+
+        <LocationPicker
+          city={formData.city}
+          address={formData.address}
+          setAddress={(val) => setFormData((prev) => ({ ...prev, address: val }))}
+          latitude={formData.latitude}
+          setLatitude={(val) => setFormData((prev) => ({ ...prev, latitude: val }))}
+          longitude={formData.longitude}
+          setLongitude={(val) => setFormData((prev) => ({ ...prev, longitude: val }))}
+        />
 
         {/* Résidence optionnelle */}
         <div className="agency-field-group">

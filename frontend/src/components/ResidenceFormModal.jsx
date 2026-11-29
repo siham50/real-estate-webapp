@@ -320,15 +320,6 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
             />
           </div>
 
-          <LocationPicker
-            address={formData.address}
-            setAddress={(val) => setFormData((prev) => ({ ...prev, address: val }))}
-            latitude={formData.latitude}
-            setLatitude={(val) => setFormData((prev) => ({ ...prev, latitude: val }))}
-            longitude={formData.longitude}
-            setLongitude={(val) => setFormData((prev) => ({ ...prev, longitude: val }))}
-          />
-
           <div className="agency-field-group">
             <label htmlFor="residence-city">Ville *</label>
             <input
@@ -342,6 +333,16 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
               onChange={handleChange}
             />
           </div>
+
+          <LocationPicker
+            city={formData.city}
+            address={formData.address}
+            setAddress={(val) => setFormData((prev) => ({ ...prev, address: val }))}
+            latitude={formData.latitude}
+            setLatitude={(val) => setFormData((prev) => ({ ...prev, latitude: val }))}
+            longitude={formData.longitude}
+            setLongitude={(val) => setFormData((prev) => ({ ...prev, longitude: val }))}
+          />
 
           {/* Photos de la résidence (même style et grille que le formulaire des biens) */}
           <div className="agency-field-group">
