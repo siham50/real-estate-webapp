@@ -165,9 +165,6 @@ public class PropertyService {
         if (updatedProperty.getLongitude() != null) {
             existingProperty.setLongitude(updatedProperty.getLongitude());
         }
-        if (updatedProperty.getVerificationStatus() != null) {
-            existingProperty.setVerificationStatus(updatedProperty.getVerificationStatus());
-        }
         if (updatedProperty.getResidence() != null) {
             if (updatedProperty.getResidence().getId() != null) {
                 Residence residence = residenceRepository.findById(updatedProperty.getResidence().getId())

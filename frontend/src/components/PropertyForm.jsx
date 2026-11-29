@@ -283,7 +283,6 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
           onCreated(updated);
         }
       } else {
-        payload.verificationStatus = 'PENDING';
         let created = await createProperty(payload);
         try { for (let i = 0; i < panoramas.length; i++) created = await uploadPanorama('properties', created.id, panoramas[i], i); }
         catch (err) { window.alert(`Le bien a été créé, mais certaines photos 360° n'ont pas été enregistrées : ${err.message}. Vous pouvez les ajouter depuis Mon espace.`); }
