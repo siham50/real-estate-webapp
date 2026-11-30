@@ -63,7 +63,9 @@ public class JwtService {
     /**
      * Vérifie si le token est valide pour un utilisateur donné.
      */
-    public boolean isTokenValid(String token, String username) {
+    public boolean isTokenValid(String token, String username, int revision) {
+        Integer issuedRevision = extractClaim(token, claims -> claims.get("revision", Integer.class));
+        if ((issuedRevision == null ? 0 : issuedRevision) != revision) return false;
         final String extractedUsername = extractUsername(token);
         return (extractedUsername != null && extractedUsername.equalsIgnoreCase(username)) && !isTokenExpired(token);
     }

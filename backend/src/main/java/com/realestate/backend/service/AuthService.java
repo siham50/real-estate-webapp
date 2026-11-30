@@ -117,13 +117,13 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail().trim())
                 .orElseThrow(() -> new RuntimeException("Email ou mot de passe incorrect."));
 
-        if (user.getGoogleSubject() != null || user.getPassword() == null) {
+        if ((user.getGoogleSubject() != null && user.revision() == 0) || user.getPassword() == null) {
             throw new RuntimeException("Email ou mot de passe incorrect.");
         }
 
         // Vérification avec passwordEncoder.matches (avec support rétroactif si le mot de passe n'était pas encore haché)
         boolean matches = passwordEncoder.matches(request.getPassword(), user.getPassword());
-        if (!matches && user.getPassword().equals(request.getPassword())) {
+        if (!matches && user.getGoogleSubject() == null && user.getPassword().equals(request.getPassword())) {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
             userRepository.save(user);
             matches = true;
@@ -141,13 +141,14 @@ public class AuthService {
             throw new IllegalArgumentException("Votre compte est désactivé. Veuillez contacter un administrateur.");
         }
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(java.util.Map.of("revision", user.revision()), user.getEmail());
 
         return AuthResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .role(user.getRole().name())
+                .passwordConfigured(user.revision() > 0)
                 .googleAccount(user.getGoogleSubject() != null)
                 .token(token)
                 .message("Connexion réussie avec succès.")

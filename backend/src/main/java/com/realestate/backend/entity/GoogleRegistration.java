@@ -14,6 +14,7 @@ public class GoogleRegistration {
     private Long id;
     @Column(nullable = false, unique = true)
     private String subject;
+    private String purpose;
     @Column(nullable = false, length = 100)
     private String email;
     @Column(nullable = false, unique = true, length = 36)

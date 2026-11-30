@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PasswordInput from '../components/PasswordInput';
+import { googleLogin, verifyGoogleCode } from '../services/api';
 import GoogleAccountButton from '../components/GoogleAccountButton';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +10,8 @@ const LoginPage = () => {
   const location = useLocation();
   const { login, loginWithGoogle } = useAuth();
 
+  const [challenge, setChallenge] = useState(null);
+  const [code, setCode] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -81,8 +84,26 @@ const LoginPage = () => {
         {error && <div className="auth-alert auth-alert-error">{error}</div>}
 
         {/* Formulaire de connexion */}
-        <GoogleAccountButton onCredential={(credential) => signIn(() => loginWithGoogle(credential))} />
-        <form onSubmit={(e) => {
+        {challenge ? <form className="auth-form" onSubmit={event => {
+          event.preventDefault();
+          signIn(async () => {
+            const { ticket } = await verifyGoogleCode(challenge.challengeId, code);
+            return loginWithGoogle(ticket);
+          });
+        }}>
+          <label htmlFor="login-code">Code envoyé à {challenge.email}</label>
+          <input id="login-code" className="auth-input" inputMode="numeric" autoComplete="one-time-code" autoFocus
+            pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />
+          <button disabled={loading} className="auth-btn">Confirmer la connexion</button>
+          <button type="button" disabled={loading} onClick={() => { setChallenge(null); setCode(''); setError(''); }}>Recommencer</button>
+        </form> : <GoogleAccountButton onCredential={async credential => {
+          if (loading) return;
+          setLoading(true); setError('');
+          try { setChallenge(await googleLogin(credential)); }
+          catch (err) { setError(err.message); }
+          finally { setLoading(false); }
+        }} />}
+        {!challenge && <form onSubmit={(e) => {
           e.preventDefault();
           signIn(() => login({ email: email.trim(), password }));
         }} className="auth-form">
@@ -115,7 +136,7 @@ const LoginPage = () => {
           <button type="submit" disabled={loading} className="auth-btn">
             {loading ? 'Connexion en cours...' : 'Se connecter'}
           </button>
-        </form>
+        </form>}
 
         <div className="auth-link">
           <span>Pas encore de compte ? </span>

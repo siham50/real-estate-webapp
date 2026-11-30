@@ -39,6 +39,9 @@ public class User {
     @JsonIgnore
     @Column(name = "google_subject", unique = true)
     private String googleSubject;
+    @JsonIgnore private Integer passwordRevision;
+    @JsonIgnore private String passwordNonce;
+    public int revision() { return passwordRevision == null ? 0 : passwordRevision; }
 
     @Column(name = "phone", nullable = false, length = 20)
     private String phone;

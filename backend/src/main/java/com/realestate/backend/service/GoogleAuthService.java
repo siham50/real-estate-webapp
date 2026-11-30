@@ -40,11 +40,13 @@ public class GoogleAuthService {
         registrations.deleteExpired(Instant.now());
     }
 
-    public AuthResponse login(String credential) {
+    @Transactional
+    public Challenge login(String credential) {
         var identity = google.verify(credential);
         var user = users.findByGoogleSubject(identity.subject()).orElseThrow(() ->
                 new IllegalArgumentException("Aucun compte Urbanet associé à ce compte Google. Vérifiez votre choix ou inscrivez-vous."));
-        return auth.signIn(user);
+        if (!user.isActive()) throw new IllegalArgumentException("Compte désactivé.");
+        return issue(user.getGoogleSubject(), user.getEmail(), "LOGIN");
     }
 
     @Transactional
@@ -53,14 +55,38 @@ public class GoogleAuthService {
         if (users.findByGoogleSubject(identity.subject()).isPresent() || users.existsByEmail(identity.email())) {
             throw new IllegalArgumentException("Un compte Urbanet existe déjà. Utilisez votre mode de connexion habituel.");
         }
-        GoogleRegistration pending = registrations.findBySubject(identity.subject()).orElseGet(GoogleRegistration::new);
+        return issue(identity.subject(), identity.email(), "REGISTER");
+    }
+
+    @Transactional
+    public String passwordNonce(String email) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        if (user.getGoogleSubject() == null) throw invalidTicket();
+        String nonce = UUID.randomUUID().toString();
+        user.setPasswordNonce(nonce);
+        return nonce;
+    }
+
+    @Transactional
+    public Challenge startPassword(String email, String credential) {
+        var identity = google.verify(credential);
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        if (!identity.subject().equals(user.getGoogleSubject()) || identity.nonce() == null
+                || !identity.nonce().equals(user.getPasswordNonce())) throw invalidTicket();
+        user.setPasswordNonce(null);
+        return issue(identity.subject(), user.getEmail(), "PASSWORD");
+    }
+
+    private Challenge issue(String subject, String email, String purpose) {
+        GoogleRegistration pending = registrations.findBySubject(subject).orElseGet(GoogleRegistration::new);
         Instant now = Instant.now();
         if (pending.getSentAt() != null && now.isBefore(pending.getSentAt().plusSeconds(60))) {
             throw new IllegalArgumentException("Patientez une minute entre deux envois de code.");
         }
         String code = String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
-        pending.setSubject(identity.subject());
-        pending.setEmail(identity.email());
+        pending.setSubject(subject);
+        pending.setPurpose(purpose);
+        pending.setEmail(email);
         pending.setChallengeId(UUID.randomUUID().toString());
         pending.setCodeHash(encoder.encode(code));
         pending.setAttempts(0);
@@ -68,8 +94,8 @@ public class GoogleAuthService {
         pending.setSentAt(now);
         pending.setExpiresAt(now.plusSeconds(600));
         registrations.saveAndFlush(pending);
-        mail.sendCode(identity.email(), code);
-        return new Challenge(pending.getChallengeId(), identity.email());
+        mail.sendCode(email, code, purpose);
+        return new Challenge(pending.getChallengeId(), email);
     }
 
     @Transactional
@@ -92,9 +118,7 @@ public class GoogleAuthService {
 
     @Transactional
     public AuthResponse finish(String ticket, RegisterRequest profile) {
-        if (ticket == null || !ticket.matches("[0-9a-f]{64}")) throw invalidTicket();
-        var pending = registrations.findByTicketHash(hash(ticket)).orElseThrow(this::invalidTicket);
-        if (!Instant.now().isBefore(pending.getExpiresAt())) throw invalidTicket();
+        var pending = ticketFor(ticket, "REGISTER");
         if (profile == null || missing(profile.getFirstName()) || missing(profile.getLastName()) || missing(profile.getPhone())) {
             throw new IllegalArgumentException("Renseignez votre prénom, votre nom et votre téléphone.");
         }
@@ -108,6 +132,38 @@ public class GoogleAuthService {
         var response = auth.createGoogleAccount(profile, pending.getEmail(), pending.getSubject());
         registrations.delete(pending);
         return response;
+    }
+
+    private GoogleRegistration ticketFor(String ticket, String purpose) {
+        if (ticket == null || !ticket.matches("[0-9a-f]{64}")) throw invalidTicket();
+        var pending = registrations.findByTicketHash(hash(ticket)).orElseThrow(this::invalidTicket);
+        if (!Instant.now().isBefore(pending.getExpiresAt())) throw invalidTicket();
+        if (!purpose.equals(pending.getPurpose() == null ? "REGISTER" : pending.getPurpose())) throw invalidTicket();
+        return pending;
+    }
+
+    @Transactional
+    public AuthResponse completeLogin(String ticket) {
+        var pending = ticketFor(ticket, "LOGIN");
+        var user = users.findByGoogleSubject(pending.getSubject()).orElseThrow(this::invalidTicket);
+        if (!pending.getEmail().equals(user.getEmail())) throw invalidTicket();
+        registrations.delete(pending);
+        return auth.signIn(user);
+    }
+
+    @Transactional
+    public void savePassword(String email, String ticket, String password, String confirmation) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        var pending = ticketFor(ticket, "PASSWORD");
+        if (!pending.getSubject().equals(user.getGoogleSubject()) || !pending.getEmail().equals(email)) throw invalidTicket();
+        if (password == null || password.isBlank() || password.length() < 8
+                || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
+            throw new IllegalArgumentException("Confirmez le mot de passe (8 caractères minimum, 72 octets maximum).");
+        user.setPassword(encoder.encode(password));
+        user.setPasswordRevision(user.revision() + 1);
+        users.saveAndFlush(user);
+        registrations.delete(pending);
+        mail.passwordChanged(email);
     }
 
     private boolean missing(String value) {

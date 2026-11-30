@@ -12,7 +12,8 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.internet.MimeMessage;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.JavaMailSender;
 
 import java.time.Instant;
@@ -21,6 +22,7 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:google-auth;MODE=MySQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver", "spring.datasource.username=sa",
@@ -30,6 +32,8 @@ import static org.mockito.Mockito.*;
 class GoogleRegistrationTest {
     @Autowired GoogleAuthService google;
     @Autowired AuthService auth;
+    @Autowired org.springframework.test.web.servlet.MockMvc mvc;
+    @Autowired com.realestate.backend.security.JwtService jwt;
     @Autowired UserRepository users;
     @Autowired AgencyProfileRepository agencies;
     @Autowired GoogleRegistrationRepository pending;
@@ -37,24 +41,27 @@ class GoogleRegistrationTest {
     @MockBean JavaMailSender mail;
 
     private GoogleIdentityVerifier.Identity identity() {
+        when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
         String subject = UUID.randomUUID().toString();
         var identity = new GoogleIdentityVerifier.Identity(subject, subject + "@example.test");
         when(verifier.verify("credential")).thenReturn(identity);
         return identity;
     }
 
-    private String sentCode(String email) {
-        var capture = ArgumentCaptor.forClass(SimpleMailMessage.class);
+    private String sentCode(String email) throws Exception {
+        var capture = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mail, atLeastOnce()).send(capture.capture());
         var message = capture.getValue();
-        assertArrayEquals(new String[]{email}, message.getTo());
-        var digits = Pattern.compile("\\b[0-9]{6}\\b").matcher(message.getText());
+        assertEquals(email, message.getAllRecipients()[0].toString());
+        var output = new java.io.ByteArrayOutputStream();
+        message.writeTo(output);
+        var digits = Pattern.compile("\\b[0-9]{6}\\b").matcher(output.toString(java.nio.charset.StandardCharsets.UTF_8).split("Content-Type: text/plain")[1]);
         assertTrue(digits.find());
         return digits.group();
     }
 
     @ParameterizedTest @ValueSource(strings = {"CLIENT", "PROFESSIONAL"})
-    void completesProfileAndLogsInOnlyWithOriginalGoogleIdentity(String role) {
+    void completesProfileAndLogsInOnlyWithOriginalGoogleIdentity(String role) throws Exception {
         var identity = identity();
         var challenge = google.start("credential");
         assertFalse(users.existsByEmail(identity.email()));
@@ -72,7 +79,39 @@ class GoogleRegistrationTest {
         assertEquals(role, account.getRole());
         assertEquals(role.equals("PROFESSIONAL"), agencies.findByUserId(account.getId()).isPresent());
         assertThrows(IllegalArgumentException.class, () -> google.finish(ticket, profile));
-        assertNotNull(google.login("credential").getToken());
+        var loginChallenge = google.login("credential");
+        var loginTicket = google.verifyCode(loginChallenge.challengeId(), sentCode(identity.email())).orElseThrow();
+        assertThrows(IllegalArgumentException.class, () -> google.savePassword(identity.email(), loginTicket, "password123", "password123"));
+        assertNotNull(google.completeLogin(loginTicket).getToken());
+        String nonce = google.passwordNonce(identity.email());
+        when(verifier.verify("fresh")).thenReturn(new GoogleIdentityVerifier.Identity(identity.subject(), identity.email(), nonce));
+        var change = google.startPassword(identity.email(), "fresh");
+        var passwordTicket = google.verifyCode(change.challengeId(), sentCode(identity.email())).orElseThrow();
+        google.savePassword(identity.email(), passwordTicket, "password123", "password123");
+        var login = new com.realestate.backend.dto.LoginRequest();
+        login.setEmail(identity.email());
+        login.setPassword("password123");
+        assertTrue(auth.login(login).isPasswordConfigured());
+        assertFalse(jwt.isTokenValid(account.getToken(), identity.email(), 1));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/users/" + account.getId())
+                .header("Authorization", "Bearer " + account.getToken()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isUnauthorized())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.code").value("SESSION_REVOKED"));
+        var current = auth.login(login);
+        var notification = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mail, atLeastOnce()).send(notification.capture());
+        assertTrue(notification.getValue().getSubject().contains("mot de passe"));
+        assertThrows(IllegalArgumentException.class, () -> google.startPassword(identity.email(), "fresh"));
+        var secondNonce = google.passwordNonce(identity.email());
+        when(verifier.verify("again")).thenReturn(new GoogleIdentityVerifier.Identity(identity.subject(), identity.email(), secondNonce));
+        var second = google.startPassword(identity.email(), "again");
+        var secondTicket = google.verifyCode(second.challengeId(), sentCode(identity.email())).orElseThrow();
+        assertThrows(IllegalArgumentException.class, () -> google.savePassword(identity.email(), secondTicket, "nouveau123", "different"));
+        google.savePassword(identity.email(), secondTicket, "nouveau123", "nouveau123");
+        assertThrows(RuntimeException.class, () -> auth.login(login));
+        assertFalse(jwt.isTokenValid(current.getToken(), identity.email(), 2));
+        var afterChange = google.login("credential");
+        assertTrue(google.completeLogin(google.verifyCode(afterChange.challengeId(), sentCode(identity.email())).orElseThrow()).isGoogleAccount());
         when(verifier.verify("different")).thenReturn(new GoogleIdentityVerifier.Identity("different-sub", identity.email()));
         assertThrows(IllegalArgumentException.class, () -> google.login("different"));
         var user = users.findById(account.getId()).orElseThrow();
@@ -88,10 +127,10 @@ class GoogleRegistrationTest {
         auth.register(profile);
         assertThrows(IllegalArgumentException.class, () -> google.start("credential"));
         assertThrows(IllegalArgumentException.class, () -> google.login("credential"));
-        verifyNoInteractions(mail);
+        verify(mail, never()).send(any(MimeMessage.class));
     }
 
-    @Test void enforcesAttemptLimitExpiryAndResend() {
+    @Test void enforcesAttemptLimitExpiryAndResend() throws Exception {
         var identity = identity();
         var challenge = google.start("credential");
         String code = sentCode(identity.email());

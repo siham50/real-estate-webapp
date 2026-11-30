@@ -26,7 +26,9 @@ public class GoogleIdentityVerifier {
         this.decoder = decoder;
     }
 
-    public record Identity(String subject, String email) {}
+    public record Identity(String subject, String email, String nonce) {
+        public Identity(String subject, String email) { this(subject, email, null); }
+    }
 
     public Identity verify(String credential) {
         if (clientId.isBlank() || credential == null || credential.isBlank() || credential.length() > 16384) {
@@ -44,7 +46,7 @@ public class GoogleIdentityVerifier {
                     || email == null || email.isBlank() || email.length() > 100) {
                 throw invalidCredential();
             }
-            return new Identity(jwt.getSubject(), email);
+            return new Identity(jwt.getSubject(), email, jwt.getClaimAsString("nonce"));
         } catch (JwtException e) {
             throw invalidCredential();
         }

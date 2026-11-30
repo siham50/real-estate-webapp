@@ -31,8 +31,31 @@ public class GoogleAuthController {
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@RequestBody Credential body) {
+    public GoogleAuthService.Challenge login(@RequestBody Credential body) {
         return googleAuth.login(body.credential());
+    }
+
+    public record Ticket(String ticket) {}
+    public record Password(String ticket, String password, String confirmation) {}
+
+    @PostMapping("/login/complete")
+    public AuthResponse completeLogin(@RequestBody Ticket body) {
+        return googleAuth.completeLogin(body.ticket());
+    }
+
+    @PostMapping("/password/nonce")
+    public Map<String,String> nonce(java.security.Principal principal) {
+        return Map.of("nonce", googleAuth.passwordNonce(principal.getName()));
+    }
+
+    @PostMapping("/password/start")
+    public GoogleAuthService.Challenge passwordStart(java.security.Principal principal, @RequestBody Credential body) {
+        return googleAuth.startPassword(principal.getName(), body.credential());
+    }
+
+    @PostMapping("/password/complete")
+    public void passwordComplete(java.security.Principal principal, @RequestBody Password body) {
+        googleAuth.savePassword(principal.getName(), body.ticket(), body.password(), body.confirmation());
     }
 
     @PostMapping("/registration/start")
@@ -40,7 +63,7 @@ public class GoogleAuthController {
         return googleAuth.start(body.credential());
     }
 
-    @PostMapping("/registration/verify")
+    @PostMapping({"/registration/verify", "/verify"})
     public Map<String, String> verify(@RequestBody Code body) {
         String ticket = googleAuth.verifyCode(body.challengeId(), body.code()).orElseThrow(() ->
                 new IllegalArgumentException("Code incorrect ou expiré. Après cinq essais, demandez un nouveau code."));

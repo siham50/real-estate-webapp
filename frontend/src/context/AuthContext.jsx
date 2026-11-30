@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { login as apiLogin, register as apiRegister, googleLogin, completeGoogleRegistration, getUserProfile } from '../services/api';
+import { login as apiLogin, register as apiRegister, completeGoogleLogin, completeGoogleRegistration, getUserProfile } from '../services/api';
 
 const AuthContext = createContext({
   user: null,
@@ -130,7 +130,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: Boolean(user && user.id),
         loading,
         login: (data) => authenticate(() => apiLogin(data)),
-        loginWithGoogle: (credential) => authenticate(() => googleLogin(credential)),
+        loginWithGoogle: (ticket) => authenticate(() => completeGoogleLogin(ticket)),
         registerWithGoogle: (ticket, profile) => authenticate(() => completeGoogleRegistration(ticket, profile)),
         register,
         logout,

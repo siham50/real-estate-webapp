@@ -49,7 +49,7 @@ api.interceptors.response.use(
         url.includes('/reviews') ||
         url.includes('/users/');
 
-      if (!isActionOrConsultationRoute) {
+      if (!isActionOrConsultationRoute || error.response.data?.code === 'SESSION_REVOKED') {
         // Déconnecte l'utilisateur en supprimant les données du localStorage
         localStorage.removeItem('token');
         localStorage.removeItem('urbanet_token');
@@ -77,9 +77,13 @@ async function googleRequest(path, body) {
   }
 }
 
+export const completeGoogleLogin = (ticket) => googleRequest('login/complete', { ticket });
+export const passwordNonce = () => googleRequest('password/nonce', {});
+export const startGooglePassword = (credential) => googleRequest('password/start', { credential });
+export const saveGooglePassword = (data) => googleRequest('password/complete', data);
 export const googleLogin = (credential) => googleRequest('login', { credential });
 export const startGoogleRegistration = (credential) => googleRequest('registration/start', { credential });
-export const verifyGoogleCode = (challengeId, code) => googleRequest('registration/verify', { challengeId, code });
+export const verifyGoogleCode = (challengeId, code) => googleRequest('verify', { challengeId, code });
 export const completeGoogleRegistration = (ticket, profile) => googleRequest('registration/complete', { ticket, profile });
 
 export const register = async (data) => {

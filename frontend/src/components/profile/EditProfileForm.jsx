@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { updateProfile, getUserProfile } from '../../services/api';
+import GooglePasswordForm from './GooglePasswordForm';
 import ChangePasswordForm from './ChangePasswordForm';
 
 const EditProfileForm = ({ onProfileUpdated }) => {
@@ -235,7 +236,7 @@ const EditProfileForm = ({ onProfileUpdated }) => {
           {saving ? 'Enregistrement en cours...' : 'Enregistrer les modifications'}
         </button>
       </form>
-      {!user?.googleAccount && <ChangePasswordForm />}
+      {user?.googleAccount ? <GooglePasswordForm /> : <ChangePasswordForm />}
     </div>
   );
 };

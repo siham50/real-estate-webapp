@@ -21,7 +21,7 @@ function loadGoogle() {
   return sdkPromise;
 }
 
-export default function GoogleAccountButton({ signup = false, onCredential }) {
+export default function GoogleAccountButton({ signup = false, nonce, onCredential }) {
   const container = useRef(null);
   const handler = useRef(onCredential);
   const [unavailable, setUnavailable] = useState('');
@@ -40,6 +40,7 @@ export default function GoogleAccountButton({ signup = false, onCredential }) {
       google.initialize({
         client_id: clientId,
         auto_select: false,
+        nonce,
         callback: ({ credential }) => { if (active && credential) handler.current(credential); },
       });
       google.renderButton(container.current, {
@@ -49,7 +50,7 @@ export default function GoogleAccountButton({ signup = false, onCredential }) {
     }
     render().catch(() => { if (active) setUnavailable('Le sélecteur de compte Google est indisponible.'); });
     return () => { active = false; };
-  }, [signup]);
+  }, [signup, nonce]);
 
   return (
     <div style={{ display: 'grid', justifyItems: 'center', marginBottom: '1rem' }}>
