@@ -15,6 +15,7 @@ import LoanCalculator from '../components/property/LoanCalculator';
 import ContactOwnerButton from '../components/property/ContactOwnerButton';
 import ReportModal from '../components/property/ReportModal';
 import PanoramaSection from '../components/PanoramaSection';
+import ImageViewer from '../components/ImageViewer';
 import { useFavorites } from '../context/FavoritesContext';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 import {
@@ -228,6 +229,7 @@ const PropertyDetailsPage = () => {
   }, [property]);
 
   const [selectedImage, setSelectedImage] = useState(null);
+  const [viewImage, setViewImage] = useState(false);
   const activeHeroImage = selectedImage || propertyHeroImage;
 
   useEffect(() => {
@@ -436,6 +438,8 @@ const PropertyDetailsPage = () => {
 
                 {/* Galerie / Image Showcase */}
                 <div className="property-details-hero-gallery">
+                  <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
+                    onClick={() => setViewImage(true)}>
                   <img
                     src={activeHeroImage}
                     alt={property.title}
@@ -445,10 +449,12 @@ const PropertyDetailsPage = () => {
                       e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
                     }}
                   />
+                  </button>
                   <div className="hero-img-badge-overlay">
                     <span>Photos certifiées haute résolution</span>
                   </div>
                 </div>
+                {viewImage && <ImageViewer src={activeHeroImage} alt={property.title} onClose={() => setViewImage(false)} />}
 
                 {/* Carrousel de vignettes si plusieurs photos */}
                 {Array.isArray(property.images) && property.images.length > 1 && (

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllProperties, getAllResidences } from '../services/api';
 import PropertyCard, { getPropertyImages } from './PropertyCard';
+import Pagination from './Pagination';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 
 export const DEFAULT_PROPERTIES = [
@@ -105,6 +106,9 @@ const FeaturedProperties = ({ filterResidenceId }) => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('ALL'); // 'ALL', 'SALE', 'RENT', 'VILLA', 'APARTMENT'
   const [selectedProperty, setSelectedProperty] = useState(null);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => { setPage(1); }, [activeTab, filterResidenceId]);
 
   useEffect(() => {
     const fetchAllData = async () => {
@@ -286,7 +290,7 @@ const FeaturedProperties = ({ filterResidenceId }) => {
         {/* Cards Grid */}
         {!loading && (
           <div className="urbanet-properties-grid">
-            {filteredList.map((item) => (
+            {filteredList.slice((page - 1) * 9, page * 9).map((item) => (
               <PropertyCard
                 key={item.id}
                 property={item}
@@ -295,6 +299,8 @@ const FeaturedProperties = ({ filterResidenceId }) => {
             ))}
           </div>
         )}
+
+        {!loading && <Pagination page={page} count={Math.ceil(filteredList.length / 9)} onChange={setPage} />}
 
         {/* Modal Détails Bien */}
         {selectedProperty && (

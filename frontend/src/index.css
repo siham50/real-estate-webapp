@@ -757,12 +757,17 @@ img {
 .property-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.35s ease;
 }
 
 .urbanet-property-card:hover .property-img {
-  transform: scale(1.03);
+  transform: none;
+}
+
+.urbanet-featured-section .property-img,
+.urbanet-residences-section .property-img {
+  object-fit: cover;
 }
 
 .property-badge {
@@ -1234,7 +1239,7 @@ img {
 .residence-modal-img {
   width: 100%;
   height: 260px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 12px;
 }
 
@@ -4192,13 +4197,65 @@ img {
 .property-details-hero-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.4s ease;
 }
 
 .property-details-hero-gallery:hover .property-details-hero-img {
-  transform: scale(1.02);
+  transform: none;
 }
+
+.image-open-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #f1f5f9;
+  cursor: zoom-in;
+}
+
+.hero-img-badge-overlay { pointer-events: none; }
+
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 56px 20px 20px;
+  border: 0;
+  background: rgba(15, 23, 42, 0.97);
+}
+.image-viewer::backdrop { background: rgba(15, 23, 42, 0.8); }
+.image-viewer img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.image-viewer-close {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 36px;
+  cursor: pointer;
+}
+.listing-pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.listing-pagination button {
+  min-width: 42px;
+  height: 42px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+  color: #0f172a;
+  cursor: pointer;
+}
+.listing-pagination button[aria-current="page"] { background: #0f172a; color: white; border-color: #0f172a; }
+.residence-photo-thumbnails { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; }
+.residence-photo-thumbnails button { padding: 0; border: 2px solid transparent; border-radius: 8px; background: #f1f5f9; cursor: pointer; }
+.residence-photo-thumbnails button[aria-pressed="true"] { border-color: #0f172a; }
+.residence-photo-thumbnails img { display: block; width: 76px; height: 60px; object-fit: contain; }
 
 .hero-img-badge-overlay {
   position: absolute;

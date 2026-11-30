@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 import { useFavorites } from '../context/FavoritesContext';
+import ImageViewer from './ImageViewer';
 
 export const TYPE_TRANSLATIONS = {
   VILLA: 'Villa',
@@ -58,6 +59,7 @@ const PropertyCard = ({
   showTypeTag = true,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [viewImage, setViewImage] = useState(false);
   const { favorites, isClient, toggle, pending, error } = useFavorites();
   const isFav = favorites.some(item => item.id === property?.id);
 
@@ -169,6 +171,8 @@ const PropertyCard = ({
     <article className="urbanet-property-card">
       {/* Media Header avec Carrousel */}
       <div className="property-media-wrapper">
+        <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
+          onClick={() => setViewImage(true)}>
         <img
           src={currentImageSrc}
           alt={property.title || 'Propriété'}
@@ -179,6 +183,8 @@ const PropertyCard = ({
             e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
           }}
         />
+        </button>
+        {viewImage && <ImageViewer src={currentImageSrc} alt={property.title || 'Propriété'} onClose={() => setViewImage(false)} />}
 
         {/* Boutons fléchés < et > (visibles au survol) */}
         {totalImages > 1 && (
