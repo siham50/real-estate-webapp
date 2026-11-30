@@ -4215,6 +4215,25 @@ img {
   cursor: zoom-in;
 }
 
+.property-media-wrapper .image-open-label {
+  position: absolute;
+  right: 12px;
+  top: 58px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.8);
+  color: white;
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.property-media-wrapper:hover .image-open-label,
+.property-media-wrapper .image-open-button:focus-visible .image-open-label { opacity: 1; }
+.property-media-wrapper .property-badge,
+.property-media-wrapper .property-media-badges-bottom,
+.property-media-wrapper .residence-units-badge { pointer-events: none; }
+
 .hero-img-badge-overlay { pointer-events: none; }
 
 .image-viewer {

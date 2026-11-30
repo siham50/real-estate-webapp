@@ -81,6 +81,7 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect }) => {
             e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
           }}
         />
+        <span className="image-open-label">Voir la photo</span>
         </button>
         {viewImage && <ImageViewer src={currentImageSrc} alt={residence.name || 'Résidence'} onClose={() => setViewImage(false)} />}
 

@@ -183,6 +183,7 @@ const PropertyCard = ({
             e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
           }}
         />
+        <span className="image-open-label">Voir la photo</span>
         </button>
         {viewImage && <ImageViewer src={currentImageSrc} alt={property.title || 'Propriété'} onClose={() => setViewImage(false)} />}
 
