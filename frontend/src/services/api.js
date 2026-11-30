@@ -1,13 +1,5 @@
 import axios from 'axios';
 
-export const changePassword = async (id, data) => {
-  try {
-    await api.put(`/users/${id}/password`, data);
-  } catch (error) {
-    throw new Error(error.response?.data?.message || 'Impossible de modifier le mot de passe.');
-  }
-};
-
 const api = axios.create({
   baseURL: 'http://localhost:8080/api',
   headers: {
@@ -79,6 +71,14 @@ async function googleRequest(path, body) {
 
 export const completeGoogleLogin = (ticket) => googleRequest('login/complete', { ticket });
 export const passwordNonce = () => googleRequest('password/nonce', {});
+export const startLocalPassword = (currentPassword) => googleRequest('password/local/start', { currentPassword });
+export async function completeLocalRegistration(ticket, profile) {
+  try {
+    return (await api.post('/auth/register/complete', { ticket, profile })).data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Impossible de finaliser l’inscription.');
+  }
+}
 export const startGooglePassword = (credential) => googleRequest('password/start', { credential });
 export const saveGooglePassword = (data) => googleRequest('password/complete', data);
 export const googleLogin = (credential) => googleRequest('login', { credential });

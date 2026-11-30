@@ -123,7 +123,7 @@ public class AuthService {
 
         // Vérification avec passwordEncoder.matches (avec support rétroactif si le mot de passe n'était pas encore haché)
         boolean matches = passwordEncoder.matches(request.getPassword(), user.getPassword());
-        if (!matches && user.getGoogleSubject() == null && user.getPassword().equals(request.getPassword())) {
+        if (!matches && user.getGoogleSubject() == null && !user.getPassword().startsWith("$2") && user.getPassword().equals(request.getPassword())) {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
             userRepository.save(user);
             matches = true;

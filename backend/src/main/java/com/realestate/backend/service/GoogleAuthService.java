@@ -77,6 +77,42 @@ public class GoogleAuthService {
         return issue(identity.subject(), user.getEmail(), "PASSWORD");
     }
 
+    @Transactional
+    public Challenge startLocalRegistration(RegisterRequest profile) {
+        if (profile == null || missing(profile.getEmail()) || missing(profile.getPassword())
+                || missing(profile.getPhone()) || missing(profile.getFirstName()) || missing(profile.getLastName()))
+            throw new IllegalArgumentException("Complétez le formulaire d’inscription.");
+        String email = profile.getEmail().trim();
+        try {
+            var address = new jakarta.mail.internet.InternetAddress(email, true);
+            address.validate();
+            if (!email.equals(address.getAddress()) || address.isGroup() || email.length() > 100)
+                throw new jakarta.mail.internet.AddressException();
+        } catch (jakarta.mail.internet.AddressException ex) {
+            throw new IllegalArgumentException("Adresse e-mail invalide.");
+        }
+        if (users.existsByEmail(email)) throw new IllegalArgumentException("Cette adresse est déjà utilisée.");
+        return issue("local-register:" + email.toLowerCase(Locale.ROOT), email, "LOCAL_REGISTER");
+    }
+
+    @Transactional
+    public AuthResponse finishLocalRegistration(String ticket, RegisterRequest profile) {
+        var pending = ticketFor(ticket, "LOCAL_REGISTER");
+        if (profile == null || profile.getEmail() == null || !pending.getEmail().equals(profile.getEmail().trim()))
+            throw invalidTicket();
+        var response = auth.register(profile);
+        registrations.delete(pending);
+        return response;
+    }
+
+    @Transactional
+    public Challenge startLocalPassword(String email, String currentPassword) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        if (user.getGoogleSubject() != null || currentPassword == null || !encoder.matches(currentPassword, user.getPassword()))
+            throw new IllegalArgumentException("Le mot de passe actuel est incorrect.");
+        return issue("local-password:" + user.getId(), user.getEmail(), "LOCAL_PASSWORD");
+    }
+
     private Challenge issue(String subject, String email, String purpose) {
         GoogleRegistration pending = registrations.findBySubject(subject).orElseGet(GoogleRegistration::new);
         Instant now = Instant.now();
@@ -154,8 +190,10 @@ public class GoogleAuthService {
     @Transactional
     public void savePassword(String email, String ticket, String password, String confirmation) {
         var user = users.findByEmailForUpdate(email).orElseThrow();
-        var pending = ticketFor(ticket, "PASSWORD");
-        if (!pending.getSubject().equals(user.getGoogleSubject()) || !pending.getEmail().equals(email)) throw invalidTicket();
+        boolean local = user.getGoogleSubject() == null;
+        var pending = ticketFor(ticket, local ? "LOCAL_PASSWORD" : "PASSWORD");
+        String subject = local ? "local-password:" + user.getId() : user.getGoogleSubject();
+        if (!pending.getSubject().equals(subject) || !pending.getEmail().equals(email)) throw invalidTicket();
         if (password == null || password.isBlank() || password.length() < 8
                 || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
             throw new IllegalArgumentException("Confirmez le mot de passe (8 caractères minimum, 72 octets maximum).");
@@ -171,7 +209,7 @@ public class GoogleAuthService {
     }
 
     private IllegalArgumentException invalidTicket() {
-        return new IllegalArgumentException("La validation a expiré. Recommencez l’inscription avec Google.");
+        return new IllegalArgumentException("La validation est invalide ou expirée. Recommencez la vérification.");
     }
 
     private String hash(String ticket) {

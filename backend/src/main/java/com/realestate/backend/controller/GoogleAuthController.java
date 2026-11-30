@@ -53,6 +53,13 @@ public class GoogleAuthController {
         return googleAuth.startPassword(principal.getName(), body.credential());
     }
 
+    public record CurrentPassword(String currentPassword) {}
+
+    @PostMapping("/password/local/start")
+    public GoogleAuthService.Challenge localPasswordStart(java.security.Principal principal, @RequestBody CurrentPassword body) {
+        return googleAuth.startLocalPassword(principal.getName(), body.currentPassword());
+    }
+
     @PostMapping("/password/complete")
     public void passwordComplete(java.security.Principal principal, @RequestBody Password body) {
         googleAuth.savePassword(principal.getName(), body.ticket(), body.password(), body.confirmation());

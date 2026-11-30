@@ -10,8 +10,8 @@ import com.realestate.backend.repository.AgencyProfileRepository;
 import com.realestate.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import com.realestate.backend.dto.ChangePasswordDTO;
+
+
 
 import java.util.List;
 
@@ -21,22 +21,6 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AgencyProfileRepository agencyProfileRepository;
-    private final PasswordEncoder passwordEncoder;
-
-    public void changePassword(Long id, String email, ChangePasswordDTO dto) {
-        User user = findUserById(id);
-        if (!user.getEmail().equals(email)) throw new org.springframework.security.access.AccessDeniedException("Accès refusé");
-        if (user.getGoogleSubject() != null) throw new IllegalArgumentException("Ce compte utilise la connexion Google.");
-        if (dto == null || dto.currentPassword() == null || !passwordEncoder.matches(dto.currentPassword(), user.getPassword()))
-            throw new IllegalArgumentException("Le mot de passe actuel est incorrect.");
-        if (dto.newPassword() == null || dto.newPassword().length() < 8 || dto.newPassword().length() > 72 || dto.newPassword().isBlank())
-            throw new IllegalArgumentException("Le nouveau mot de passe doit contenir entre 8 et 72 caractères.");
-        if (!dto.newPassword().equals(dto.confirmPassword()))
-            throw new IllegalArgumentException("Les mots de passe ne correspondent pas.");
-        user.setPassword(passwordEncoder.encode(dto.newPassword()));
-        userRepository.save(user);
-    }
-
     public long countUsers() {
         return userRepository.count();
     }

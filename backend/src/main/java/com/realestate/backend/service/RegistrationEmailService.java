@@ -30,7 +30,7 @@ public class RegistrationEmailService {
     public void sendCode(String email, String code, String purpose) {
         String action = switch (purpose) {
             case "LOGIN" -> "votre connexion";
-            case "PASSWORD" -> "la modification de votre mot de passe";
+            case "LOCAL_PASSWORD", "PASSWORD" -> "la modification de votre mot de passe";
             default -> "votre inscription";
         };
         send(email, "Code pour " + action, "Saisissez ce code pour confirmer " + action + ".",

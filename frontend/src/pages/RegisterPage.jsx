@@ -3,7 +3,7 @@ import PasswordInput from '../components/PasswordInput';
 import GoogleAccountButton from '../components/GoogleAccountButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { uploadFile, startGoogleRegistration, verifyGoogleCode } from '../services/api';
+import { uploadFile, startGoogleRegistration, verifyGoogleCode, completeLocalRegistration } from '../services/api';
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -29,14 +29,14 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState('');
 
-  const sendCode = async (credential) => {
+  const sendCode = async (credential, profile) => {
     if (loading) return;
     setLoading(true);
     setError('');
     setStatusText('Envoi du code…');
     try {
-      const response = await startGoogleRegistration(credential);
-      setChallenge({ ...response, credential });
+      const response = profile ? await register(profile) : await startGoogleRegistration(credential);
+      setChallenge({ ...response, credential, profile });
       setCode('');
     } catch (err) {
       setError(err.message);
@@ -52,6 +52,11 @@ const RegisterPage = () => {
     setError('');
     try {
       const response = await verifyGoogleCode(challenge.challengeId, code);
+      if (challenge.profile) {
+        await completeLocalRegistration(response.ticket, challenge.profile);
+        navigate('/login', { replace: true, state: { successMessage: 'Adresse vérifiée et compte créé. Vous pouvez vous connecter.' } });
+        return;
+      }
       setTicket(response.ticket);
       setChallenge({ email: challenge.email });
       setCode('');
@@ -139,12 +144,9 @@ const RegisterPage = () => {
         navigate(account.role === 'PROFESSIONAL' ? '/agency/dashboard' : '/', { replace: true });
         return;
       }
-      await register(payload);
-
-      // Redirection vers /login avec confirmation
-      navigate('/login', {
-        state: { successMessage: 'Compte créé avec succès ! Veuillez vous connecter.' },
-      });
+      const pending = await register(payload);
+      setChallenge({ ...pending, profile: payload });
+      setCode('');
     } catch (err) {
       setError(err.message || "Une erreur est survenue lors de l'inscription.");
     } finally {
@@ -200,8 +202,8 @@ const RegisterPage = () => {
             </div>
             <button className="auth-btn" disabled={loading}>Vérifier le code</button>
             <button type="button" className="link-highlight" disabled={loading}
-              onClick={() => sendCode(challenge.credential)}>Renvoyer le code</button>
-            <button type="button" className="back-link" disabled={loading} onClick={resetGoogle}>Changer de compte</button>
+              onClick={() => sendCode(challenge.credential, challenge.profile)}>Renvoyer le code</button>
+            <button type="button" className="back-link" disabled={loading} onClick={resetGoogle}>{challenge.profile ? 'Modifier le formulaire' : 'Changer de compte'}</button>
           </form>
         ) : (
         <form onSubmit={handleSubmit} className="auth-form">

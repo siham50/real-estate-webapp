@@ -120,6 +120,39 @@ class GoogleRegistrationTest {
         assertThrows(IllegalArgumentException.class, () -> google.login("credential"));
     }
 
+    @ParameterizedTest @ValueSource(strings = {"CLIENT", "PROFESSIONAL"})
+    void localAccountRequiresVerifiedEmailAndCurrentPassword(String role) throws Exception {
+        when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
+        String email = UUID.randomUUID() + "@example.test";
+        var profile = RegisterRequest.builder().role(role).firstName("A").lastName("B").phone("123")
+                .companyName("Agence").rcNumber("RC").iceNumber("ICE").email(email).password("ancien123").build();
+        var start = google.startLocalRegistration(profile);
+        assertFalse(users.existsByEmail(email));
+        var ticket = google.verifyCode(start.challengeId(), sentCode(email)).orElseThrow();
+        profile.setEmail("other@example.test");
+        assertThrows(IllegalArgumentException.class, () -> google.finishLocalRegistration(ticket, profile));
+        profile.setEmail(email);
+        var account = google.finishLocalRegistration(ticket, profile);
+        assertEquals(role, account.getRole());
+        assertThrows(IllegalArgumentException.class, () -> google.finishLocalRegistration(ticket, profile));
+        assertThrows(IllegalArgumentException.class, () -> google.startLocalPassword(email, "incorrect"));
+        var change = google.startLocalPassword(email, "ancien123");
+        var proof = google.verifyCode(change.challengeId(), sentCode(email)).orElseThrow();
+        assertThrows(IllegalArgumentException.class, () -> google.savePassword(email, proof, "nouveau123", "autre"));
+        google.savePassword(email, proof, "nouveau123", "nouveau123");
+        var user = users.findByEmail(email).orElseThrow();
+        assertFalse(jwt.isTokenValid(account.getToken(), email, user.revision()));
+        var login = new com.realestate.backend.dto.LoginRequest();
+        login.setEmail(email);
+        login.setPassword("ancien123");
+        assertThrows(RuntimeException.class, () -> auth.login(login));
+        login.setPassword("nouveau123");
+        assertNotNull(auth.login(login).getToken());
+        var notification = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mail, atLeastOnce()).send(notification.capture());
+        assertTrue(notification.getValue().getSubject().contains("mot de passe"));
+    }
+
     @Test void refusesToLinkAnExistingPasswordAccount() {
         var identity = identity();
         var profile = RegisterRequest.builder().email(identity.email()).password("password").role("CLIENT")
