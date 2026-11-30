@@ -88,7 +88,7 @@ export const completeGoogleRegistration = (ticket, profile) => googleRequest('re
 
 export const register = async (data) => {
   try {
-    const response = await api.post('/auth/register', data);
+    const response = await api.post('/auth/register/start', data);
     return response.data;
   } catch (error) {
     const errorMessage =

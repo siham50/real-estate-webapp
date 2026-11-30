@@ -20,6 +20,12 @@ public class AuthController {
     private final com.realestate.backend.service.GoogleAuthService challenges;
 
     @PostMapping("/register")
+    public ResponseEntity<?> legacyRegister() {
+        return ResponseEntity.status(409).body(Map.of("message",
+                "Rechargez la page d’inscription pour vérifier votre adresse e-mail et créer votre compte."));
+    }
+
+    @PostMapping("/register/start")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         try {
             var response = challenges.startLocalRegistration(request);

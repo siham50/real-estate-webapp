@@ -30,6 +30,15 @@ import static org.mockito.Mockito.*;
         "spring.mail.host=smtp.example.test", "urbanet.mail.from=urbanet@example.test"
 })
 class GoogleRegistrationTest {
+    @Test void outdatedRegistrationPageCannotReportAnUnverifiedAccountAsCreated() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/auth/register")
+                        .contentType("application/json")
+                        .content("{\"email\":\"ancienne-page@example.test\"}"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isConflict())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.message").isString());
+        verifyNoInteractions(mail);
+    }
+
     @Autowired GoogleAuthService google;
     @Autowired AuthService auth;
     @Autowired org.springframework.test.web.servlet.MockMvc mvc;
