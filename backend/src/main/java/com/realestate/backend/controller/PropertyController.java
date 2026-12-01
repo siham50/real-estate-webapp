@@ -69,9 +69,11 @@ public class PropertyController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PropertyDTO> updateProperty(@PathVariable Long id, @RequestBody Property property) {
+    public ResponseEntity<?> updateProperty(@PathVariable Long id, @RequestBody Property property) {
         try {
             return ResponseEntity.ok(propertyService.updateProperty(id, property));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }

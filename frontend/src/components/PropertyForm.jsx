@@ -110,6 +110,12 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
   const handleImagesChange = (e) => {
     if (e.target.files) {
       const filesArray = Array.from(e.target.files);
+      e.target.value = '';
+      if (selectedImages.length + filesArray.length > 10) {
+        setError('Vous pouvez ajouter au maximum 10 photos.');
+        return;
+      }
+      setError('');
       setSelectedImages((prev) => {
         const hadAny = prev.length > 0;
         const newItems = filesArray.map((file, i) => ({
@@ -151,6 +157,12 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
   const handleDocumentsChange = (e) => {
     if (e.target.files) {
       const filesArray = Array.from(e.target.files);
+      e.target.value = '';
+      if (selectedDocuments.length + filesArray.length > 5) {
+        setError('Vous pouvez ajouter au maximum 5 documents de propriété.');
+        return;
+      }
+      setError('');
       const newDocs = filesArray.map((file) => ({
         file,
         name: file.name,
@@ -499,6 +511,7 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
         {/* Photos du bien */}
         <div className="agency-field-group">
           <label htmlFor="property-images">Photos du bien immobilier</label>
+          <small>{selectedImages.length} / 10 photos</small>
           <input
             id="property-images"
             type="file"
@@ -612,7 +625,7 @@ const PropertyForm = ({ onClose, onCreated, onUpdated, residences, isModal = fal
               onChange={handleDocumentsChange}
             />
             <small style={{ display: 'block', marginTop: '4px', color: '#6b7280', fontSize: '0.82rem' }}>
-              Formats autorisés : PDF, JPG, PNG (max. 10 Mo par document). Vous pouvez joindre plusieurs documents justificatifs.
+              Formats autorisés : PDF, JPG, PNG (max. 10 Mo par document). {selectedDocuments.length} / 5 documents.
             </small>
 
             {/* Liste et aperçus des documents sélectionnés */}

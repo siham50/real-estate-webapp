@@ -47,6 +47,8 @@ public class ResidenceService {
     }
 
     public ResidenceDTO createResidence(Residence residence) {
+        if (residence.getImages() != null && residence.getImages().size() > 10)
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 10 photos.");
         if (residence.getOwner() != null && residence.getOwner().getId() != null) {
             User owner = userRepository.findById(residence.getOwner().getId())
                     .orElseThrow(() -> new RuntimeException("Owner not found"));
@@ -98,6 +100,8 @@ public class ResidenceService {
         }
 
         if (residence.getOwner() != null && residence.getOwner().getRole() == Role.CLIENT) {
+            if (residence.getDocuments() != null && residence.getDocuments().size() > 5)
+                throw new IllegalArgumentException("Vous pouvez ajouter au maximum 5 documents de propriété.");
             if (residence.getDocuments() == null || residence.getDocuments().isEmpty()) {
                 throw new RuntimeException("Vous devez fournir au moins un document justificatif de propriété.");
             }
@@ -125,6 +129,15 @@ public class ResidenceService {
 
     public ResidenceDTO updateResidence(Long id, Residence updatedResidence) {
         Residence existingResidence = findResidenceById(id);
+        if (updatedResidence.getImages() != null && updatedResidence.getImages().size() > 10
+                && (existingResidence.getImages() == null || updatedResidence.getImages().stream().anyMatch(img ->
+                existingResidence.getImages().stream().noneMatch(old -> java.util.Objects.equals(old.getImageUrl(), img.getImageUrl())))))
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 10 photos.");
+        if (existingResidence.getOwner() != null && existingResidence.getOwner().getRole() == Role.CLIENT
+                && updatedResidence.getDocuments() != null && updatedResidence.getDocuments().size() > 5
+                && (existingResidence.getDocuments() == null || updatedResidence.getDocuments().stream().anyMatch(doc ->
+                existingResidence.getDocuments().stream().noneMatch(old -> java.util.Objects.equals(old.getDocumentUrl(), doc.getDocumentUrl())))))
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 5 documents de propriété.");
 
         if (updatedResidence.getName() != null) {
             existingResidence.setName(updatedResidence.getName());

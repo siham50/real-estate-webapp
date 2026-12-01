@@ -59,6 +59,10 @@ public class AuthService {
         if (role != Role.CLIENT && role != Role.PROFESSIONAL) {
             throw new IllegalArgumentException("Choisissez un compte client ou agence.");
         }
+        if (role == Role.PROFESSIONAL && ((request.getDocumentUrls() != null && request.getDocumentUrls().size() > 5)
+                || (request.getDocumentUrls() == null && request.getDocumentUrl() != null
+                && request.getDocumentUrl().split(",").length > 5)))
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 5 documents pour l’agence.");
 
         // Création du User
         User user = User.builder()

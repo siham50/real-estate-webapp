@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
+import Pagination from '../components/Pagination';
 import { searchProperties } from '../services/api';
 import { TYPE_TRANSLATIONS } from '../components/FeaturedProperties';
 import { MOROCCAN_CITIES } from '../components/SearchBar';
@@ -51,6 +52,7 @@ const SearchResultsPage = () => {
 
   // État des données
   const [properties, setProperties] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const requestVersion = useRef(0);
@@ -88,6 +90,7 @@ const SearchResultsPage = () => {
   }, [cityParam, typeParam, purposeParam, minPriceParam, maxPriceParam, sortParam]);
 
   useEffect(() => {
+    setPage(1);
     fetchSearchResults();
   }, [fetchSearchResults]);
 
@@ -394,11 +397,14 @@ const SearchResultsPage = () => {
 
               {/* Grille des biens */}
               {!loading && !error && properties.length > 0 && (
+                <>
                 <div className="urbanet-properties-grid search-grid">
-                  {properties.map((item) => (
+                  {properties.slice((page - 1) * 8, page * 8).map((item) => (
                     <PropertyCard key={item.id} property={item} />
                   ))}
                 </div>
+                <Pagination page={page} count={Math.ceil(properties.length / 8)} onChange={setPage} />
+                </>
               )}
             </section>
           </div>

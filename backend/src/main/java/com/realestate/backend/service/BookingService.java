@@ -9,6 +9,8 @@ import com.realestate.backend.entity.User;
 import com.realestate.backend.entity.enums.BookingStatus;
 import com.realestate.backend.repository.AvailabilityRepository;
 import com.realestate.backend.repository.BookingRepository;
+import com.realestate.backend.repository.BookingAttemptRepository;
+import com.realestate.backend.entity.BookingAttempt;
 import com.realestate.backend.repository.PropertyRepository;
 import com.realestate.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,7 @@ public class BookingService {
     private final PropertyRepository propertyRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final BookingAttemptRepository attemptRepository;
 
     @Transactional
     public BookingDTO createBooking(Booking booking) {
@@ -40,16 +43,13 @@ public class BookingService {
             throw new IllegalArgumentException("Les identifiants client, property et availability sont requis");
         }
 
-        User client = userRepository.findById(clientId).orElse(null);
-        if (client == null) {
-            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-            if (auth != null && auth.getName() != null && !"anonymousUser".equalsIgnoreCase(auth.getName())) {
-                client = userRepository.findByEmail(auth.getName()).orElse(null);
-            }
-        }
+        User client = userRepository.findByIdForUpdate(clientId).orElse(null);
         if (client == null) {
             throw new IllegalArgumentException("Client introuvable avec l'id : " + clientId);
         }
+        var authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !client.getEmail().equalsIgnoreCase(authentication.getName()))
+            throw new org.springframework.security.access.AccessDeniedException("Accès refusé.");
 
         Property property = propertyRepository.findById(propertyId)
                 .orElseThrow(() -> new IllegalArgumentException("Propriété introuvable avec l'id : " + propertyId));
@@ -57,7 +57,7 @@ public class BookingService {
         if (property.isArchived() || property.isDeleted() || !property.isAvailable())
             throw new IllegalStateException("Cette annonce n'est plus disponible.");
 
-        Availability availability = availabilityRepository.findById(availabilityId)
+        Availability availability = availabilityRepository.findByIdForUpdate(availabilityId)
                 .orElseThrow(() -> new IllegalArgumentException("Créneau introuvable avec l'id : " + availabilityId));
 
         // Recherche d'anciennes réservations associées à cette disponibilité
@@ -69,39 +69,55 @@ public class BookingService {
 
         Booking bookingToSave;
 
-        if (availability.isBooked() && active != null) {
+        if (availability.isBooked() || active != null) {
             throw new IllegalStateException("Le créneau sélectionné est déjà réservé");
         }
 
-        if (active != null) {
-            // Créneau libre en base mais réservation existante orpheline/non-annulée
-            active.setClient(client);
-            active.setProperty(property);
-            active.setStatus(BookingStatus.PENDING);
-            active.setCancellationReason(null);
-            active.setUpdatedAt(LocalDateTime.now());
-            bookingToSave = active;
-        } else {
-            Booking cancelled = existing.stream()
-                    .filter(b -> b.getStatus() == BookingStatus.CANCELLED)
-                    .findFirst()
-                    .orElse(null);
+        List<Booking> history = bookingRepository.findByClientAndProperty(client.getId(), propertyId);
+        if (history.stream().anyMatch(b -> b.getStatus() != BookingStatus.CANCELLED))
+            throw new IllegalStateException("Vous avez déjà une visite pour ce bien.");
+        BookingAttempt attempt = attemptRepository.findByClientIdAndPropertyId(client.getId(), propertyId)
+                .orElseGet(() -> {
+                    BookingAttempt created = new BookingAttempt();
+                    created.setClientId(clientId);
+                    created.setPropertyId(propertyId);
+                    created.setAttempts(history.size());
+                    return created;
+                });
+        if (attempt.getAttempts() >= 2)
+            throw new IllegalStateException("Vous avez atteint la limite de deux réservations pour ce bien.");
 
-            if (cancelled != null) {
-                // Réutilisation de l'entrée existante pour respecter la contrainte d'unicité en base
-                cancelled.setClient(client);
-                cancelled.setProperty(property);
-                cancelled.setStatus(BookingStatus.PENDING);
-                cancelled.setCancellationReason(null);
-                cancelled.setUpdatedAt(LocalDateTime.now());
-                bookingToSave = cancelled;
-            } else {
-                booking.setClient(client);
-                booking.setProperty(property);
-                booking.setAvailability(availability);
-                booking.setStatus(BookingStatus.PENDING);
-                bookingToSave = booking;
+        Booking cancelled = existing.stream()
+                .filter(b -> b.getStatus() == BookingStatus.CANCELLED)
+                .findFirst()
+                .orElse(null);
+
+        if (cancelled != null) {
+            Long formerClientId = cancelled.getClient().getId();
+            Long formerPropertyId = cancelled.getProperty().getId();
+            if (!formerClientId.equals(clientId) || !formerPropertyId.equals(propertyId)) {
+                userRepository.findByIdForUpdate(formerClientId);
+                if (attemptRepository.findByClientIdAndPropertyId(formerClientId, formerPropertyId).isEmpty()) {
+                    BookingAttempt previous = new BookingAttempt();
+                    previous.setClientId(formerClientId);
+                    previous.setPropertyId(formerPropertyId);
+                    previous.setAttempts(bookingRepository.findByClientAndProperty(formerClientId, formerPropertyId).size());
+                    attemptRepository.save(previous);
+                }
             }
+            // Réutilisation de l'entrée existante pour respecter la contrainte d'unicité en base
+            cancelled.setClient(client);
+            cancelled.setProperty(property);
+            cancelled.setStatus(BookingStatus.PENDING);
+            cancelled.setCancellationReason(null);
+            cancelled.setUpdatedAt(LocalDateTime.now());
+            bookingToSave = cancelled;
+        } else {
+            booking.setClient(client);
+            booking.setProperty(property);
+            booking.setAvailability(availability);
+            booking.setStatus(BookingStatus.PENDING);
+            bookingToSave = booking;
         }
 
         // Marquer le créneau comme réservé
@@ -109,6 +125,8 @@ public class BookingService {
         availabilityRepository.save(availability);
 
         Booking savedBooking = bookingRepository.save(bookingToSave);
+        attempt.setAttempts(attempt.getAttempts() + 1);
+        attemptRepository.save(attempt);
 
         // Notification automatique pour le propriétaire / vendeur
         try {

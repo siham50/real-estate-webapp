@@ -10,6 +10,8 @@ import java.util.List;
 
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, Long> {
+    @Query("select b from Booking b where b.client.id = :clientId and b.property.id = :propertyId")
+    List<Booking> findByClientAndProperty(@Param("clientId") Long clientId, @Param("propertyId") Long propertyId);
 
     @Query("SELECT b FROM Booking b WHERE b.client.id = :clientId")
     List<Booking> findByClientId(@Param("clientId") Long clientId);

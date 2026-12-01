@@ -97,6 +97,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/files", "/api/files/**", "/files/**").permitAll()
                         .requestMatchers("/uploads", "/uploads/**").permitAll()
                         .requestMatchers("/api/uploads", "/api/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/bookings").authenticated()
                         .requestMatchers("/api/bookings", "/api/bookings/**").permitAll()
                         .requestMatchers("/api/availabilities", "/api/availabilities/**").permitAll()
                         .requestMatchers("/api/reviews", "/api/reviews/**").permitAll()
