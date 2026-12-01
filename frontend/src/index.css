@@ -767,7 +767,8 @@ img {
 
 .urbanet-featured-section .property-img,
 .urbanet-residences-section .property-img,
-.search-results-main .property-img {
+.search-results-main .property-img,
+#favoris .property-img {
   object-fit: cover;
 }
 
