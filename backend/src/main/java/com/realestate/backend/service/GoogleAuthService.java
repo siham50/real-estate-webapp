@@ -56,9 +56,7 @@ public class GoogleAuthService {
         var user = users.findByEmailForUpdate(pending.getEmail()).orElseThrow(this::invalidTicket);
         if (!user.isActive() || !user.hasUsablePassword() || !pending.getSubject().equals("password-reset:" + user.getId())
                 || !java.util.Objects.equals(pending.getOwnerRevision(), user.revision())) throw invalidTicket();
-        if (password == null || password.isBlank() || password.length() < 8
-                || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
-            throw new IllegalArgumentException("Confirmez le mot de passe (8 caractères minimum, 72 octets maximum).");
+        PasswordPolicy.validateConfirmed(password, confirmation);
         user.setPassword(encoder.encode(password));
         user.setLocalPasswordSet(true);
         user.setPasswordRevision(user.revision() + 1);
@@ -116,6 +114,7 @@ public class GoogleAuthService {
         if (profile == null || missing(profile.getEmail()) || missing(profile.getPassword())
                 || missing(profile.getPhone()) || missing(profile.getFirstName()) || missing(profile.getLastName()))
             throw new IllegalArgumentException("Complétez le formulaire d’inscription.");
+        PasswordPolicy.validate(profile.getPassword());
         String email = profile.getEmail().trim();
         try {
             var address = new jakarta.mail.internet.InternetAddress(email, true);
@@ -263,9 +262,7 @@ public class GoogleAuthService {
             throw new IllegalArgumentException("Cette adresse ou ce compte Google est déjà associé à un compte.");
         boolean hasPassword = user.hasUsablePassword();
         if (pending.getTargetSubject() == null && !hasPassword) {
-            if (password == null || password.isBlank() || password.length() < 8
-                    || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
-                throw new IllegalArgumentException("Confirmez un mot de passe de 8 caractères minimum.");
+            PasswordPolicy.validateConfirmed(password, confirmation);
             user.setPassword(encoder.encode(password));
             hasPassword = true;
         }
@@ -361,9 +358,7 @@ public class GoogleAuthService {
         var pending = ticketFor(ticket, local ? "LOCAL_PASSWORD" : "PASSWORD");
         String subject = local ? "local-password:" + user.getId() : user.getGoogleSubject();
         if (!pending.getSubject().equals(subject) || !pending.getEmail().equals(email)) throw invalidTicket();
-        if (password == null || password.isBlank() || password.length() < 8
-                || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
-            throw new IllegalArgumentException("Confirmez le mot de passe (8 caractères minimum, 72 octets maximum).");
+        PasswordPolicy.validateConfirmed(password, confirmation);
         user.setPassword(encoder.encode(password));
         user.setLocalPasswordSet(true);
         user.setPasswordRevision(user.revision() + 1);

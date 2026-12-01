@@ -25,9 +25,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new IllegalArgumentException("Le mot de passe est obligatoire.");
-        }
+        PasswordPolicy.validate(request.getPassword());
         return createAccount(request, request.getEmail(), passwordEncoder.encode(request.getPassword()), null);
     }
 
