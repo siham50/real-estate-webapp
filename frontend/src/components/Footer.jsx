@@ -111,8 +111,9 @@ const Footer = () => {
                   <h4 className="footer-col-title">EXPLORER</h4>
                   <ul className="footer-links">
                     <li><Link to="/properties">Toutes les annonces</Link></li>
-                    <li><Link to="/properties">Villas & maisons</Link></li>
+                    <li><Link to="/properties?type=VILLA_HOUSE">Villas & maisons</Link></li>
                     <li><Link to="/properties?type=APARTMENT">Appartements</Link></li>
+                    <li><Link to="/properties?type=OFFICE">Bureaux</Link></li>
                     <li><Link to="/properties?type=LAND">Terrains & locaux</Link></li>
                   </ul>
                 </div>
