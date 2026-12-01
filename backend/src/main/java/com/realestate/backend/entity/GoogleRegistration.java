@@ -25,4 +25,7 @@ public class GoogleRegistration {
     private int attempts;
     private Instant sentAt;
     private Instant expiresAt;
+    private String targetSubject;
+    private String targetNonce;
+    private Integer ownerRevision;
 }

@@ -30,6 +30,101 @@ import static org.mockito.Mockito.*;
         "spring.mail.host=smtp.example.test", "urbanet.mail.from=urbanet@example.test"
 })
 class GoogleRegistrationTest {
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void changesEmailWithVerifiedOldIdentityAndNewEmail(boolean oldGoogle, boolean newGoogle) throws Exception {
+        when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
+        String oldEmail = UUID.randomUUID() + "@example.test";
+        var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
+                .email(oldEmail).password("ancien123").build();
+        var account = oldGoogle ? auth.createGoogleAccount(profile, oldEmail, UUID.randomUUID().toString()) : auth.register(profile);
+        var user = users.findById(account.getId()).orElseThrow();
+        GoogleAuthService.EmailProof proof;
+        if (oldGoogle) {
+            String nonce = google.passwordNonce(oldEmail);
+            when(verifier.verify("old")).thenReturn(new GoogleIdentityVerifier.Identity(user.getGoogleSubject(), oldEmail, nonce));
+            when(verifier.verify("bad")).thenReturn(new GoogleIdentityVerifier.Identity("other", oldEmail, nonce));
+            assertThrows(IllegalArgumentException.class, () -> google.startGoogleEmailOwner(oldEmail, "bad"));
+            assertThrows(IllegalArgumentException.class, () -> google.confirmEmailOwner(oldEmail, null, "old"));
+            var ownerChallenge = google.startGoogleEmailOwner(oldEmail, "old");
+            assertTrue(google.verifyCode(ownerChallenge.challengeId(), "00000x").isEmpty());
+            String ownerTicket = google.verifyCode(ownerChallenge.challengeId(), sentCode(oldEmail)).orElseThrow();
+            assertThrows(IllegalArgumentException.class, () -> google.startEmailChange(oldEmail, ownerTicket, "other@example.test", null));
+            proof = google.verifyGoogleEmailOwner(oldEmail, ownerTicket);
+            assertThrows(IllegalArgumentException.class, () -> google.verifyGoogleEmailOwner(oldEmail, ownerTicket));
+        } else {
+            assertThrows(IllegalArgumentException.class, () -> google.confirmEmailOwner(oldEmail, "incorrect", null));
+            proof = google.confirmEmailOwner(oldEmail, "ancien123", null);
+        }
+        String target = UUID.randomUUID() + "@example.test";
+        String newSubject = UUID.randomUUID().toString();
+        if (newGoogle) when(verifier.verify("new")).thenReturn(new GoogleIdentityVerifier.Identity(newSubject, target, proof.nonce()));
+        var challenge = google.startEmailChange(oldEmail, proof.proof(), target, newGoogle ? "new" : null);
+        assertThrows(IllegalArgumentException.class, () -> google.startEmailChange(oldEmail, proof.proof(), target, newGoogle ? "new" : null));
+        assertTrue(google.verifyCode(challenge.challengeId(), "00000x").isEmpty());
+        String ticket = google.verifyCode(challenge.challengeId(), sentCode(target)).orElseThrow();
+        if (oldGoogle && !newGoogle) {
+            assertThrows(IllegalArgumentException.class, () -> google.completeEmailChange(oldEmail, ticket, null, null));
+        }
+        google.completeEmailChange(oldEmail, ticket, "nouveau123", "nouveau123");
+        var updated = users.findById(account.getId()).orElseThrow();
+        assertEquals(target, updated.getEmail());
+        assertEquals(newGoogle ? newSubject : null, updated.getGoogleSubject());
+        if (oldGoogle && newGoogle) assertFalse(updated.hasUsablePassword());
+        assertFalse(jwt.isTokenValid(account.getToken(), oldEmail, updated.revision()));
+        if (!oldGoogle && !newGoogle) {
+            var replacement = RegisterRequest.builder().role("CLIENT").firstName("C").lastName("D").phone("123")
+                    .email(oldEmail).password("different123").build();
+            auth.register(replacement);
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/users/" + account.getId())
+                    .header("Authorization", "Bearer " + account.getToken()))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isUnauthorized());
+        }
+        assertThrows(IllegalArgumentException.class, () -> google.completeEmailChange(target, ticket, "nouveau123", "nouveau123"));
+        var login = new com.realestate.backend.dto.LoginRequest();
+        login.setEmail(target);
+        login.setPassword(oldGoogle && !newGoogle ? "nouveau123" : "ancien123");
+        if (!oldGoogle || !newGoogle) assertNotNull(auth.login(login).getToken());
+        var messages = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mail, atLeastOnce()).send(messages.capture());
+        assertEquals(oldEmail, messages.getValue().getAllRecipients()[0].toString());
+    }
+
+    @Test void localAccountCanLinkGoogleWithItsExistingAddress() throws Exception {
+        when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
+        String email = UUID.randomUUID() + "@example.test";
+        var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
+                .email(email).password("ancien123").build();
+        var account = auth.register(profile);
+        var proof = google.confirmEmailOwner(email, "ancien123", null);
+        when(verifier.verify("new")).thenReturn(new GoogleIdentityVerifier.Identity("subject-" + UUID.randomUUID(), email, proof.nonce()));
+        var challenge = google.startEmailChange(email, proof.proof(), null, "new");
+        var ticket = google.verifyCode(challenge.challengeId(), sentCode(email)).orElseThrow();
+        google.completeEmailChange(email, ticket, null, null);
+        var updated = users.findById(account.getId()).orElseThrow();
+        assertNotNull(updated.getGoogleSubject());
+        var login = new com.realestate.backend.dto.LoginRequest();
+        login.setEmail(email);
+        login.setPassword("ancien123");
+        assertNotNull(auth.login(login).getToken());
+    }
+
+    @Test void rejectsEmailAndGoogleIdentityAlreadyUsedByAnotherAccount() {
+        String oldEmail = UUID.randomUUID() + "@example.test";
+        String occupiedEmail = UUID.randomUUID() + "@example.test";
+        var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
+                .email(oldEmail).password("ancien123").build();
+        auth.register(profile);
+        var occupied = RegisterRequest.builder().role("CLIENT").firstName("C").lastName("D").phone("456")
+                .email(occupiedEmail).password("autre123").build();
+        auth.createGoogleAccount(occupied, occupiedEmail, "google-" + UUID.randomUUID());
+        var occupiedUser = users.findByEmail(occupiedEmail).orElseThrow();
+        var proof = google.confirmEmailOwner(oldEmail, "ancien123", null);
+        assertThrows(IllegalArgumentException.class, () -> google.startEmailChange(oldEmail, proof.proof(), occupiedEmail.toUpperCase(), null));
+        when(verifier.verify("taken")).thenReturn(new GoogleIdentityVerifier.Identity(occupiedUser.getGoogleSubject(), "new@example.test", proof.nonce()));
+        assertThrows(IllegalArgumentException.class, () -> google.startEmailChange(oldEmail, proof.proof(), null, "taken"));
+    }
+
     @Test void outdatedRegistrationPageCannotReportAnUnverifiedAccountAsCreated() throws Exception {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/auth/register")
                         .contentType("application/json")

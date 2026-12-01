@@ -40,8 +40,12 @@ public class User {
     @Column(name = "google_subject", unique = true)
     private String googleSubject;
     @JsonIgnore private Integer passwordRevision;
+    @JsonIgnore private Boolean localPasswordSet;
     @JsonIgnore private String passwordNonce;
     public int revision() { return passwordRevision == null ? 0 : passwordRevision; }
+    public boolean hasUsablePassword() {
+        return localPasswordSet != null ? localPasswordSet : googleSubject == null || revision() > 0;
+    }
 
     @Column(name = "phone", nullable = false, length = 20)
     private String phone;

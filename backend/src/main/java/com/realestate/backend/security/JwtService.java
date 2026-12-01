@@ -70,6 +70,14 @@ public class JwtService {
         return (extractedUsername != null && extractedUsername.equalsIgnoreCase(username)) && !isTokenExpired(token);
     }
 
+    public boolean belongsToUser(String token, Long id, java.time.LocalDateTime createdAt) {
+        Number tokenId = extractClaim(token, claims -> claims.get("uid", Number.class));
+        if (tokenId != null) return tokenId.longValue() == id.longValue();
+        Date issuedAt = extractClaim(token, Claims::getIssuedAt);
+        return issuedAt != null && createdAt != null && !issuedAt.toInstant()
+                .isBefore(createdAt.atZone(java.time.ZoneId.systemDefault()).toInstant().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
+    }
+
     /**
      * Valide l'intégrité et la date d'expiration d'un token JWT.
      */

@@ -37,6 +37,33 @@ public class GoogleAuthController {
 
     public record Ticket(String ticket) {}
     public record Password(String ticket, String password, String confirmation) {}
+    public record EmailOwner(String password, String credential) {}
+    public record EmailTarget(String proof, String email, String credential) {}
+
+    @PostMapping("/email/confirm-owner")
+    public GoogleAuthService.EmailProof confirmEmailOwner(java.security.Principal principal, @RequestBody EmailOwner body) {
+        return googleAuth.confirmEmailOwner(principal.getName(), body.password(), body.credential());
+    }
+
+    @PostMapping("/email/google-owner/start")
+    public GoogleAuthService.Challenge startGoogleEmailOwner(java.security.Principal principal, @RequestBody Credential body) {
+        return googleAuth.startGoogleEmailOwner(principal.getName(), body.credential());
+    }
+
+    @PostMapping("/email/google-owner/complete")
+    public GoogleAuthService.EmailProof completeGoogleEmailOwner(java.security.Principal principal, @RequestBody Ticket body) {
+        return googleAuth.verifyGoogleEmailOwner(principal.getName(), body.ticket());
+    }
+
+    @PostMapping("/email/start")
+    public GoogleAuthService.Challenge startEmail(java.security.Principal principal, @RequestBody EmailTarget body) {
+        return googleAuth.startEmailChange(principal.getName(), body.proof(), body.email(), body.credential());
+    }
+
+    @PostMapping("/email/complete")
+    public void completeEmail(java.security.Principal principal, @RequestBody Password body) {
+        googleAuth.completeEmailChange(principal.getName(), body.ticket(), body.password(), body.confirmation());
+    }
 
     @PostMapping("/login/complete")
     public AuthResponse completeLogin(@RequestBody Ticket body) {

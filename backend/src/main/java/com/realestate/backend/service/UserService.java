@@ -113,13 +113,7 @@ public class UserService {
         if (dto.getEmail() != null && !dto.getEmail().trim().isEmpty()) {
             String newEmail = dto.getEmail().trim();
             if (!newEmail.equalsIgnoreCase(existingUser.getEmail())) {
-                if (existingUser.getGoogleSubject() != null) {
-                    throw new IllegalArgumentException("Ce compte utilise l’adresse e-mail vérifiée avec Google.");
-                }
-                if (userRepository.existsByEmail(newEmail)) {
-                    throw new RuntimeException("Cet email est déjà utilisé par un autre compte.");
-                }
-                existingUser.setEmail(newEmail);
+                throw new IllegalArgumentException("La modification de l’adresse e-mail nécessite une vérification.");
             }
         }
 

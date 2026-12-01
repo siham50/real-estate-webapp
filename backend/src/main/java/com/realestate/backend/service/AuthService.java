@@ -42,7 +42,7 @@ public class AuthService {
             throw new RuntimeException("L'adresse email est obligatoire.");
         }
 
-        if (userRepository.existsByEmail(email.trim())) {
+        if (userRepository.existsByEmailIgnoreCase(email.trim())) {
             throw new IllegalArgumentException("Cet email est déjà associé à un compte.");
         }
 
@@ -96,7 +96,7 @@ public class AuthService {
             agencyProfileRepository.save(agencyProfile);
         }
 
-        String token = jwtService.generateToken(savedUser.getEmail());
+        String token = jwtService.generateToken(java.util.Map.of("revision", savedUser.revision(), "uid", savedUser.getId()), savedUser.getEmail());
 
         return AuthResponse.builder()
                 .id(savedUser.getId())
@@ -117,7 +117,7 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail().trim())
                 .orElseThrow(() -> new RuntimeException("Email ou mot de passe incorrect."));
 
-        if ((user.getGoogleSubject() != null && user.revision() == 0) || user.getPassword() == null) {
+        if (!user.hasUsablePassword() || user.getPassword() == null) {
             throw new RuntimeException("Email ou mot de passe incorrect.");
         }
 
@@ -141,14 +141,14 @@ public class AuthService {
             throw new IllegalArgumentException("Votre compte est désactivé. Veuillez contacter un administrateur.");
         }
 
-        String token = jwtService.generateToken(java.util.Map.of("revision", user.revision()), user.getEmail());
+        String token = jwtService.generateToken(java.util.Map.of("revision", user.revision(), "uid", user.getId()), user.getEmail());
 
         return AuthResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .role(user.getRole().name())
-                .passwordConfigured(user.revision() > 0)
+                .passwordConfigured(user.hasUsablePassword())
                 .googleAccount(user.getGoogleSubject() != null)
                 .token(token)
                 .message("Connexion réussie avec succès.")

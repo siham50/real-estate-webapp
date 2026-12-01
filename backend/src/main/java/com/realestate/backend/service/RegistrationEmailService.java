@@ -31,6 +31,8 @@ public class RegistrationEmailService {
         String action = switch (purpose) {
             case "LOGIN" -> "votre connexion";
             case "LOCAL_PASSWORD", "PASSWORD" -> "la modification de votre mot de passe";
+            case "EMAIL_CHANGE" -> "la modification de votre adresse e-mail";
+            case "EMAIL_OWNER" -> "la confirmation de votre identité pour modifier votre adresse e-mail";
             default -> "votre inscription";
         };
         send(email, "Code pour " + action, "Saisissez ce code pour confirmer " + action + ".",
@@ -39,6 +41,12 @@ public class RegistrationEmailService {
 
     public void passwordChanged(String email) {
         send(email, "Votre mot de passe a été enregistré", "Le mot de passe de votre compte Urbanet a été enregistré.",
+                "", "Vos anciennes sessions ont été fermées. Si vous ne reconnaissez pas cette action, contactez l’administration Urbanet.");
+    }
+
+    public void emailChanged(String email) {
+        send(email, "Votre adresse e-mail a été modifiée",
+                "L’adresse e-mail de votre compte Urbanet vient d’être modifiée.",
                 "", "Vos anciennes sessions ont été fermées. Si vous ne reconnaissez pas cette action, contactez l’administration Urbanet.");
     }
 

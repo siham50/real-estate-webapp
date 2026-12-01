@@ -71,6 +71,11 @@ async function googleRequest(path, body) {
 
 export const completeGoogleLogin = (ticket) => googleRequest('login/complete', { ticket });
 export const passwordNonce = () => googleRequest('password/nonce', {});
+export const confirmEmailOwner = (data) => googleRequest('email/confirm-owner', data);
+export const startGoogleEmailOwner = (credential) => googleRequest('email/google-owner/start', { credential });
+export const completeGoogleEmailOwner = (ticket) => googleRequest('email/google-owner/complete', { ticket });
+export const startEmailChange = (data) => googleRequest('email/start', data);
+export const completeEmailChange = (data) => googleRequest('email/complete', data);
 export const startLocalPassword = (currentPassword) => googleRequest('password/local/start', { currentPassword });
 export async function completeLocalRegistration(ticket, profile) {
   try {

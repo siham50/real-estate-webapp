@@ -33,6 +33,7 @@ public class GoogleAuthService {
     private final AuthService auth;
 
     public record Challenge(String challengeId, String email) {}
+    public record EmailProof(String proof, String nonce) {}
 
     @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT1H")
     @Transactional
@@ -52,7 +53,7 @@ public class GoogleAuthService {
     @Transactional
     public Challenge start(String credential) {
         var identity = google.verify(credential);
-        if (users.findByGoogleSubject(identity.subject()).isPresent() || users.existsByEmail(identity.email())) {
+        if (users.findByGoogleSubject(identity.subject()).isPresent() || users.existsByEmailIgnoreCase(identity.email())) {
             throw new IllegalArgumentException("Un compte Urbanet existe déjà. Utilisez votre mode de connexion habituel.");
         }
         return issue(identity.subject(), identity.email(), "REGISTER");
@@ -91,7 +92,7 @@ public class GoogleAuthService {
         } catch (jakarta.mail.internet.AddressException ex) {
             throw new IllegalArgumentException("Adresse e-mail invalide.");
         }
-        if (users.existsByEmail(email)) throw new IllegalArgumentException("Cette adresse est déjà utilisée.");
+        if (users.existsByEmailIgnoreCase(email)) throw new IllegalArgumentException("Cette adresse est déjà utilisée.");
         return issue("local-register:" + email.toLowerCase(Locale.ROOT), email, "LOCAL_REGISTER");
     }
 
@@ -111,6 +112,139 @@ public class GoogleAuthService {
         if (user.getGoogleSubject() != null || currentPassword == null || !encoder.matches(currentPassword, user.getPassword()))
             throw new IllegalArgumentException("Le mot de passe actuel est incorrect.");
         return issue("local-password:" + user.getId(), user.getEmail(), "LOCAL_PASSWORD");
+    }
+
+    @Transactional
+    public EmailProof confirmEmailOwner(String email, String password, String credential) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        if (user.getGoogleSubject() != null) throw invalidTicket();
+        if (password == null || user.getPassword() == null
+                || (!encoder.matches(password, user.getPassword())
+                && (user.getPassword().startsWith("$2") || !user.getPassword().equals(password))))
+            throw new IllegalArgumentException("Le mot de passe actuel est incorrect.");
+        return createEmailProof(user);
+    }
+
+    @Transactional
+    public Challenge startGoogleEmailOwner(String email, String credential) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        var identity = google.verify(credential);
+        if (user.getGoogleSubject() == null || !identity.subject().equals(user.getGoogleSubject()))
+            throw new IllegalArgumentException("Sélectionnez le compte Google actuellement associé à votre profil.");
+        if (identity.nonce() == null || !identity.nonce().equals(user.getPasswordNonce()))
+            throw new IllegalArgumentException("La vérification Google a expiré. Cliquez sur Annuler, puis recommencez.");
+        user.setPasswordNonce(null);
+        String key = "email-owner:" + user.getId();
+        Challenge challenge = issue(key, user.getEmail(), "EMAIL_OWNER");
+        var pending = registrations.findBySubject(key).orElseThrow();
+        pending.setOwnerRevision(user.revision());
+        return challenge;
+    }
+
+    @Transactional
+    public EmailProof verifyGoogleEmailOwner(String email, String ticket) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        var pending = ticketFor(ticket, "EMAIL_OWNER");
+        if (user.getGoogleSubject() == null || !pending.getSubject().equals("email-owner:" + user.getId())
+                || !pending.getEmail().equals(user.getEmail())
+                || !java.util.Objects.equals(pending.getOwnerRevision(), user.revision())) throw invalidTicket();
+        registrations.delete(pending);
+        return createEmailProof(user);
+    }
+
+    private EmailProof createEmailProof(com.realestate.backend.entity.User user) {
+        String key = "email-change:" + user.getId();
+        var pending = registrations.findBySubject(key).orElseGet(GoogleRegistration::new);
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        String proof = HexFormat.of().formatHex(bytes);
+        String nonce = UUID.randomUUID().toString();
+        pending.setSubject(key);
+        pending.setEmail(user.getEmail());
+        pending.setPurpose("EMAIL_PROOF");
+        pending.setChallengeId(UUID.randomUUID().toString());
+        pending.setTicketHash(hash(proof));
+        pending.setCodeHash(null);
+        pending.setTargetSubject(null);
+        pending.setTargetNonce(nonce);
+        pending.setOwnerRevision(user.revision());
+        pending.setExpiresAt(Instant.now().plusSeconds(600));
+        pending.setSentAt(null);
+        registrations.saveAndFlush(pending);
+        return new EmailProof(proof, nonce);
+    }
+
+    @Transactional
+    public Challenge startEmailChange(String email, String proof, String newEmail, String credential) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        var pending = ticketFor(proof, "EMAIL_PROOF");
+        if (!pending.getSubject().equals("email-change:" + user.getId())
+                || !java.util.Objects.equals(pending.getOwnerRevision(), user.revision())) throw invalidTicket();
+        String targetSubject = null;
+        String targetEmail;
+        if (credential != null && !credential.isBlank()) {
+            var identity = google.verify(credential);
+            if (!pending.getTargetNonce().equals(identity.nonce())) throw invalidTicket();
+            if (users.findByGoogleSubject(identity.subject()).isPresent())
+                throw new IllegalArgumentException("Ce compte Google est déjà associé à un compte Urbanet.");
+            targetSubject = identity.subject();
+            targetEmail = identity.email();
+        } else {
+            targetEmail = newEmail == null ? "" : newEmail.trim();
+            try {
+                var address = new jakarta.mail.internet.InternetAddress(targetEmail, true);
+                address.validate();
+                if (!targetEmail.equals(address.getAddress()) || targetEmail.length() > 100 || address.isGroup())
+                    throw new jakarta.mail.internet.AddressException();
+            } catch (jakarta.mail.internet.AddressException ex) {
+                throw new IllegalArgumentException("Adresse e-mail invalide.");
+            }
+        }
+        if (users.findByEmailIgnoreCase(targetEmail).filter(existing -> !existing.getId().equals(user.getId())).isPresent()
+                || (targetEmail.equalsIgnoreCase(user.getEmail()) && targetSubject == null))
+            throw new IllegalArgumentException("Cette adresse e-mail est déjà associée à un compte.");
+        pending.setTargetSubject(targetSubject);
+        pending.setTargetNonce(null);
+        pending.setTicketHash(null);
+        pending.setEmail(targetEmail);
+        pending.setPurpose("EMAIL_CHANGE");
+        pending.setChallengeId(UUID.randomUUID().toString());
+        String code = String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
+        pending.setCodeHash(encoder.encode(code));
+        pending.setAttempts(0);
+        pending.setSentAt(Instant.now());
+        pending.setExpiresAt(Instant.now().plusSeconds(600));
+        registrations.saveAndFlush(pending);
+        mail.sendCode(targetEmail, code, "EMAIL_CHANGE");
+        return new Challenge(pending.getChallengeId(), targetEmail);
+    }
+
+    @Transactional
+    public void completeEmailChange(String email, String ticket, String password, String confirmation) {
+        var user = users.findByEmailForUpdate(email).orElseThrow();
+        var pending = ticketFor(ticket, "EMAIL_CHANGE");
+        if (!pending.getSubject().equals("email-change:" + user.getId())
+                || !java.util.Objects.equals(pending.getOwnerRevision(), user.revision())) throw invalidTicket();
+        if (users.findByEmailIgnoreCase(pending.getEmail()).filter(existing -> !existing.getId().equals(user.getId())).isPresent()
+                || (pending.getTargetSubject() != null && users.findByGoogleSubject(pending.getTargetSubject()).isPresent()))
+            throw new IllegalArgumentException("Cette adresse ou ce compte Google est déjà associé à un compte.");
+        boolean hasPassword = user.hasUsablePassword();
+        if (pending.getTargetSubject() == null && !hasPassword) {
+            if (password == null || password.isBlank() || password.length() < 8
+                    || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
+                throw new IllegalArgumentException("Confirmez un mot de passe de 8 caractères minimum.");
+            user.setPassword(encoder.encode(password));
+            hasPassword = true;
+        }
+        String oldEmail = user.getEmail();
+        user.setEmail(pending.getEmail());
+        user.setGoogleSubject(pending.getTargetSubject());
+        user.setLocalPasswordSet(hasPassword);
+        user.setPasswordRevision(user.revision() + 1);
+        user.setPasswordNonce(null);
+        users.saveAndFlush(user);
+        registrations.delete(pending);
+        mail.emailChanged(oldEmail);
     }
 
     private Challenge issue(String subject, String email, String purpose) {
@@ -198,6 +332,7 @@ public class GoogleAuthService {
                 || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
             throw new IllegalArgumentException("Confirmez le mot de passe (8 caractères minimum, 72 octets maximum).");
         user.setPassword(encoder.encode(password));
+        user.setLocalPasswordSet(true);
         user.setPasswordRevision(user.revision() + 1);
         users.saveAndFlush(user);
         registrations.delete(pending);

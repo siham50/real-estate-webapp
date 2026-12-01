@@ -5,7 +5,7 @@ import PasswordInput from '../PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { startLocalPassword, passwordNonce, startGooglePassword, verifyGoogleCode, saveGooglePassword } from '../../services/api';
 
-export default function ChangePasswordForm() {
+export default function ChangePasswordForm({ onActiveChange = () => {} }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [started, setStarted] = useState(false);
@@ -45,6 +45,7 @@ export default function ChangePasswordForm() {
     {!started ? <button type="button" className="btn-urbanet-primary" disabled={busy}
       onClick={() => run(async () => {
         if (user.googleAccount) setNonce((await passwordNonce()).nonce);
+        onActiveChange(true);
         setStarted(true);
       })}>{title}</button> : <>
       <h3>{title}</h3>
@@ -76,6 +77,7 @@ export default function ChangePasswordForm() {
         <button disabled={busy} className="btn-urbanet-primary">{ticket ? 'Enregistrer et se reconnecter' : 'Valider le code'}</button>
       </form>}
       <button type="button" disabled={busy} onClick={() => {
+        onActiveChange(false);
         setStarted(false); setCurrentPassword(''); setNonce(''); setChallenge(null); setTicket(''); setCode(''); setPassword(''); setConfirmation(''); setError('');
       }}>Annuler</button>
     </>}
