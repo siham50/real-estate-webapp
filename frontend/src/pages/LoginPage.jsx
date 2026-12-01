@@ -105,13 +105,16 @@ const LoginPage = () => {
         }} />}
         {!challenge && <form onSubmit={(e) => {
           e.preventDefault();
-          signIn(() => login({ email: email.trim(), password }));
+          const credentials = new FormData(e.currentTarget);
+          signIn(() => login({ email: String(credentials.get('email') || '').trim(), password: String(credentials.get('password') || '') }));
         }} className="auth-form">
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
               id="email"
+              name="email"
               type="email"
+              autoComplete="username"
               required
               className="auth-input"
               placeholder="votre.email@exemple.com"
@@ -124,7 +127,9 @@ const LoginPage = () => {
             <label htmlFor="password">Mot de passe</label>
             <PasswordInput
               id="password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               className="auth-input"
               placeholder="••••••••"

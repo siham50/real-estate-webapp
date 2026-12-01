@@ -110,6 +110,7 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const submittedFields = new FormData(e.currentTarget);
     setError('');
     setLoading(true);
 
@@ -129,7 +130,7 @@ const RegisterPage = () => {
       const payload = {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
-        ...(!ticket && { email: formData.email.trim(), password: formData.password }),
+        ...(!ticket && { email: String(submittedFields.get('email') || '').trim(), password: String(submittedFields.get('password') || '') }),
         phone: formData.phone.trim(),
         role: formData.role, // "CLIENT" ou "PROFESSIONAL"
         companyName: formData.role === 'PROFESSIONAL' ? formData.companyName.trim() : null,
@@ -249,6 +250,7 @@ const RegisterPage = () => {
               id="email"
               name="email"
               type="email"
+              autoComplete="username"
               required
               className="auth-input"
               placeholder="votre.email@exemple.com"
@@ -263,6 +265,7 @@ const RegisterPage = () => {
               id="password"
               name="password"
               type="password"
+              autoComplete="new-password"
               required
               className="auth-input"
               placeholder="••••••••"
