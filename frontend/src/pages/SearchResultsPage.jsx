@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
+import Pagination from '../components/Pagination';
 import { searchProperties } from '../services/api';
 import { TYPE_TRANSLATIONS } from '../components/FeaturedProperties';
 import { MOROCCAN_CITIES } from '../components/SearchBar';
@@ -51,6 +52,7 @@ const SearchResultsPage = () => {
 
   // État des données
   const [properties, setProperties] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const requestVersion = useRef(0);
@@ -63,7 +65,7 @@ const SearchResultsPage = () => {
     try {
       const data = await searchProperties({
         city: cityParam,
-        type: typeParam,
+        type: typeParam === 'VILLA_HOUSE' ? '' : typeParam,
         purpose: purposeParam,
         minPrice: minPriceParam,
         maxPrice: maxPriceParam,
@@ -73,7 +75,7 @@ const SearchResultsPage = () => {
       if (version !== requestVersion.current) return;
 
       if (Array.isArray(data)) {
-        setProperties(data);
+        setProperties(typeParam === 'VILLA_HOUSE' ? data.filter(item => item.type === 'VILLA' || item.type === 'HOUSE') : data);
       } else {
         setProperties([]);
       }
@@ -88,6 +90,7 @@ const SearchResultsPage = () => {
   }, [cityParam, typeParam, purposeParam, minPriceParam, maxPriceParam, sortParam]);
 
   useEffect(() => {
+    setPage(1);
     fetchSearchResults();
   }, [fetchSearchResults]);
 
@@ -206,7 +209,7 @@ const SearchResultsPage = () => {
               )}
               {typeParam && (
                 <span className="active-filter-chip">
-                  Type : {TYPE_TRANSLATIONS[typeParam] || typeParam}
+                  Type : {typeParam === 'VILLA_HOUSE' ? 'Villas & maisons' : TYPE_TRANSLATIONS[typeParam] || typeParam}
                   <button type="button" onClick={() => handleRemoveFilter('type')}>×</button>
                 </span>
               )}
@@ -303,6 +306,7 @@ const SearchResultsPage = () => {
                       className="filter-select"
                     >
                       <option value="">Tous les types</option>
+                      <option value="VILLA_HOUSE">Villas & maisons</option>
                       <option value="APARTMENT">Appartement</option>
                       <option value="VILLA">Villa</option>
                       <option value="HOUSE">Maison</option>
@@ -394,11 +398,14 @@ const SearchResultsPage = () => {
 
               {/* Grille des biens */}
               {!loading && !error && properties.length > 0 && (
+                <>
                 <div className="urbanet-properties-grid search-grid">
-                  {properties.map((item) => (
+                  {properties.slice((page - 1) * 8, page * 8).map((item) => (
                     <PropertyCard key={item.id} property={item} />
                   ))}
                 </div>
+                <Pagination page={page} count={Math.ceil(properties.length / 8)} onChange={setPage} />
+                </>
               )}
             </section>
           </div>

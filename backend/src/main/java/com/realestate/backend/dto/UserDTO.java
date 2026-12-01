@@ -25,6 +25,7 @@ public class UserDTO {
     private Boolean isIdentityVerified;
 
     private String identityDocumentUrl;
+    private String identityDocumentUrl2;
 
     @JsonProperty("isActive")
     private boolean isActive;

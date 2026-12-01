@@ -1,8 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
+import ImageViewer from './ImageViewer';
 
-const ResidenceCard = ({ residence, propertiesCount = 0, onSelect }) => {
+const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = false }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [viewImage, setViewImage] = useState(false);
 
   if (!residence) return null;
 
@@ -67,6 +69,9 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect }) => {
     <article className="urbanet-property-card urbanet-residence-card">
       {/* Media Header avec Carrousel */}
       <div className="property-media-wrapper">
+        {trending && <span className="trending-badge">Trending</span>}
+        <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
+          onClick={() => setViewImage(true)}>
         <img
           src={currentImageSrc}
           alt={residence.name || 'Résidence'}
@@ -77,6 +82,9 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect }) => {
             e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
           }}
         />
+        <span className="image-open-label">Voir la photo</span>
+        </button>
+        {viewImage && <ImageViewer src={currentImageSrc} alt={residence.name || 'Résidence'} onClose={() => setViewImage(false)} />}
 
         {/* Boutons fléchés < et > (visibles au survol) */}
         {totalImages > 1 && (

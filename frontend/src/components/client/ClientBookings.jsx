@@ -195,9 +195,8 @@ const ClientBookings = () => {
 
             return (
               <div key={booking.id} className="client-booking-card">
-                {/* Header Carte : Statut & ID */}
+                {/* Statut de la visite */}
                 <div className="booking-card-top">
-                  <span className="booking-id-tag">Réservation #{booking.id}</span>
                   <span className={`status-pill ${statusConfig.className}`}>
                     {statusConfig.label}
                   </span>

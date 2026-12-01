@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import PasswordInput from '../components/PasswordInput';
+import { googleLogin, verifyGoogleCode } from '../services/api';
+import GoogleAccountButton from '../components/GoogleAccountButton';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
 
+  const [challenge, setChallenge] = useState(null);
+  const [code, setCode] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -16,16 +20,13 @@ const LoginPage = () => {
   // Message transmis depuis la page d'inscription (ex : après inscription réussie)
   const successMessage = location.state?.successMessage;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const signIn = async (request) => {
+    if (loading) return;
     setError('');
     setLoading(true);
 
     try {
-      const loggedUser = await login({
-        email: email.trim(),
-        password: password,
-      });
+      const loggedUser = await request();
 
       // Redirection selon le rôle reçu du backend
       const userRole = String(loggedUser?.role || '').toUpperCase();
@@ -83,12 +84,37 @@ const LoginPage = () => {
         {error && <div className="auth-alert auth-alert-error">{error}</div>}
 
         {/* Formulaire de connexion */}
-        <form onSubmit={handleSubmit} className="auth-form">
+        {challenge ? <form className="auth-form" onSubmit={event => {
+          event.preventDefault();
+          signIn(async () => {
+            const { ticket } = await verifyGoogleCode(challenge.challengeId, code);
+            return loginWithGoogle(ticket);
+          });
+        }}>
+          <label htmlFor="login-code">Code envoyé à {challenge.email}</label>
+          <input id="login-code" className="auth-input" inputMode="numeric" autoComplete="one-time-code" autoFocus
+            pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />
+          <button disabled={loading} className="auth-btn">Confirmer la connexion</button>
+          <button type="button" disabled={loading} onClick={() => { setChallenge(null); setCode(''); setError(''); }}>Recommencer</button>
+        </form> : <GoogleAccountButton onCredential={async credential => {
+          if (loading) return;
+          setLoading(true); setError('');
+          try { setChallenge(await googleLogin(credential)); }
+          catch (err) { setError(err.message); }
+          finally { setLoading(false); }
+        }} />}
+        {!challenge && <form onSubmit={(e) => {
+          e.preventDefault();
+          const credentials = new FormData(e.currentTarget);
+          signIn(() => login({ email: String(credentials.get('email') || '').trim(), password: String(credentials.get('password') || '') }));
+        }} className="auth-form">
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
               id="email"
+              name="email"
               type="email"
+              autoComplete="username"
               required
               className="auth-input"
               placeholder="votre.email@exemple.com"
@@ -101,7 +127,9 @@ const LoginPage = () => {
             <label htmlFor="password">Mot de passe</label>
             <PasswordInput
               id="password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               className="auth-input"
               placeholder="••••••••"
@@ -113,7 +141,8 @@ const LoginPage = () => {
           <button type="submit" disabled={loading} className="auth-btn">
             {loading ? 'Connexion en cours...' : 'Se connecter'}
           </button>
-        </form>
+          <Link to="/forgot-password" className="link-highlight">Mot de passe oublié ?</Link>
+        </form>}
 
         <div className="auth-link">
           <span>Pas encore de compte ? </span>

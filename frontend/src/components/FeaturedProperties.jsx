@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllProperties, getAllResidences } from '../services/api';
 import PropertyCard, { getPropertyImages } from './PropertyCard';
+import Pagination from './Pagination';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 
 export const DEFAULT_PROPERTIES = [
@@ -105,6 +106,9 @@ const FeaturedProperties = ({ filterResidenceId }) => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('ALL'); // 'ALL', 'SALE', 'RENT', 'VILLA', 'APARTMENT'
   const [selectedProperty, setSelectedProperty] = useState(null);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => { setPage(1); }, [activeTab, filterResidenceId]);
 
   useEffect(() => {
     const fetchAllData = async () => {
@@ -186,8 +190,11 @@ const FeaturedProperties = ({ filterResidenceId }) => {
     return null;
   };
 
+  const sortedProperties = [...properties].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+  const trendingIds = new Set(sortedProperties.slice(0, 3).map((item) => item.id));
+
   // Filtrage
-  const filteredList = properties.filter((item) => {
+  const filteredList = sortedProperties.filter((item) => {
     if (filterResidenceId && item.residence?.id !== filterResidenceId) {
       return false;
     }
@@ -248,22 +255,6 @@ const FeaturedProperties = ({ filterResidenceId }) => {
               </button>
             </div>
 
-            <a href="#annonces" className="urbanet-btn-view-all">
-              Voir toutes les annonces
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </a>
           </div>
         </div>
 
@@ -286,15 +277,18 @@ const FeaturedProperties = ({ filterResidenceId }) => {
         {/* Cards Grid */}
         {!loading && (
           <div className="urbanet-properties-grid">
-            {filteredList.map((item) => (
+            {filteredList.slice((page - 1) * 9, page * 9).map((item) => (
               <PropertyCard
                 key={item.id}
                 property={item}
+                trending={trendingIds.has(item.id)}
                 residenceName={getResidenceName(item)}
               />
             ))}
           </div>
         )}
+
+        {!loading && <Pagination page={page} count={Math.ceil(filteredList.length / 9)} onChange={setPage} />}
 
         {/* Modal Détails Bien */}
         {selectedProperty && (

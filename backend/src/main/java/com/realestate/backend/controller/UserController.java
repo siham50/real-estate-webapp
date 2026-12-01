@@ -1,7 +1,7 @@
 package com.realestate.backend.controller;
 
 import com.realestate.backend.dto.UpdateProfileDTO;
-import com.realestate.backend.dto.ChangePasswordDTO;
+
 import org.springframework.security.core.Authentication;
 import com.realestate.backend.dto.UserDTO;
 import com.realestate.backend.entity.User;
@@ -21,11 +21,12 @@ public class UserController {
 
     private final UserService userService;
 
-    @PutMapping("/{id}/password")
-    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody ChangePasswordDTO dto, Authentication authentication) {
+    public record IdentityDocuments(List<String> urls) {}
+
+    @PutMapping("/{id}/identity-documents")
+    public ResponseEntity<?> updateIdentityDocuments(@PathVariable Long id, @RequestBody IdentityDocuments body, Authentication authentication) {
         try {
-            userService.changePassword(id, authentication.getName(), dto);
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.ok(userService.updateIdentityDocuments(id, authentication.getName(), body.urls()));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }

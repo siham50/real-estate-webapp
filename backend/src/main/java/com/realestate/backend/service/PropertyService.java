@@ -56,6 +56,8 @@ public class PropertyService {
     }
 
     public PropertyDTO createProperty(Property property) {
+        if (property.getImages() != null && property.getImages().size() > 10)
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 10 photos.");
         if (property.getOwner() != null && property.getOwner().getId() != null) {
             User owner = userRepository.findById(property.getOwner().getId())
                     .orElseThrow(() -> new RuntimeException("Owner not found"));
@@ -111,6 +113,8 @@ public class PropertyService {
         }
 
         if (property.getOwner() != null && property.getOwner().getRole() == Role.CLIENT) {
+            if (property.getDocuments() != null && property.getDocuments().size() > 5)
+                throw new IllegalArgumentException("Vous pouvez ajouter au maximum 5 documents de propriété.");
             if (property.getDocuments() == null || property.getDocuments().isEmpty()) {
                 throw new RuntimeException("Vous devez fournir au moins un document justificatif de propriété.");
             }
@@ -134,6 +138,15 @@ public class PropertyService {
 
     public PropertyDTO updateProperty(Long id, Property updatedProperty) {
         Property existingProperty = findPropertyById(id);
+        if (updatedProperty.getImages() != null && updatedProperty.getImages().size() > 10
+                && (existingProperty.getImages() == null || updatedProperty.getImages().stream().anyMatch(img ->
+                existingProperty.getImages().stream().noneMatch(old -> java.util.Objects.equals(old.getImageUrl(), img.getImageUrl())))))
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 10 photos.");
+        if (existingProperty.getOwner() != null && existingProperty.getOwner().getRole() == Role.CLIENT
+                && updatedProperty.getDocuments() != null && updatedProperty.getDocuments().size() > 5
+                && (existingProperty.getDocuments() == null || updatedProperty.getDocuments().stream().anyMatch(doc ->
+                existingProperty.getDocuments().stream().noneMatch(old -> java.util.Objects.equals(old.getDocumentUrl(), doc.getDocumentUrl())))))
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 5 documents de propriété.");
 
         if (updatedProperty.getTitle() != null) {
             existingProperty.setTitle(updatedProperty.getTitle());

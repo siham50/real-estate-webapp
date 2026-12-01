@@ -10,8 +10,8 @@ import com.realestate.backend.repository.AgencyProfileRepository;
 import com.realestate.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import com.realestate.backend.dto.ChangePasswordDTO;
+
+
 
 import java.util.List;
 
@@ -21,21 +21,6 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AgencyProfileRepository agencyProfileRepository;
-    private final PasswordEncoder passwordEncoder;
-
-    public void changePassword(Long id, String email, ChangePasswordDTO dto) {
-        User user = findUserById(id);
-        if (!user.getEmail().equals(email)) throw new org.springframework.security.access.AccessDeniedException("Accès refusé");
-        if (dto == null || dto.currentPassword() == null || !passwordEncoder.matches(dto.currentPassword(), user.getPassword()))
-            throw new IllegalArgumentException("Le mot de passe actuel est incorrect.");
-        if (dto.newPassword() == null || dto.newPassword().length() < 8 || dto.newPassword().length() > 72 || dto.newPassword().isBlank())
-            throw new IllegalArgumentException("Le nouveau mot de passe doit contenir entre 8 et 72 caractères.");
-        if (!dto.newPassword().equals(dto.confirmPassword()))
-            throw new IllegalArgumentException("Les mots de passe ne correspondent pas.");
-        user.setPassword(passwordEncoder.encode(dto.newPassword()));
-        userRepository.save(user);
-    }
-
     public long countUsers() {
         return userRepository.count();
     }
@@ -128,10 +113,7 @@ public class UserService {
         if (dto.getEmail() != null && !dto.getEmail().trim().isEmpty()) {
             String newEmail = dto.getEmail().trim();
             if (!newEmail.equalsIgnoreCase(existingUser.getEmail())) {
-                if (userRepository.existsByEmail(newEmail)) {
-                    throw new RuntimeException("Cet email est déjà utilisé par un autre compte.");
-                }
-                existingUser.setEmail(newEmail);
+                throw new IllegalArgumentException("La modification de l’adresse e-mail nécessite une vérification.");
             }
         }
 
@@ -194,5 +176,20 @@ public class UserService {
         existingUser.setIsIdentityVerified(false); // En attente de validation admin
         User savedUser = userRepository.save(existingUser);
         return DtoMapper.toUserDTO(savedUser);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public UserDTO updateIdentityDocuments(Long id, String email, List<String> urls) {
+        User user = userRepository.findByEmailForUpdate(email)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Accès refusé."));
+        if (!user.getId().equals(id)) throw new org.springframework.security.access.AccessDeniedException("Accès refusé.");
+        if (user.getRole() != Role.CLIENT || Boolean.TRUE.equals(user.getIsIdentityVerified()))
+            throw new IllegalArgumentException("Les documents ne peuvent pas être modifiés.");
+        if (urls == null || urls.isEmpty() || urls.size() > 2 || urls.stream().anyMatch(url -> url == null || url.isBlank()))
+            throw new IllegalArgumentException("Sélectionnez un ou deux documents.");
+        user.setIdentityDocumentUrl(urls.get(0));
+        user.setIdentityDocumentUrl2(urls.size() == 2 ? urls.get(1) : null);
+        user.setIsIdentityVerified(false);
+        return mapUserWithAgencyProfile(userRepository.save(user));
     }
 }

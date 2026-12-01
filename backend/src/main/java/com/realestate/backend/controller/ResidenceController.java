@@ -60,9 +60,11 @@ public class ResidenceController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ResidenceDTO> updateResidence(@PathVariable Long id, @RequestBody Residence residence) {
+    public ResponseEntity<?> updateResidence(@PathVariable Long id, @RequestBody Residence residence) {
         try {
             return ResponseEntity.ok(residenceService.updateResidence(id, residence));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", e.getMessage()));
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }

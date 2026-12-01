@@ -58,7 +58,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 User user = userRepository.findByEmail(userEmail).orElse(null);
 
-                if (user != null && user.isActive() && jwtService.isTokenValid(jwt, user.getEmail())) {
+                if (user == null && jwtService.validateToken(jwt)) {
+                    response.setStatus(401);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"code\":\"SESSION_REVOKED\"}");
+                    return;
+                }
+                if (user != null && user.isActive()) {
+                    if (!jwtService.isTokenValid(jwt, user.getEmail(), user.revision())
+                            || !jwtService.belongsToUser(jwt, user.getId(), user.getCreatedAt())) {
+                        response.setStatus(401);
+                        response.setContentType("application/json");
+                        response.getWriter().write("{\"code\":\"SESSION_REVOKED\"}");
+                        return;
+                    }
                     List<SimpleGrantedAuthority> authorities = Collections.singletonList(
                             new SimpleGrantedAuthority("ROLE_" + (user.getRole() != null ? user.getRole().name() : "CLIENT"))
                     );

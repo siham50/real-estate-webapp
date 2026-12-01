@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { updateProfile, getUserProfile } from '../../services/api';
 import ChangePasswordForm from './ChangePasswordForm';
+import ChangeEmailForm from './ChangeEmailForm';
 
 const EditProfileForm = ({ onProfileUpdated }) => {
   const { user, updateUser, updateUserState } = useAuth();
@@ -18,6 +19,7 @@ const EditProfileForm = ({ onProfileUpdated }) => {
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
+  const [securityAction, setSecurityAction] = useState(null);
 
   // Pré-remplissage de tous les champs avec les données actuelles de l'utilisateur (AuthContext)
   useEffect(() => {
@@ -221,6 +223,7 @@ const EditProfileForm = ({ onProfileUpdated }) => {
             className="input-field"
             placeholder="Ex: exemple@domaine.com"
             value={email}
+            readOnly
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
@@ -234,7 +237,8 @@ const EditProfileForm = ({ onProfileUpdated }) => {
           {saving ? 'Enregistrement en cours...' : 'Enregistrer les modifications'}
         </button>
       </form>
-      <ChangePasswordForm />
+      {securityAction !== 'password' && <ChangeEmailForm onActiveChange={active => setSecurityAction(active ? 'email' : null)} />}
+      {securityAction !== 'email' && <ChangePasswordForm onActiveChange={active => setSecurityAction(active ? 'password' : null)} />}
     </div>
   );
 };

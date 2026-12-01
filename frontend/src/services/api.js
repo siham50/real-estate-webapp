@@ -1,13 +1,5 @@
 import axios from 'axios';
 
-export const changePassword = async (id, data) => {
-  try {
-    await api.put(`/users/${id}/password`, data);
-  } catch (error) {
-    throw new Error(error.response?.data?.message || 'Impossible de modifier le mot de passe.');
-  }
-};
-
 const api = axios.create({
   baseURL: 'http://localhost:8080/api',
   headers: {
@@ -41,6 +33,7 @@ api.interceptors.response.use(
       // Ne déconnecter QUE pour les routes de session/dashboard protégées
       // Ne JAMAIS déconnecter lors d'actions utilisateur (réservations, consultations de listes/profils)
       const isActionOrConsultationRoute =
+        url.startsWith('/auth/') ||
         url.includes('/bookings') ||
         url.includes('/notifications') ||
         url.includes('/availabilities') ||
@@ -48,7 +41,7 @@ api.interceptors.response.use(
         url.includes('/reviews') ||
         url.includes('/users/');
 
-      if (!isActionOrConsultationRoute) {
+      if (!isActionOrConsultationRoute || error.response.data?.code === 'SESSION_REVOKED') {
         // Déconnecte l'utilisateur en supprimant les données du localStorage
         localStorage.removeItem('token');
         localStorage.removeItem('urbanet_token');
@@ -66,9 +59,43 @@ api.interceptors.response.use(
 );
 
 // Authentification - Inscription
+export const getGoogleConfig = async () => (await api.get('/auth/google/config')).data;
+
+async function googleRequest(path, body) {
+  try {
+    return (await api.post(`/auth/google/${path}`, body)).data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Impossible de joindre le service de connexion Google.');
+  }
+}
+
+export const completeGoogleLogin = (ticket) => googleRequest('login/complete', { ticket });
+export const startPasswordReset = (email) => googleRequest('reset/start', { email });
+export const completePasswordReset = (ticket, password, confirmation) => googleRequest('reset/complete', { ticket, password, confirmation });
+export const passwordNonce = () => googleRequest('password/nonce', {});
+export const confirmEmailOwner = (data) => googleRequest('email/confirm-owner', data);
+export const startGoogleEmailOwner = (credential) => googleRequest('email/google-owner/start', { credential });
+export const completeGoogleEmailOwner = (ticket) => googleRequest('email/google-owner/complete', { ticket });
+export const startEmailChange = (data) => googleRequest('email/start', data);
+export const completeEmailChange = (data) => googleRequest('email/complete', data);
+export const startLocalPassword = (currentPassword) => googleRequest('password/local/start', { currentPassword });
+export async function completeLocalRegistration(ticket, profile) {
+  try {
+    return (await api.post('/auth/register/complete', { ticket, profile })).data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Impossible de finaliser l’inscription.');
+  }
+}
+export const startGooglePassword = (credential) => googleRequest('password/start', { credential });
+export const saveGooglePassword = (data) => googleRequest('password/complete', data);
+export const googleLogin = (credential) => googleRequest('login', { credential });
+export const startGoogleRegistration = (credential) => googleRequest('registration/start', { credential });
+export const verifyGoogleCode = (challengeId, code) => googleRequest('verify', { challengeId, code });
+export const completeGoogleRegistration = (ticket, profile) => googleRequest('registration/complete', { ticket, profile });
+
 export const register = async (data) => {
   try {
-    const response = await api.post('/auth/register', data);
+    const response = await api.post('/auth/register/start', data);
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -165,6 +192,14 @@ export const uploadCin = async (userId, cinUrl) => {
       error.message ||
       "Une erreur est survenue lors de l'envoi de la CIN.";
     throw new Error(errorMessage);
+  }
+};
+
+export const updateIdentityDocuments = async (userId, urls) => {
+  try {
+    return (await api.put(`/users/${userId}/identity-documents`, { urls })).data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || "Impossible d'enregistrer les documents.");
   }
 };
 

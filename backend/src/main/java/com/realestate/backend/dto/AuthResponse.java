@@ -15,6 +15,8 @@ public class AuthResponse {
     private String email;
     private String firstName;
     private String role;
+    private boolean googleAccount;
+    private boolean passwordConfigured;
     private String token;
     private String message;
 }

@@ -132,6 +132,7 @@ const AdminUsers = () => {
       if (user.identityDocumentUrl) rawSources.push(user.identityDocumentUrl);
       else if (user.documentUrl) rawSources.push(user.documentUrl);
       else if (user.documents) rawSources.push(user.documents);
+      if (user.identityDocumentUrl2) rawSources.push(user.identityDocumentUrl2);
     } else if (isAgency) {
       if (user.agencyDocumentUrl) rawSources.push(user.agencyDocumentUrl);
       else if (user.documentUrl) rawSources.push(user.documentUrl);

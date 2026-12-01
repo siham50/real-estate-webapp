@@ -40,6 +40,7 @@ public class DtoMapper {
                 .role(user.getRole())
                 .isIdentityVerified(user.getIsIdentityVerified())
                 .identityDocumentUrl(user.getIdentityDocumentUrl())
+                .identityDocumentUrl2(user.getIdentityDocumentUrl2())
                 .isActive(user.isActive())
                 .createdAt(user.getCreatedAt())
                 .build();

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { getAllResidences, getAllProperties, incrementResidenceViews } from '../services/api';
 import ResidenceCard from './ResidenceCard';
+import Pagination from './Pagination';
+import ImageViewer from './ImageViewer';
 import ReportModal from './property/ReportModal';
 import PanoramaSection from './PanoramaSection';
 import { useAuth } from '../context/AuthContext';
@@ -49,6 +51,9 @@ const FeaturedResidences = ({ onSelectResidence }) => {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedResidence, setSelectedResidence] = useState(null);
+  const [page, setPage] = useState(1);
+  const [viewImage, setViewImage] = useState(null);
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -128,6 +133,8 @@ const FeaturedResidences = ({ onSelectResidence }) => {
     return DEFAULT_PLACEHOLDER_IMAGE;
   };
 
+  const sortedResidences = [...residences].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+
   return (
     <section id="residences" className="urbanet-section urbanet-residences-section">
       <div className="urbanet-container">
@@ -177,16 +184,19 @@ const FeaturedResidences = ({ onSelectResidence }) => {
         {/* Residences Grid */}
         {!loading && (
           <div className="urbanet-properties-grid urbanet-residences-grid">
-            {residences.map((res) => (
+            {sortedResidences.slice((page - 1) * 9, page * 9).map((res, index) => (
               <ResidenceCard
                 key={res.id}
                 residence={res}
+                trending={(page - 1) * 9 + index < 3}
                 propertiesCount={getResidenceCount(res.id)}
-                onSelect={(selected) => setSelectedResidence(selected)}
+                onSelect={(selected) => { setSelectedPhoto(null); setSelectedResidence(selected); }}
               />
             ))}
           </div>
         )}
+
+        {!loading && <Pagination page={page} count={Math.ceil(residences.length / 9)} onChange={setPage} />}
 
         {/* Modal Détails Résidence */}
         {selectedResidence && (
@@ -211,8 +221,10 @@ const FeaturedResidences = ({ onSelectResidence }) => {
               </div>
 
               <div className="residence-modal-body">
+                <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
+                  onClick={() => setViewImage(selectedPhoto || getImage(selectedResidence))}>
                 <img
-                  src={getImage(selectedResidence)}
+                  src={selectedPhoto || getImage(selectedResidence)}
                   alt={selectedResidence.name}
                   className="residence-modal-img"
                   onError={(e) => {
@@ -220,6 +232,18 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                     e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
                   }}
                 />
+                </button>
+                {selectedResidence.images?.length > 1 && (
+                  <div className="residence-photo-thumbnails">
+                    {selectedResidence.images.map((photo, index) => {
+                      const src = getImageUrl(typeof photo === 'string' ? photo : photo.imageUrl);
+                      return <button type="button" key={index} onClick={() => setSelectedPhoto(src)}
+                        aria-label={`Afficher la photo ${index + 1}`} aria-pressed={(selectedPhoto || getImage(selectedResidence)) === src}>
+                        <img src={src} alt="" />
+                      </button>;
+                    })}
+                  </div>
+                )}
 
                 <div className="residence-modal-info">
                   <PanoramaSection key={selectedResidence.id} urls={[selectedResidence.panoramaUrl, selectedResidence.panoramaUrl2, selectedResidence.panoramaUrl3]} title={selectedResidence.name} />
@@ -277,6 +301,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
           </div>
         )}
         {reportResidence && <ReportModal property={reportResidence} user={user} isResidence onClose={() => setReportResidence(null)} />}
+        {viewImage && <ImageViewer src={viewImage} alt={selectedResidence?.name || 'Résidence'} onClose={() => setViewImage(null)} />}
       </div>
     </section>
   );

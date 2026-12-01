@@ -25,12 +25,23 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (request.getEmail() == null || request.getEmail().isBlank()) {
+        PasswordPolicy.validate(request.getPassword());
+        return createAccount(request, request.getEmail(), passwordEncoder.encode(request.getPassword()), null);
+    }
+
+    AuthResponse createGoogleAccount(RegisterRequest request, String email, String subject) {
+        // La colonne historique est obligatoire. Ce compte utilise exclusivement Google.
+        String unusedPassword = passwordEncoder.encode(java.util.UUID.randomUUID().toString());
+        return createAccount(request, email, unusedPassword, subject);
+    }
+
+    private AuthResponse createAccount(RegisterRequest request, String email, String encodedPassword, String subject) {
+        if (email == null || email.isBlank()) {
             throw new RuntimeException("L'adresse email est obligatoire.");
         }
 
-        if (userRepository.existsByEmail(request.getEmail().trim())) {
-            throw new RuntimeException("Cet email est déjà associé à un compte.");
+        if (userRepository.existsByEmailIgnoreCase(email.trim())) {
+            throw new IllegalArgumentException("Cet email est déjà associé à un compte.");
         }
 
         // Détermination du rôle
@@ -43,15 +54,20 @@ public class AuthService {
             }
         }
 
-        // Hachage du mot de passe avec BCrypt
-        String rawPassword = request.getPassword() != null ? request.getPassword() : "";
-        String encodedPassword = passwordEncoder.encode(rawPassword);
+        if (role != Role.CLIENT && role != Role.PROFESSIONAL) {
+            throw new IllegalArgumentException("Choisissez un compte client ou agence.");
+        }
+        if (role == Role.PROFESSIONAL && ((request.getDocumentUrls() != null && request.getDocumentUrls().size() > 5)
+                || (request.getDocumentUrls() == null && request.getDocumentUrl() != null
+                && request.getDocumentUrl().split(",").length > 5)))
+            throw new IllegalArgumentException("Vous pouvez ajouter au maximum 5 documents pour l’agence.");
 
         // Création du User
         User user = User.builder()
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
-                .email(request.getEmail().trim())
+                .email(email.trim())
+                .googleSubject(subject)
                 .password(encodedPassword)
                 .phone(request.getPhone())
                 .role(role)
@@ -82,13 +98,14 @@ public class AuthService {
             agencyProfileRepository.save(agencyProfile);
         }
 
-        String token = jwtService.generateToken(savedUser.getEmail());
+        String token = jwtService.generateToken(java.util.Map.of("revision", savedUser.revision(), "uid", savedUser.getId()), savedUser.getEmail());
 
         return AuthResponse.builder()
                 .id(savedUser.getId())
                 .email(savedUser.getEmail())
                 .firstName(savedUser.getFirstName())
                 .role(savedUser.getRole().name())
+                .googleAccount(savedUser.getGoogleSubject() != null)
                 .token(token)
                 .message("Inscription réussie avec succès.")
                 .build();
@@ -102,13 +119,13 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail().trim())
                 .orElseThrow(() -> new RuntimeException("Email ou mot de passe incorrect."));
 
-        if (user.getPassword() == null) {
+        if (!user.hasUsablePassword() || user.getPassword() == null) {
             throw new RuntimeException("Email ou mot de passe incorrect.");
         }
 
         // Vérification avec passwordEncoder.matches (avec support rétroactif si le mot de passe n'était pas encore haché)
         boolean matches = passwordEncoder.matches(request.getPassword(), user.getPassword());
-        if (!matches && user.getPassword().equals(request.getPassword())) {
+        if (!matches && user.getGoogleSubject() == null && !user.getPassword().startsWith("$2") && user.getPassword().equals(request.getPassword())) {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
             userRepository.save(user);
             matches = true;
@@ -118,17 +135,23 @@ public class AuthService {
             throw new RuntimeException("Email ou mot de passe incorrect.");
         }
 
+        return signIn(user);
+    }
+
+    AuthResponse signIn(User user) {
         if (!user.isActive()) {
-            throw new RuntimeException("Votre compte est désactivé. Veuillez contacter un administrateur.");
+            throw new IllegalArgumentException("Votre compte est désactivé. Veuillez contacter un administrateur.");
         }
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(java.util.Map.of("revision", user.revision(), "uid", user.getId()), user.getEmail());
 
         return AuthResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .role(user.getRole().name())
+                .passwordConfigured(user.hasUsablePassword())
+                .googleAccount(user.getGoogleSubject() != null)
                 .token(token)
                 .message("Connexion réussie avec succès.")
                 .build();

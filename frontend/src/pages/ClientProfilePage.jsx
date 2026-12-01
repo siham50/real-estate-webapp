@@ -6,7 +6,7 @@ import ClientBookings from '../components/client/ClientBookings';
 import ClientReviewsList from '../components/client/ClientReviewsList';
 import EditProfileForm from '../components/profile/EditProfileForm';
 import { useAuth } from '../context/AuthContext';
-import { uploadFile, uploadCin } from '../services/api';
+import { uploadFile, updateIdentityDocuments } from '../services/api';
 import PropertyCard from '../components/PropertyCard';
 import { useFavorites } from '../context/FavoritesContext';
 
@@ -14,18 +14,22 @@ const ClientProfilePage = () => {
   const { user, updateUserState, logout } = useAuth();
   const { favorites, loading: favoritesLoading, error: favoritesError, refresh: refreshFavorites } = useFavorites();
 
-  const [cinFile, setCinFile] = useState(null);
-  const [cinFilePreview, setCinFilePreview] = useState('');
+  const [cinFiles, setCinFiles] = useState([]);
+  const [removedDocuments, setRemovedDocuments] = useState([]);
   const [cinDragOver, setCinDragOver] = useState(false);
 
   const [uploadingCin, setUploadingCin] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
-  const handleCinFileChange = (file) => {
-    if (!file) return;
+  const existingDocuments = [user?.identityDocumentUrl, user?.identityDocumentUrl2]
+    .filter(url => url && !removedDocuments.includes(url));
+
+  const handleCinFileChange = (files) => {
+    const selected = Array.from(files || []);
+    if (!selected.length) return;
 
     const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-    if (!validTypes.includes(file.type)) {
+    if (selected.some(file => !validTypes.includes(file.type))) {
       setMessage({
         type: 'error',
         text: 'Format non supporté. Veuillez choisir une image (JPG, PNG, WEBP) ou un PDF.',
@@ -33,31 +37,33 @@ const ClientProfilePage = () => {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (selected.some(file => file.size > 10 * 1024 * 1024)) {
       setMessage({
         type: 'error',
-        text: 'Le fichier dépasse la taille maximale autorisée (5 Mo).',
+        text: 'Chaque fichier doit peser au maximum 10 Mo.',
       });
       return;
     }
 
-    setCinFile(file);
+    if (selected.length + cinFiles.length + existingDocuments.length > 2) {
+      setMessage({ type: 'error', text: 'Vous pouvez transmettre au maximum deux documents.' });
+      return;
+    }
+    setCinFiles(previous => [...previous, ...selected]);
     setMessage({ type: '', text: '' });
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setCinFilePreview(reader.result);
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleVerifyCin = async (e) => {
     e.preventDefault();
-    if (!cinFile) {
+    if (!cinFiles.length && !removedDocuments.length) {
       setMessage({
         type: 'error',
         text: 'Veuillez sélectionner un fichier (image ou document) de CIN avant de transmettre.',
       });
+      return;
+    }
+    if (!cinFiles.length && !existingDocuments.length) {
+      setMessage({ type: 'error', text: 'Conservez ou ajoutez au moins un document.' });
       return;
     }
 
@@ -65,16 +71,17 @@ const ClientProfilePage = () => {
     setMessage({ type: '', text: '' });
 
     try {
-      // 1. Upload du fichier physique
-      const cinUrl = await uploadFile(cinFile);
-      // 2. Mise à jour de l'utilisateur via PATCH /api/users/{id}/upload-cin
-      const updated = await uploadCin(user.id, cinUrl);
+      const urls = [...existingDocuments];
+      for (const file of cinFiles) {
+        urls.push(await uploadFile(file));
+      }
+      const updated = await updateIdentityDocuments(user.id, urls);
       updateUserState(updated);
-      setCinFile(null);
-      setCinFilePreview('');
+      setCinFiles([]);
+      setRemovedDocuments([]);
       setMessage({
         type: 'success',
-        text: "Document CIN transmis avec succès. En attente de validation par l'administrateur.",
+        text: "Documents CIN transmis avec succès. En attente de validation par l'administrateur.",
       });
     } catch (err) {
       setMessage({
@@ -173,124 +180,56 @@ const ClientProfilePage = () => {
                   La vérification de votre identité est obligatoire pour publier des annonces ou réserver des visites prioritaires en toute sécurité.
                 </p>
 
-                {user?.identityDocumentUrl && (
+                {existingDocuments.length > 0 && (
                   <div className="current-cin-box">
-                    <span className="current-cin-title">Document transmis :</span>
-                    <div className="current-cin-preview-wrapper">
-                      {user.identityDocumentUrl.startsWith('data:image/') || user.identityDocumentUrl.startsWith('http') ? (
-                        <div className="current-cin-img-container">
-                          <img
-                            src={user.identityDocumentUrl}
-                            alt="Aperçu CIN transmis"
-                            className="current-cin-thumb"
-                          />
-                        </div>
-                      ) : (
-                        <div className="current-cin-pdf-badge">
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                            <polyline points="14 2 14 8 20 8" />
-                          </svg>
-                          <span>Fichier enregistré</span>
-                        </div>
-                      )}
-                      <span className="current-cin-note">
-                        {user?.isIdentityVerified
-                          ? 'Votre document a été validé par un administrateur.'
-                          : "En attente de validation par l'administrateur."}
-                      </span>
-                    </div>
+                    <span className="current-cin-title">Documents transmis ({existingDocuments.length}/2)</span>
+                    {existingDocuments.map((url, index) => (
+                      <div className="current-cin-preview-wrapper" key={url}>
+                        <span className="current-cin-pdf-badge">Document {index + 1} enregistré</span>
+                        {user?.isIdentityVerified !== true && (
+                          <button type="button" onClick={() => setRemovedDocuments(previous => [...previous, url])}>Retirer</button>
+                        )}
+                      </div>
+                    ))}
+                    <span className="current-cin-note">
+                      {user?.isIdentityVerified ? 'Vos documents ont été validés par un administrateur.' : "En attente de validation par l'administrateur."}
+                    </span>
                   </div>
                 )}
 
                 {user?.isIdentityVerified !== true && (
                   <form onSubmit={handleVerifyCin} className="cin-upload-form">
                     <div className="form-group">
-                      <label>
-                        {user?.identityDocumentUrl ? 'Mettre à jour ou remplacer la CIN' : 'Document CIN (photo ou scan)'}
-                      </label>
-
-                      {/* Drop Zone */}
-                      <div
-                        className={`cin-dropzone ${cinDragOver ? 'cin-dropzone-active' : ''} ${cinFile ? 'cin-dropzone-filled' : ''}`}
-                        onClick={() => document.getElementById('cin-file-input').click()}
-                        onDragOver={(e) => { e.preventDefault(); setCinDragOver(true); }}
+                      <label htmlFor="cin-file-input">Documents CIN (2 maximum)</label>
+                      <div className={'cin-dropzone ' + (cinDragOver ? 'cin-dropzone-active' : '')}
+                        onDragOver={event => { event.preventDefault(); setCinDragOver(true); }}
                         onDragLeave={() => setCinDragOver(false)}
-                        onDrop={(e) => {
-                          e.preventDefault();
+                        onDrop={event => {
+                          event.preventDefault();
                           setCinDragOver(false);
-                          const file = e.dataTransfer.files[0];
-                          if (file) handleCinFileChange(file);
-                        }}
-                      >
-                        <input
-                          id="cin-file-input"
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp,application/pdf"
-                          style={{ display: 'none' }}
-                          onChange={(e) => handleCinFileChange(e.target.files[0])}
-                        />
-
-                        {cinFile ? (
-                          /* Fichier sélectionné — prévisualisation */
-                          <div className="cin-file-preview">
-                            {cinFile.type.startsWith('image/') ? (
-                              <img
-                                src={cinFilePreview}
-                                alt="Aperçu CIN"
-                                className="cin-preview-img"
-                              />
-                            ) : (
-                              <div className="cin-pdf-icon">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                  <polyline points="14 2 14 8 20 8" />
-                                  <line x1="16" y1="13" x2="8" y2="13" />
-                                  <line x1="16" y1="17" x2="8" y2="17" />
-                                  <polyline points="10 9 9 9 8 9" />
-                                </svg>
-                              </div>
-                            )}
-                            <div className="cin-file-info">
-                              <span className="cin-file-name">{cinFile.name}</span>
-                              <span className="cin-file-size">{(cinFile.size / 1024).toFixed(1)} Ko</span>
-                            </div>
-                            <button
-                              type="button"
-                              className="cin-file-remove"
-                              onClick={(e) => { e.stopPropagation(); setCinFile(null); setCinFilePreview(''); }}
-                              title="Supprimer"
-                            >
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                              </svg>
-                            </button>
-                          </div>
-                        ) : (
-                          /* Etat vide — invite à uploader */
-                          <div className="cin-dropzone-placeholder">
-                            <div className="cin-upload-icon">
-                              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="16 16 12 12 8 16" />
-                                <line x1="12" y1="12" x2="12" y2="21" />
-                                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
-                              </svg>
-                            </div>
-                            <p className="cin-dropzone-title">Glissez votre CIN ici</p>
-                            <p className="cin-dropzone-hint">ou <span className="cin-browse-link">parcourir les fichiers</span></p>
-                            <p className="cin-dropzone-formats">JPG, PNG, WEBP ou PDF — max. 10 Mo</p>
-                          </div>
-                        )}
+                          handleCinFileChange(event.dataTransfer.files);
+                        }}>
+                        <div className="cin-dropzone-placeholder">
+                          <div className="cin-upload-icon" aria-hidden="true">⬆</div>
+                          <p className="cin-dropzone-title">Glissez vos documents ici</p>
+                          <label htmlFor="cin-file-input" className="cin-browse-link">Parcourir les fichiers</label>
+                          <p className="cin-dropzone-formats">JPG, PNG, WEBP ou PDF — 10 Mo maximum par fichier</p>
+                          <input id="cin-file-input" type="file" multiple
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' }}
+                            onChange={event => { handleCinFileChange(event.target.files); event.target.value = ''; }} />
+                        </div>
                       </div>
                     </div>
-
-                    <button
-                      type="submit"
-                      disabled={uploadingCin || !cinFile}
-                      className="btn-urbanet-secondary"
-                    >
-                      {uploadingCin ? 'Upload en cours...' : 'Envoyer ma CIN'}
+                    {cinFiles.length > 0 && <ul>
+                      {cinFiles.map((file, index) => <li key={index}>
+                        {file.name} <button type="button" aria-label={'Retirer ' + file.name}
+                          onClick={() => setCinFiles(previous => previous.filter((_, i) => i !== index))}>Retirer</button>
+                      </li>)}
+                    </ul>}
+                    <button type="submit" disabled={uploadingCin || (!cinFiles.length && !removedDocuments.length)}
+                      className="btn-urbanet-secondary">
+                      {uploadingCin ? 'Envoi en cours...' : 'Envoyer mes documents'}
                     </button>
                   </form>
                 )}
