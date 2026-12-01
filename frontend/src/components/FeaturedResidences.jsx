@@ -133,6 +133,8 @@ const FeaturedResidences = ({ onSelectResidence }) => {
     return DEFAULT_PLACEHOLDER_IMAGE;
   };
 
+  const sortedResidences = [...residences].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+
   return (
     <section id="residences" className="urbanet-section urbanet-residences-section">
       <div className="urbanet-container">
@@ -182,10 +184,11 @@ const FeaturedResidences = ({ onSelectResidence }) => {
         {/* Residences Grid */}
         {!loading && (
           <div className="urbanet-properties-grid urbanet-residences-grid">
-            {residences.slice((page - 1) * 9, page * 9).map((res) => (
+            {sortedResidences.slice((page - 1) * 9, page * 9).map((res, index) => (
               <ResidenceCard
                 key={res.id}
                 residence={res}
+                trending={(page - 1) * 9 + index < 3}
                 propertiesCount={getResidenceCount(res.id)}
                 onSelect={(selected) => { setSelectedPhoto(null); setSelectedResidence(selected); }}
               />

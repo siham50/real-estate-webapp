@@ -96,7 +96,7 @@ const CancelBookingModal = ({ booking, isOpen, onClose, onCancelled }) => {
               Annuler votre réservation
             </h3>
             <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: '#64748b' }}>
-              Réservation #{booking.id} — {booking.property?.title || 'Bien immobilier'}
+              {booking.property?.title || 'Bien immobilier'}
             </p>
           </div>
           <button

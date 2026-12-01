@@ -190,8 +190,11 @@ const FeaturedProperties = ({ filterResidenceId }) => {
     return null;
   };
 
+  const sortedProperties = [...properties].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+  const trendingIds = new Set(sortedProperties.slice(0, 3).map((item) => item.id));
+
   // Filtrage
-  const filteredList = properties.filter((item) => {
+  const filteredList = sortedProperties.filter((item) => {
     if (filterResidenceId && item.residence?.id !== filterResidenceId) {
       return false;
     }
@@ -294,6 +297,7 @@ const FeaturedProperties = ({ filterResidenceId }) => {
               <PropertyCard
                 key={item.id}
                 property={item}
+                trending={trendingIds.has(item.id)}
                 residenceName={getResidenceName(item)}
               />
             ))}

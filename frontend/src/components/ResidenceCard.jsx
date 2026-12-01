@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 import ImageViewer from './ImageViewer';
 
-const ResidenceCard = ({ residence, propertiesCount = 0, onSelect }) => {
+const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = false }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [viewImage, setViewImage] = useState(false);
 
@@ -69,6 +69,7 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect }) => {
     <article className="urbanet-property-card urbanet-residence-card">
       {/* Media Header avec Carrousel */}
       <div className="property-media-wrapper">
+        {trending && <span className="trending-badge">Trending</span>}
         <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
           onClick={() => setViewImage(true)}>
         <img

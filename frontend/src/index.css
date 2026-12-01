@@ -782,6 +782,20 @@ img {
   font-weight: 600;
 }
 
+.trending-badge {
+  position: absolute;
+  top: 52px;
+  left: 14px;
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: #c2410c;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 .property-fav-btn {
   position: absolute;
   top: 14px;
@@ -5536,16 +5550,9 @@ img {
 .booking-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 16px 20px 12px;
   border-bottom: 1px solid #f8fafc;
-}
-
-.booking-id-tag {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #94a3b8;
-  letter-spacing: 0.02em;
 }
 
 /* Status Pills */

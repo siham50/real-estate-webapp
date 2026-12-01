@@ -57,6 +57,7 @@ const PropertyCard = ({
   property,
   residenceName,
   showTypeTag = true,
+  trending = false,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [viewImage, setViewImage] = useState(false);
@@ -171,6 +172,7 @@ const PropertyCard = ({
     <article className="urbanet-property-card">
       {/* Media Header avec Carrousel */}
       <div className="property-media-wrapper">
+        {trending && <span className="trending-badge">Trending</span>}
         <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
           onClick={() => setViewImage(true)}>
         <img
