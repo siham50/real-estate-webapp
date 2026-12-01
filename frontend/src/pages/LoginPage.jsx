@@ -136,6 +136,7 @@ const LoginPage = () => {
           <button type="submit" disabled={loading} className="auth-btn">
             {loading ? 'Connexion en cours...' : 'Se connecter'}
           </button>
+          <Link to="/forgot-password" className="link-highlight">Mot de passe oublié ?</Link>
         </form>}
 
         <div className="auth-link">

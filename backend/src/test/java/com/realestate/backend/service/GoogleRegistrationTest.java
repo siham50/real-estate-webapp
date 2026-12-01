@@ -30,6 +30,27 @@ import static org.mockito.Mockito.*;
         "spring.mail.host=smtp.example.test", "urbanet.mail.from=urbanet@example.test"
 })
 class GoogleRegistrationTest {
+    @Test void passwordResetRequiresValidCodeAndRevokesSessions() throws Exception {
+        when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
+        String email = UUID.randomUUID() + "@example.test";
+        var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
+                .email(email).password("ancien123").build();
+        var account = auth.register(profile);
+        String challenge = google.startPasswordReset(email);
+        assertTrue(google.verifyCode(challenge, "00000x").isEmpty());
+        String ticket = google.verifyCode(challenge, sentCode(email)).orElseThrow();
+        assertThrows(IllegalArgumentException.class, () -> google.finishPasswordReset(ticket, "nouveau123", "incorrect"));
+        google.finishPasswordReset(ticket, "nouveau123", "nouveau123");
+        assertThrows(IllegalArgumentException.class, () -> google.finishPasswordReset(ticket, "nouveau123", "nouveau123"));
+        var login = new com.realestate.backend.dto.LoginRequest();
+        login.setEmail(email);
+        login.setPassword("ancien123");
+        assertThrows(RuntimeException.class, () -> auth.login(login));
+        login.setPassword("nouveau123");
+        assertNotNull(auth.login(login).getToken());
+        assertFalse(jwt.isTokenValid(account.getToken(), email, users.findByEmail(email).orElseThrow().revision()));
+        assertTrue(google.verifyCode(google.startPasswordReset("absent@example.test"), "123456").isEmpty());
+    }
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({"false,false", "false,true", "true,false", "true,true"})
     void changesEmailWithVerifiedOldIdentityAndNewEmail(boolean oldGoogle, boolean newGoogle) throws Exception {

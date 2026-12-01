@@ -70,6 +70,8 @@ async function googleRequest(path, body) {
 }
 
 export const completeGoogleLogin = (ticket) => googleRequest('login/complete', { ticket });
+export const startPasswordReset = (email) => googleRequest('reset/start', { email });
+export const completePasswordReset = (ticket, password, confirmation) => googleRequest('reset/complete', { ticket, password, confirmation });
 export const passwordNonce = () => googleRequest('password/nonce', {});
 export const confirmEmailOwner = (data) => googleRequest('email/confirm-owner', data);
 export const startGoogleEmailOwner = (credential) => googleRequest('email/google-owner/start', { credential });

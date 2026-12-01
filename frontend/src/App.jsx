@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import PropertyDetailsPage from './pages/PropertyDetailsPage';
 import LoginPage from './pages/LoginPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import RegisterPage from './pages/RegisterPage';
 import MessagesPage from './pages/MessagesPage';
 import ClientProfilePage from './pages/ClientProfilePage';
@@ -31,6 +32,7 @@ function App() {
         <Route path="/properties" element={<SearchResultsPage />} />
         <Route path="/properties/:id" element={<PropertyDetailsPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
           path="/messages"

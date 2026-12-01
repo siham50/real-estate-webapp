@@ -35,6 +35,39 @@ public class GoogleAuthService {
     public record Challenge(String challengeId, String email) {}
     public record EmailProof(String proof, String nonce) {}
 
+    @Transactional
+    public String startPasswordReset(String email) {
+        if (email == null || email.isBlank() || email.length() > 100) throw new IllegalArgumentException("Saisissez une adresse e-mail valide.");
+        var user = users.findByEmailIgnoreCase(email.trim()).orElse(null);
+        if (user == null || !user.isActive() || !user.hasUsablePassword()) return UUID.randomUUID().toString();
+        var key = "password-reset:" + user.getId();
+        var existing = registrations.findBySubject(key).orElse(null);
+        if (existing != null && existing.getSentAt() != null && Instant.now().isBefore(existing.getSentAt().plusSeconds(60)))
+            return UUID.randomUUID().toString();
+        var challenge = issue(key, user.getEmail(), "PASSWORD_RESET");
+        var pending = registrations.findBySubject(key).orElseThrow();
+        pending.setOwnerRevision(user.revision());
+        return challenge.challengeId();
+    }
+
+    @Transactional
+    public void finishPasswordReset(String ticket, String password, String confirmation) {
+        var pending = ticketFor(ticket, "PASSWORD_RESET");
+        var user = users.findByEmailForUpdate(pending.getEmail()).orElseThrow(this::invalidTicket);
+        if (!user.isActive() || !user.hasUsablePassword() || !pending.getSubject().equals("password-reset:" + user.getId())
+                || !java.util.Objects.equals(pending.getOwnerRevision(), user.revision())) throw invalidTicket();
+        if (password == null || password.isBlank() || password.length() < 8
+                || password.getBytes(StandardCharsets.UTF_8).length > 72 || !password.equals(confirmation))
+            throw new IllegalArgumentException("Confirmez le mot de passe (8 caractères minimum, 72 octets maximum).");
+        user.setPassword(encoder.encode(password));
+        user.setLocalPasswordSet(true);
+        user.setPasswordRevision(user.revision() + 1);
+        user.setPasswordNonce(null);
+        users.saveAndFlush(user);
+        registrations.delete(pending);
+        mail.passwordChanged(user.getEmail());
+    }
+
     @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT1H")
     @Transactional
     public void purgeExpired() {

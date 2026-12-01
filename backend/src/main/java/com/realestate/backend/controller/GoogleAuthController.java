@@ -39,6 +39,17 @@ public class GoogleAuthController {
     public record Password(String ticket, String password, String confirmation) {}
     public record EmailOwner(String password, String credential) {}
     public record EmailTarget(String proof, String email, String credential) {}
+    public record ResetEmail(String email) {}
+
+    @PostMapping("/reset/start")
+    public Map<String, String> startReset(@RequestBody ResetEmail body) {
+        return Map.of("challengeId", googleAuth.startPasswordReset(body.email()));
+    }
+
+    @PostMapping("/reset/complete")
+    public void completeReset(@RequestBody Password body) {
+        googleAuth.finishPasswordReset(body.ticket(), body.password(), body.confirmation());
+    }
 
     @PostMapping("/email/confirm-owner")
     public GoogleAuthService.EmailProof confirmEmailOwner(java.security.Principal principal, @RequestBody EmailOwner body) {
