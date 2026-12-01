@@ -42,6 +42,7 @@ export const AdminUserDocumentsModal = ({ user, onClose, onVerify, actionLoading
       if (u.identityDocumentUrl) rawSources.push(u.identityDocumentUrl);
       else if (u.documentUrl) rawSources.push(u.documentUrl);
       else if (u.documents) rawSources.push(u.documents);
+      if (u.identityDocumentUrl2) rawSources.push(u.identityDocumentUrl2);
     } else if (isAgency) {
       if (u.agencyDocumentUrl) rawSources.push(u.agencyDocumentUrl);
       else if (u.documentUrl) rawSources.push(u.documentUrl);

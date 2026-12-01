@@ -41,6 +41,18 @@ public class Notification {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "email_recipient")
+    private String emailRecipient;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "email_delivered")
+    private Boolean emailDelivered;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "email_next_attempt")
+    private LocalDateTime emailNextAttempt;
+
     @Transient
     private Long userId;
 

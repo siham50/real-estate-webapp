@@ -177,4 +177,19 @@ public class UserService {
         User savedUser = userRepository.save(existingUser);
         return DtoMapper.toUserDTO(savedUser);
     }
+
+    @org.springframework.transaction.annotation.Transactional
+    public UserDTO updateIdentityDocuments(Long id, String email, List<String> urls) {
+        User user = userRepository.findByEmailForUpdate(email)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Accès refusé."));
+        if (!user.getId().equals(id)) throw new org.springframework.security.access.AccessDeniedException("Accès refusé.");
+        if (user.getRole() != Role.CLIENT || Boolean.TRUE.equals(user.getIsIdentityVerified()))
+            throw new IllegalArgumentException("Les documents ne peuvent pas être modifiés.");
+        if (urls == null || urls.isEmpty() || urls.size() > 2 || urls.stream().anyMatch(url -> url == null || url.isBlank()))
+            throw new IllegalArgumentException("Sélectionnez un ou deux documents.");
+        user.setIdentityDocumentUrl(urls.get(0));
+        user.setIdentityDocumentUrl2(urls.size() == 2 ? urls.get(1) : null);
+        user.setIsIdentityVerified(false);
+        return mapUserWithAgencyProfile(userRepository.save(user));
+    }
 }

@@ -61,6 +61,9 @@ public class User {
     @Column(name = "identity_document_url", nullable = true, columnDefinition = "LONGTEXT")
     private String identityDocumentUrl;
 
+    @Column(name = "identity_document_url_2", columnDefinition = "LONGTEXT")
+    private String identityDocumentUrl2;
+
     @JsonProperty("isActive")
     @Builder.Default
     @Column(name = "is_active", nullable = false)

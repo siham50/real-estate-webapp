@@ -31,6 +31,8 @@ public class NotificationService {
 
         notification.setUser(user);
         notification.setRead(false);
+        notification.setEmailRecipient(user.getEmail());
+        notification.setEmailDelivered(false);
 
         Notification saved = notificationRepository.save(notification);
         return DtoMapper.toNotificationDTO(saved);
@@ -47,6 +49,8 @@ public class NotificationService {
                 .message(message)
                 .type(type)
                 .isRead(false)
+                .emailRecipient(user.getEmail())
+                .emailDelivered(false)
                 .build();
 
         Notification saved = notificationRepository.save(notification);

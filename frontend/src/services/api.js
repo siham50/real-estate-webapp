@@ -195,6 +195,14 @@ export const uploadCin = async (userId, cinUrl) => {
   }
 };
 
+export const updateIdentityDocuments = async (userId, urls) => {
+  try {
+    return (await api.put(`/users/${userId}/identity-documents`, { urls })).data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || "Impossible d'enregistrer les documents.");
+  }
+};
+
 // ─── Upload de Fichiers ──────────────────────────────────────────────────────
 
 export const uploadFile = async (file) => {

@@ -21,6 +21,17 @@ public class UserController {
 
     private final UserService userService;
 
+    public record IdentityDocuments(List<String> urls) {}
+
+    @PutMapping("/{id}/identity-documents")
+    public ResponseEntity<?> updateIdentityDocuments(@PathVariable Long id, @RequestBody IdentityDocuments body, Authentication authentication) {
+        try {
+            return ResponseEntity.ok(userService.updateIdentityDocuments(id, authentication.getName(), body.urls()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
     @GetMapping
     public ResponseEntity<List<UserDTO>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
