@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import ChangePasswordForm from './ChangePasswordForm';
 import ChangeEmailForm from './ChangeEmailForm';
 import DeactivateDialog from './DeactivateDialog';
+import DeleteAccountDialog from './DeleteAccountDialog';
 
 const EditProfileForm = ({ onProfileUpdated }) => {
   const { user, updateUser, updateUserState, logout } = useAuth();
@@ -15,9 +16,9 @@ const EditProfileForm = ({ onProfileUpdated }) => {
   const [reactivating, setReactivating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deletionError, setDeletionError] = useState('');
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const handleDelete = async () => {
-    if (!window.confirm('Supprimer définitivement votre compte ? Vos annonces ne seront plus visibles et vos conversations seront supprimées pour tous les participants. Les réservations seront conservées avec une identité anonymisée. Cette action est irréversible. Les fichiers téléversés restent stockés sur le serveur.')) return;
     setDeleting(true);
     setDeletionError('');
     try {
@@ -25,6 +26,7 @@ const EditProfileForm = ({ onProfileUpdated }) => {
       logout();
       navigate('/login', { replace: true, state: { successMessage: 'Votre compte a été supprimé.' } });
     } catch (error) {
+      setShowDeleteDialog(false);
       setDeletionError(error.response?.data?.message || 'Impossible de supprimer votre compte. Veuillez réessayer.');
       setDeleting(false);
     }
@@ -304,10 +306,11 @@ const EditProfileForm = ({ onProfileUpdated }) => {
         <h3>Supprimer mon compte</h3>
         <p>Cette action est définitive. Vos annonces seront masquées et vos conversations supprimées pour tous les participants.</p>
         {deletionError && <p role="alert" className="auth-alert auth-alert-error">{deletionError}</p>}
-        <button type="button" className="btn-profile-logout" disabled={deleting} onClick={handleDelete}>
+        <button type="button" className="btn-profile-logout" disabled={deleting} onClick={() => setShowDeleteDialog(true)}>
           {deleting ? 'Suppression en cours...' : 'Supprimer mon compte'}
         </button>
       </section>
+      {showDeleteDialog && <DeleteAccountDialog busy={deleting} onCancel={() => setShowDeleteDialog(false)} onConfirm={handleDelete} />}
     </div>
   );
 };
