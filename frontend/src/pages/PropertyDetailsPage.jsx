@@ -37,9 +37,6 @@ const PropertyDetailsPage = () => {
   const isAgency = userRole === 'PROFESSIONAL' || userRole === 'AGENCE';
   const isAdmin = userRole === 'ADMIN';
 
-  if (isAgency) {
-    return <Navigate to="/agency/dashboard" replace />;
-  }
   if (isAdmin) {
     return <Navigate to="/admin" replace />;
   }
@@ -89,11 +86,12 @@ const PropertyDetailsPage = () => {
     if (id) {
       fetchProperty();
     }
+    return () => { isMounted = false; };
   }, [id]);
 
   // Incrémentation du compteur de vues (appelé une seule fois au chargement de la page)
   useEffect(() => {
-    if (id) {
+    if (id && !isAgency) {
       incrementPropertyViews(id)
         .then((updated) => {
           if (updated && updated.views != null) {
@@ -104,12 +102,12 @@ const PropertyDetailsPage = () => {
           // Silencieux pour ne pas perturber l'expérience utilisateur
         });
     }
-  }, [id]);
+  }, [id, isAgency]);
 
   // Récupération de l'identifiant du propriétaire
   const ownerId = useMemo(() => {
     if (!property) return null;
-    return property.owner?.id || property.ownerId || (typeof property.owner === 'number' ? property.owner : 1);
+    return property.owner?.id || property.ownerId || (typeof property.owner === 'number' ? property.owner : null);
   }, [property]);
 
   // 2. Chargement des créneaux libres de l'agence / propriétaire
@@ -318,6 +316,10 @@ const PropertyDetailsPage = () => {
     return String(timeStr).substring(0, 5);
   };
 
+  if (isAgency && property && String(ownerId) !== String(user?.id)) {
+    return <Navigate to="/agency/dashboard" replace />;
+  }
+
   return (
     <div className="urbanet-app-root">
       <Header />
@@ -326,13 +328,10 @@ const PropertyDetailsPage = () => {
         <div className="urbanet-container">
           {/* Navigation fil d'Ariane */}
           <div className="property-details-breadcrumb">
-            <Link to="/" className="breadcrumb-link">
-              Accueil
+            <Link to={isAgency ? '/agency/dashboard' : '/'} className="breadcrumb-link">
+              {isAgency ? 'Mon espace' : 'Accueil'}
             </Link>
-            <span className="breadcrumb-separator">/</span>
-            <Link to="/#annonces" className="breadcrumb-link">
-              Annonces
-            </Link>
+            {!isAgency && <><span className="breadcrumb-separator">/</span><Link to="/#annonces" className="breadcrumb-link">Annonces</Link></>}
             <span className="breadcrumb-separator">/</span>
             <span className="breadcrumb-current">
               {property?.title || 'Détails du bien'}
@@ -401,7 +400,7 @@ const PropertyDetailsPage = () => {
 
                   <h1 className="property-details-title">{property.title}</h1>
 
-                  {isClient && <div style={{ marginTop: 12 }}><button type="button" className="agency-btn-refresh" disabled={pendingFavorites.includes(property.id)} onClick={() => toggleFavorite(property)} aria-pressed={favorites.some(item => item.id === property.id)}>{favorites.some(item => item.id === property.id) ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris'}</button></div>}
+                  {isClient && <div className="property-details-favorite-wrap"><button type="button" className={`property-details-favorite ${favorites.some(item => item.id === property.id) ? 'is-favorite' : ''}`} disabled={pendingFavorites.includes(property.id)} onClick={() => toggleFavorite(property)} aria-pressed={favorites.some(item => item.id === property.id)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>{favorites.some(item => item.id === property.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button></div>}
                   {isClient && favoritesError && <p role="alert" className="agency-alert-error">{favoritesError}</p>}
 
                   {canReport && (

@@ -58,6 +58,8 @@ const PropertyCard = ({
   residenceName,
   showTypeTag = true,
   trending = false,
+  ownerActions,
+  ownerStatus,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [viewImage, setViewImage] = useState(false);
@@ -173,6 +175,7 @@ const PropertyCard = ({
       {/* Media Header avec Carrousel */}
       <div className="property-media-wrapper">
         {trending && <span className="trending-badge">Trending</span>}
+        {ownerStatus && <span className={`owner-listing-status owner-status-${ownerStatus.kind}`}>{ownerStatus.label}</span>}
         <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
           onClick={() => setViewImage(true)}>
         <img
@@ -236,7 +239,7 @@ const PropertyCard = ({
         </div>
 
         {/* Bouton Favoris */}
-        {isClient && (
+        {isClient && !ownerActions && (
           <button
             type="button"
             onClick={(e) => {
@@ -383,13 +386,16 @@ const PropertyCard = ({
           >
             {agencyName}
           </span>
-          <Link
-            to={`/properties/${property.id}`}
-            className="property-link property-link-btn"
-            style={{ textDecoration: 'none' }}
-          >
-            Voir le bien →
-          </Link>
+          <div className="property-footer-actions">
+            <Link
+              to={`/properties/${property.id}`}
+              className="property-link property-link-btn"
+              style={{ textDecoration: 'none' }}
+            >
+              Voir le bien →
+            </Link>
+            {ownerActions}
+          </div>
         </div>
       </div>
     </article>
