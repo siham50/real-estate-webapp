@@ -27,6 +27,7 @@ public class MessageService {
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
     private final MessagePolicy messagePolicy;
+    private final NotificationService notificationService;
     @Value("${urbanet.messaging.client-per-minute:20}") private int perMinute;
     @Value("${urbanet.messaging.client-per-hour:100}") private int perHour;
 
@@ -69,6 +70,8 @@ public class MessageService {
             throw new IllegalArgumentException("Message non envoyé : ne partagez pas de numéro de carte, mot de passe ou code de vérification.");
 
         Message saved = messageRepository.save(Message.builder().conversation(conversation).sender(sender).content(content).isRead(false).build());
+        User recipient = Objects.equals(conversation.getUser1().getId(), senderId) ? conversation.getUser2() : conversation.getUser1();
+        notificationService.queueMessageEmail(recipient, sender);
         return DtoMapper.toMessageDTO(saved);
     }
 

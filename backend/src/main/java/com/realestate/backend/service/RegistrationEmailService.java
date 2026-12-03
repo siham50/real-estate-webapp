@@ -52,6 +52,14 @@ public class RegistrationEmailService {
     }
 
     public void sendNotification(String email, String text) {
+        sendNotificationEmail(email, text, "Nouvelle notification", "Retrouvez cette notification dans votre espace Urbanet.");
+    }
+
+    public void sendMessageNotification(String email, String text) {
+        sendNotificationEmail(email, text, "Nouveau message", "Connectez-vous à Urbanet pour consulter votre conversation.");
+    }
+
+    private void sendNotificationEmail(String email, String text, String title, String footer) {
         if (!configured()) throw new IllegalStateException("L’envoi des e-mails est indisponible.");
         try {
             var client = sender.getObject();
@@ -59,7 +67,7 @@ public class RegistrationEmailService {
             var helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(from);
             helper.setTo(email);
-            helper.setSubject("Urbanet · Nouvelle notification");
+            helper.setSubject("Urbanet · " + title);
             String safeMessage = HtmlUtils.htmlEscape(text).replace("\n", "<br>");
             String html = """
                     <div style="background:#f1f5f9;padding:28px 12px;font-family:Arial,sans-serif;color:#102342">
@@ -69,15 +77,14 @@ public class RegistrationEmailService {
                           <strong style="font-size:24px;vertical-align:middle">Urbanet</strong>
                         </div>
                         <div style="padding:28px">
-                          <h2 style="margin:0 0 18px;font-size:21px">Nouvelle notification</h2>
+                          <h2 style="margin:0 0 18px;font-size:21px">%s</h2>
                           <div style="padding:18px;background:#f8fafc;border-radius:10px;line-height:1.6">%s</div>
-                          <p style="color:#64748b;margin:24px 0 0">Retrouvez cette notification dans votre espace Urbanet.</p>
+                          <p style="color:#64748b;margin:24px 0 0">%s</p>
                         </div>
                       </div>
                     </div>
-                    """.formatted(safeMessage);
-            helper.setText("Urbanet\n\nNouvelle notification\n\n" + text
-                    + "\n\nRetrouvez cette notification dans votre espace Urbanet.", html);
+                    """.formatted(title, safeMessage, footer);
+            helper.setText("Urbanet\n\n" + title + "\n\n" + text + "\n\n" + footer, html);
             helper.addInline("urbanet", new ClassPathResource("urbanet-mail-logo.png"), "image/png");
             client.send(message);
         } catch (MailException | MessagingException e) {

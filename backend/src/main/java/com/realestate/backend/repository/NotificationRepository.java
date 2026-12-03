@@ -23,15 +23,15 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query("select n from Notification n where n.id = :id")
     Optional<Notification> findForEmail(@Param("id") Long id);
 
-    @Query("SELECT n FROM Notification n WHERE n.user.id = :userId")
+    @Query("SELECT n FROM Notification n WHERE n.user.id = :userId AND (n.type IS NULL OR n.type <> 'MESSAGE_EMAIL')")
     List<Notification> findByUserId(@Param("userId") Long userId);
 
-    @Query("SELECT n FROM Notification n WHERE n.user.id = :userId ORDER BY n.createdAt DESC")
+    @Query("SELECT n FROM Notification n WHERE n.user.id = :userId AND (n.type IS NULL OR n.type <> 'MESSAGE_EMAIL') ORDER BY n.createdAt DESC")
     List<Notification> findByUserIdOrderByCreatedAtDesc(@Param("userId") Long userId);
 
-    @Query("SELECT n FROM Notification n WHERE n.user.id = :userId AND n.isRead = false")
+    @Query("SELECT n FROM Notification n WHERE n.user.id = :userId AND n.isRead = false AND (n.type IS NULL OR n.type <> 'MESSAGE_EMAIL')")
     List<Notification> findByUserIdAndIsReadFalse(@Param("userId") Long userId);
 
-    @Query("SELECT COUNT(n) FROM Notification n WHERE n.user.id = :userId AND n.isRead = false")
+    @Query("SELECT COUNT(n) FROM Notification n WHERE n.user.id = :userId AND n.isRead = false AND (n.type IS NULL OR n.type <> 'MESSAGE_EMAIL')")
     long countByUserIdAndIsReadFalse(@Param("userId") Long userId);
 }

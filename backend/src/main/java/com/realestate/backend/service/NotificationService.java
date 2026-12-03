@@ -20,6 +20,21 @@ public class NotificationService {
     private final UserRepository userRepository;
 
     @Transactional
+    public void queueMessageEmail(User recipient, User sender) {
+        String senderName = ((sender.getFirstName() == null ? "" : sender.getFirstName()) + " "
+                + (sender.getLastName() == null ? "" : sender.getLastName())).trim();
+        if (senderName.isEmpty()) senderName = "Un utilisateur";
+        notificationRepository.save(Notification.builder()
+                .user(recipient)
+                .message(senderName + " vous a envoyé un nouveau message.")
+                .type("MESSAGE_EMAIL")
+                .isRead(true)
+                .emailRecipient(recipient.getEmail())
+                .emailDelivered(false)
+                .build());
+    }
+
+    @Transactional
     public NotificationDTO createNotification(Notification notification) {
         Long userId = notification.getResolvedUserId();
         if (userId == null) {

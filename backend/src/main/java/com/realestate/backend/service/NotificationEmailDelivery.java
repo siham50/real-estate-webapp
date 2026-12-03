@@ -20,7 +20,10 @@ public class NotificationEmailDelivery {
         if (notification == null || !Boolean.FALSE.equals(notification.getEmailDelivered())
                 || (notification.getEmailNextAttempt() != null && notification.getEmailNextAttempt().isAfter(LocalDateTime.now()))) return;
         try {
-            mail.sendNotification(notification.getEmailRecipient(), notification.getMessage());
+            if ("MESSAGE_EMAIL".equals(notification.getType()))
+                mail.sendMessageNotification(notification.getEmailRecipient(), notification.getMessage());
+            else
+                mail.sendNotification(notification.getEmailRecipient(), notification.getMessage());
             notification.setEmailDelivered(true);
             notification.setEmailNextAttempt(null);
         } catch (RuntimeException e) {
