@@ -7,6 +7,7 @@ import ReportModal from './property/ReportModal';
 import PanoramaSection from './PanoramaSection';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
+import { MOROCCAN_CITIES } from './SearchBar';
 
 const DEFAULT_RESIDENCES = [
   {
@@ -52,6 +53,10 @@ const FeaturedResidences = ({ onSelectResidence }) => {
   const [loading, setLoading] = useState(true);
   const [selectedResidence, setSelectedResidence] = useState(null);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [city, setCity] = useState('');
+  const [propertyType, setPropertyType] = useState('');
+  const [purpose, setPurpose] = useState('');
   const [viewImage, setViewImage] = useState(null);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
 
@@ -134,6 +139,28 @@ const FeaturedResidences = ({ onSelectResidence }) => {
   };
 
   const sortedResidences = [...residences].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+  const trendingIds = new Set(sortedResidences.slice(0, 3).map((res) => res.id));
+  const normalizeCity = (value) => (value || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
+  const cityMap = new Map(MOROCCAN_CITIES.map((name) => [normalizeCity(name), name]));
+  residences.forEach((res) => {
+    const name = res.city?.trim();
+    if (name && !cityMap.has(normalizeCity(name))) cityMap.set(normalizeCity(name), name);
+  });
+  const cities = [...cityMap.values()].sort((a, b) => a.localeCompare(b, 'fr'));
+  const filteredResidences = sortedResidences.filter((res) => {
+    const query = search.trim().toLocaleLowerCase('fr');
+    if (query && ![res.name, res.address, res.city].some((value) => value?.toLocaleLowerCase('fr').includes(query))) return false;
+    if (city && normalizeCity(res.city) !== normalizeCity(city)) return false;
+    if (propertyType || purpose) {
+      return properties.some((property) => Number(property.residence?.id) === Number(res.id)
+        && (!propertyType || property.type === propertyType)
+        && (!purpose || property.purpose === purpose));
+    }
+    return true;
+  });
+  const resetFilters = () => {
+    setSearch(''); setCity(''); setPropertyType(''); setPurpose(''); setPage(1);
+  };
 
   return (
     <section id="residences" className="urbanet-section urbanet-residences-section">
@@ -165,6 +192,33 @@ const FeaturedResidences = ({ onSelectResidence }) => {
           </a>
         </div>
 
+        <div className="residence-filters" aria-label="Filtres des résidences">
+          <label>Recherche
+            <input type="search" placeholder="Nom, adresse ou ville" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+          </label>
+          <label>Ville
+            <select value={city} onChange={(event) => { setCity(event.target.value); setPage(1); }}>
+              <option value="">Toutes les villes</option>
+              {cities.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
+          <label>Type de bien associé
+            <select value={propertyType} onChange={(event) => { setPropertyType(event.target.value); setPage(1); }}>
+              <option value="">Tous les types</option>
+              <option value="APARTMENT">Appartement</option>
+              <option value="OFFICE">Bureau</option>
+              <option value="COMMERCIAL">Local commercial</option>
+            </select>
+          </label>
+          <label>Transaction du bien associé
+            <select value={purpose} onChange={(event) => { setPurpose(event.target.value); setPage(1); }}>
+              <option value="">Toutes</option><option value="SALE">À vendre</option><option value="RENT">À louer</option>
+            </select>
+          </label>
+          <button type="button" className="urbanet-btn-view-all" onClick={resetFilters}>Effacer les filtres</button>
+        </div>
+        {!loading && <p className="residence-filter-count" role="status">{filteredResidences.length} résidence{filteredResidences.length > 1 ? 's' : ''} trouvée{filteredResidences.length > 1 ? 's' : ''}</p>}
+
         {/* Loading skeleton */}
         {loading && (
           <div className="urbanet-properties-grid">
@@ -184,11 +238,11 @@ const FeaturedResidences = ({ onSelectResidence }) => {
         {/* Residences Grid */}
         {!loading && (
           <div className="urbanet-properties-grid urbanet-residences-grid">
-            {sortedResidences.slice((page - 1) * 9, page * 9).map((res, index) => (
+            {filteredResidences.slice((page - 1) * 9, page * 9).map((res) => (
               <ResidenceCard
                 key={res.id}
                 residence={res}
-                trending={(page - 1) * 9 + index < 3}
+                trending={trendingIds.has(res.id)}
                 propertiesCount={getResidenceCount(res.id)}
                 onSelect={(selected) => { setSelectedPhoto(null); setSelectedResidence(selected); }}
               />
@@ -196,7 +250,8 @@ const FeaturedResidences = ({ onSelectResidence }) => {
           </div>
         )}
 
-        {!loading && <Pagination page={page} count={Math.ceil(residences.length / 9)} onChange={setPage} />}
+        {!loading && filteredResidences.length === 0 && <p>Aucune résidence ne correspond à ces critères.</p>}
+        {!loading && <Pagination page={page} count={Math.ceil(filteredResidences.length / 9)} onChange={setPage} />}
 
         {/* Modal Détails Résidence */}
         {selectedResidence && (
