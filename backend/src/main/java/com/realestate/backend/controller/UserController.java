@@ -20,8 +20,19 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
+    private final com.realestate.backend.service.AccountRemovalService accountRemovalService;
 
     public record IdentityDocuments(List<String> urls) {}
+
+    @PostMapping("/me/delete-account")
+    public ResponseEntity<?> deleteOwnAccount(Authentication authentication) {
+        try {
+            accountRemovalService.remove(authentication.getName());
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
 
     @PostMapping("/me/deactivate")
     public ResponseEntity<?> deactivateOwnAccount(Authentication authentication) {

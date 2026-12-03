@@ -107,6 +107,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/users/*/profile").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/users/*/identity-documents").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/users/me/deactivate").hasAnyRole("CLIENT", "PROFESSIONAL")
+                        .requestMatchers(HttpMethod.POST, "/api/users/me/delete-account").hasAnyRole("CLIENT", "PROFESSIONAL")
                         .requestMatchers(HttpMethod.PUT, "/api/users/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/users/*").hasRole("ADMIN")

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { updateProfile, getUserProfile, deactivateAccount } from '../../services/api';
+import { updateProfile, getUserProfile, deactivateAccount, deleteOwnAccount } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 import ChangePasswordForm from './ChangePasswordForm';
 import ChangeEmailForm from './ChangeEmailForm';
@@ -10,6 +10,22 @@ const EditProfileForm = ({ onProfileUpdated }) => {
   const navigate = useNavigate();
   const [deactivating, setDeactivating] = useState(false);
   const [deactivationError, setDeactivationError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deletionError, setDeletionError] = useState('');
+
+  const handleDelete = async () => {
+    if (!window.confirm('Supprimer définitivement votre compte ? Vos annonces ne seront plus visibles et vos conversations seront supprimées pour tous les participants. Les réservations seront conservées avec une identité anonymisée. Cette action est irréversible. Les fichiers téléversés restent stockés sur le serveur.')) return;
+    setDeleting(true);
+    setDeletionError('');
+    try {
+      await deleteOwnAccount();
+      logout();
+      navigate('/login', { replace: true, state: { successMessage: 'Votre compte a été supprimé.' } });
+    } catch (error) {
+      setDeletionError(error.response?.data?.message || 'Impossible de supprimer votre compte. Veuillez réessayer.');
+      setDeleting(false);
+    }
+  };
 
   const handleDeactivate = async () => {
     if (!window.confirm('Désactiver votre compte ? Vos biens et résidences ne seront plus visibles. Vous pourrez réactiver votre compte et retrouver vos annonces en vous reconnectant.')) return;
@@ -263,6 +279,14 @@ const EditProfileForm = ({ onProfileUpdated }) => {
         {deactivationError && <p role="alert" className="auth-alert auth-alert-error">{deactivationError}</p>}
         <button type="button" className="btn-profile-logout" disabled={deactivating} onClick={handleDeactivate}>
           {deactivating ? 'Désactivation en cours...' : 'Désactiver mon compte'}
+        </button>
+      </section>
+      <section className="account-deactivation">
+        <h3>Supprimer mon compte</h3>
+        <p>Cette action est définitive. Vos annonces seront masquées et vos conversations supprimées pour tous les participants.</p>
+        {deletionError && <p role="alert" className="auth-alert auth-alert-error">{deletionError}</p>}
+        <button type="button" className="btn-profile-logout" disabled={deleting} onClick={handleDelete}>
+          {deleting ? 'Suppression en cours...' : 'Supprimer mon compte'}
         </button>
       </section>
     </div>

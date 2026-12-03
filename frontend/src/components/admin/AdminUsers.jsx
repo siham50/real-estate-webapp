@@ -201,7 +201,7 @@ const AdminUsers = () => {
   const filteredUsers = users.filter((u) => {
     if (filterRole === 'CLIENT' && u.role !== 'CLIENT') return false;
     if (filterRole === 'PROFESSIONAL' && u.role !== 'PROFESSIONAL' && u.role !== 'AGENCE') return false;
-    if (filterRole === 'BANNED' && (u.isActive !== false || u.voluntarilyDeactivated)) return false;
+    if (filterRole === 'BANNED' && (u.isActive !== false || u.voluntarilyDeactivated || u.permanentlyDeleted)) return false;
 
     if (searchQuery.trim() !== '') {
       const query = searchQuery.toLowerCase();
@@ -216,7 +216,7 @@ const AdminUsers = () => {
   const countTotal = users.length;
   const countClients = users.filter((u) => u.role === 'CLIENT').length;
   const countProfessionals = users.filter((u) => u.role === 'PROFESSIONAL' || u.role === 'AGENCE').length;
-  const countBanned = users.filter(u => u.isActive === false && !u.voluntarilyDeactivated).length;
+  const countBanned = users.filter(u => u.isActive === false && !u.voluntarilyDeactivated && !u.permanentlyDeleted).length;
 
   return (
     <div className="admin-users-view">
@@ -403,15 +403,15 @@ const AdminUsers = () => {
                       {isActive ? (
                         <span className="badge badge-success">Actif</span>
                       ) : (
-                        <span className="badge badge-danger">{u.voluntarilyDeactivated ? 'Désactivé par l’utilisateur' : 'Banni'}</span>
+                        <span className="badge badge-danger">{u.permanentlyDeleted ? 'Compte supprimé' : u.voluntarilyDeactivated ? 'Désactivé par l’utilisateur' : 'Banni'}</span>
                       )}
                     </td>
 
                     {/* Actions */}
-                    <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{!isActive && !u.voluntarilyDeactivated ? (u.banReason || 'Aucun motif enregistré') : '—'}</td>
+                    <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{!isActive && !u.voluntarilyDeactivated && !u.permanentlyDeleted ? (u.banReason || 'Aucun motif enregistré') : '—'}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {/* Si non vérifié : Bouton Approuver (bleu) */}
-                      {!isVerified && (
+                      {!isVerified && !u.permanentlyDeleted && (
                         <button
                           type="button"
                           className="btn-action btn-action-approve"
@@ -434,7 +434,7 @@ const AdminUsers = () => {
                         >
                           {isProcessing ? '...' : 'Bannir'}
                         </button>
-                      ) : (
+                      ) : !u.permanentlyDeleted ? (
                         /* Si banni : Bouton Réactiver (orange) */
                         <button
                           type="button"
@@ -445,7 +445,7 @@ const AdminUsers = () => {
                         >
                           {isProcessing ? '...' : 'Réactiver'}
                         </button>
-                      )}
+                      ) : null}
                     </td>
                   </tr>
                 );

@@ -80,6 +80,7 @@ public class UserService {
 
     public UserDTO updateUser(Long id, User updatedUser) {
         User existingUser = findUserById(id);
+        if (Boolean.TRUE.equals(existingUser.getPermanentlyDeleted())) throw new IllegalArgumentException("Ce compte supprimé ne peut pas être modifié.");
 
         if (updatedUser.getEmail() != null && !updatedUser.getEmail().equals(existingUser.getEmail())) {
             if (userRepository.existsByEmail(updatedUser.getEmail())) {

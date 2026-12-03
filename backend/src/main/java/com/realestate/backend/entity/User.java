@@ -72,6 +72,9 @@ public class User {
     @JsonIgnore
     private Boolean voluntarilyDeactivated;
 
+    @JsonIgnore
+    private Boolean permanentlyDeleted;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

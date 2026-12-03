@@ -117,6 +117,9 @@ public class AdminService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable avec l'id : " + id));
 
+        if (isActive && Boolean.TRUE.equals(user.getPermanentlyDeleted()))
+            throw new IllegalArgumentException("Ce compte supprimé ne peut pas être réactivé.");
+
         user.setActive(isActive);
         user.setVoluntarilyDeactivated(false);
         User updated = userRepository.save(user);
@@ -127,6 +130,7 @@ public class AdminService {
     public UserDTO verifyUser(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable avec l'id : " + userId));
+        if (Boolean.TRUE.equals(user.getPermanentlyDeleted())) throw new IllegalArgumentException("Ce compte supprimé ne peut pas être modifié.");
 
         user.setIsIdentityVerified(true);
         User savedUser = userRepository.save(user);
