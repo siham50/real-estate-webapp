@@ -187,9 +187,10 @@ const NotificationDropdown = () => {
           color: '#0f172a',
         }}
         aria-label="Notifications"
+        aria-expanded={isOpen}
         title="Notifications"
       >
-        <span style={{ fontSize: '1.05rem', lineHeight: 1 }}>🔔</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
 
         {/* Badge rouge notifications non lues */}
         {unreadCount > 0 && (
@@ -220,6 +221,7 @@ const NotificationDropdown = () => {
       {/* Menu déroulant (Dropdown) */}
       {isOpen && (
         <div
+          className="header-notification-menu"
           style={{
             position: 'absolute',
             top: 'calc(100% + 10px)',

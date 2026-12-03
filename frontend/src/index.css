@@ -819,6 +819,137 @@ img {
 .account-confirm-dialog h2 { margin: 0 0 12px; font-size: 1.25rem; }
 .account-confirm-dialog p { margin: 0 0 24px; color: #475569; line-height: 1.5; }
 
+/* Navigation principale */
+.urbanet-header {
+  background: rgba(255, 255, 255, .97);
+  border-bottom: 1px solid #e7edf4;
+  box-shadow: 0 2px 14px rgba(15, 23, 42, .04);
+}
+.urbanet-header-container {
+  max-width: 1600px;
+  min-height: 76px;
+  gap: 20px;
+  padding: 12px 28px;
+}
+.urbanet-header-logo {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.3rem;
+}
+.urbanet-header .urbanet-nav { margin-left: auto; gap: 4px; }
+.urbanet-header .urbanet-nav-link,
+.urbanet-header .urbanet-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  white-space: nowrap;
+}
+.urbanet-header .urbanet-nav-pill.active { background: #eaf0f7; border-color: #d6e1ee; }
+.urbanet-header .urbanet-nav-link:hover, .urbanet-header .urbanet-nav-pill:hover { background: #edf3f9; border-color: #cad8e8; }
+.urbanet-header .urbanet-header-search-wrap {
+  flex: 0 1 210px;
+  min-width: 150px;
+  height: 42px;
+  padding-left: 14px;
+  border-color: #e2e8f0;
+  background: #f7f9fc;
+}
+.urbanet-header .urbanet-header-search-input,
+.urbanet-header .urbanet-header-search-input:focus { width: 100%; min-width: 0; }
+.urbanet-header .urbanet-header-actions { margin-left: auto; }
+.urbanet-header-actions, .urbanet-user-header-group { flex-shrink: 0; gap: 10px; }
+.urbanet-header .agency-header-dashboard-btn,
+.urbanet-header .urbanet-header-messages-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #263752;
+  font-size: .86rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.urbanet-header .agency-header-dashboard-btn:hover,
+.urbanet-header .urbanet-header-messages-btn:hover { background: #edf3f9; border-color: #cad8e8; color: #0f274a; transform: none; }
+.urbanet-header-profile-btn { min-height: 42px; border-radius: 12px; padding: 4px 10px 4px 5px; background: #fff; }
+.header-avatar-circle { width: 32px; height: 32px; flex-shrink: 0; }
+.header-user-name { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.urbanet-header .urbanet-btn-header-logout { min-height: 42px; border-radius: 12px !important; }
+.urbanet-header button:focus-visible, .urbanet-header a:focus-visible, .urbanet-header input:focus-visible { outline: 3px solid #7bb9eb; outline-offset: 3px; }
+
+.urbanet-header--guest .urbanet-header-actions { gap: 10px; }
+.urbanet-header--guest .urbanet-btn-outline,
+.urbanet-header--guest .urbanet-btn-primary {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.urbanet-header--guest .urbanet-btn-outline { background: #fff; border-color: #dce5ef; }
+.urbanet-header--guest .urbanet-btn-outline:hover { background: #f5f8fc; border-color: #bfcede; }
+.urbanet-header--guest .urbanet-btn-primary { box-shadow: 0 3px 8px rgba(15, 23, 42, .12); }
+
+@media (min-width: 1201px) {
+  .urbanet-header--guest .urbanet-header-container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) minmax(0, 1fr); }
+  .urbanet-header--guest .urbanet-header-search-wrap { width: 100%; }
+  .urbanet-header--guest .urbanet-header-actions { justify-self: end; }
+}
+@media (min-width: 1600px) {
+  .urbanet-header:not(.urbanet-header--workspace) .urbanet-header-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) minmax(0, 1fr);
+  }
+  .urbanet-header:not(.urbanet-header--workspace) .urbanet-header-search-wrap { width: 100%; }
+  .urbanet-header:not(.urbanet-header--workspace) .urbanet-header-actions { justify-self: end; }
+}
+
+@media (max-width: 1200px) {
+  .urbanet-header-container { flex-wrap: wrap; gap: 10px 16px; }
+  .urbanet-header-logo { order: 1; }
+  .urbanet-header-actions { order: 2; margin-left: auto; }
+  .urbanet-header .urbanet-nav { order: 3; flex: 1 0 55%; margin-left: 0; }
+  .urbanet-header .urbanet-header-search-wrap { order: 4; flex: 1 1 190px; }
+}
+@media (max-width: 700px) {
+  .urbanet-header-container { min-height: 0; padding: 10px 16px; }
+  .urbanet-header-logo { font-size: 1.15rem; }
+  .urbanet-header .urbanet-nav { display: flex; flex: 1 1 auto; gap: 0; }
+  .urbanet-header .urbanet-nav-link, .urbanet-header .urbanet-nav-pill { padding: 8px 9px; font-size: .82rem; }
+  .urbanet-header .urbanet-header-search-wrap { flex: 1 1 150px; min-width: 130px; }
+  .urbanet-user-header-group { gap: 6px; }
+  .urbanet-header .agency-header-dashboard-btn, .urbanet-header .urbanet-header-messages-btn { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; }
+  .header-dashboard-text, .header-messages-text, .header-user-role-badge, .urbanet-header .urbanet-btn-header-logout span { display: none; }
+  .urbanet-header .header-user-name { display: inline; max-width: 60px; }
+  .urbanet-header-profile-btn { min-height: 40px; padding: 3px 7px 3px 3px; }
+  .urbanet-header .urbanet-btn-header-logout { width: 40px !important; min-width: 40px; min-height: 40px; padding: 0; }
+  .header-notification-menu { position: fixed !important; top: 64px !important; left: 12px; right: 12px !important; width: auto !important; max-width: none !important; }
+}
+@media (max-width: 420px) {
+  .urbanet-header-container { gap: 8px; padding-inline: 12px; }
+  .urbanet-header-logo { gap: 6px; font-size: 1rem; }
+  .urbanet-header-logo .urbanet-logo-badge { width: 28px; height: 28px; }
+  .urbanet-user-header-group { gap: 4px; }
+  .urbanet-header .agency-header-dashboard-btn, .urbanet-header .urbanet-header-messages-btn { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+  .urbanet-header .urbanet-btn-header-logout { width: 36px !important; min-width: 36px; min-height: 36px; }
+  .urbanet-header-profile-btn { min-height: 36px; }
+  .urbanet-header .header-avatar-circle { width: 28px; height: 28px; }
+  .urbanet-header .urbanet-header-search-wrap { flex-basis: 100%; }
+  .urbanet-header .urbanet-btn-outline, .urbanet-header .urbanet-btn-primary { padding: 8px 12px; font-size: .8rem; }
+}
+
 .property-badge {
   position: absolute;
   top: 14px;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import NotificationDropdown from './layout/NotificationDropdown';
 import { getUnreadConversationCount } from '../services/api';
@@ -71,13 +71,14 @@ const Header = () => {
   };
 
   return (
-    <header className="urbanet-header">
+    <header className={`urbanet-header ${isAgency || isAdmin ? 'urbanet-header--workspace' : ''} ${!isLoggedIn ? 'urbanet-header--guest' : ''}`}>
       <div className="urbanet-header-container">
         {/* Logo Urbanet vers la racine ou l'espace utilisateur */}
-        <span
+        <button
+          type="button"
           onClick={handleLogoClick}
-          className="urbanet-logo"
-          style={{ cursor: 'pointer' }}
+          className="urbanet-logo urbanet-header-logo"
+          aria-label="Urbanet, accueil"
         >
           <div className="urbanet-logo-badge">
             <svg
@@ -95,31 +96,9 @@ const Header = () => {
             </svg>
           </div>
           <span className="urbanet-logo-title">Urbanet</span>
-        </span>
-
-        {/* Navigation centrale (uniquement pour les visiteurs et clients, masquée pour l'agence et l'admin) */}
-        {!isAgency && !isAdmin && (
-          <nav className="urbanet-nav">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `urbanet-nav-pill ${isActive ? 'active' : ''}`
-              }
-            >
-              Accueil
-            </NavLink>
-            <a href="/#annonces" className="urbanet-nav-link">
-              Biens
-            </a>
-            <a href="/#residences" className="urbanet-nav-link">
-              Résidences
-            </a>
-          </nav>
-        )}
+        </button>
 
         {/* Actions à droite */}
-        <div className="urbanet-header-actions">
           {/* Barre de recherche dans le Header (masquée pour les agences et administrateurs) */}
           {!isAgency && !isAdmin && (
             <form onSubmit={handleHeaderSearch} className="urbanet-header-search-wrap">
@@ -154,6 +133,7 @@ const Header = () => {
             </form>
           )}
 
+        <div className="urbanet-header-actions">
           {isLoggedIn ? (
             <div className="urbanet-user-header-group">
               {/* Bouton "Mon Espace" pour les agences */}
@@ -163,6 +143,7 @@ const Header = () => {
                   className="agency-header-dashboard-btn"
                   onClick={() => navigate('/agency/dashboard')}
                   title="Mon Espace Agence"
+                  aria-label="Mon espace agence"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="3" width="7" height="7" />
@@ -170,7 +151,7 @@ const Header = () => {
                     <rect x="14" y="14" width="7" height="7" />
                     <rect x="3" y="14" width="7" height="7" />
                   </svg>
-                  Mon Espace
+                  <span className="header-dashboard-text">Mon espace</span>
                 </button>
               )}
 
@@ -204,7 +185,7 @@ const Header = () => {
                 aria-label={unreadConversations ? `Messages : ${unreadConversations} conversation${unreadConversations > 1 ? 's' : ''} non lue${unreadConversations > 1 ? 's' : ''}` : 'Messages'}
                 style={{ position: 'relative' }}
               >
-                <span className="header-messages-icon">✉️</span>
+                <svg className="header-messages-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/></svg>
                 <span className="header-messages-text">Messages</span>
                 {unreadConversations > 0 && <span aria-hidden="true" style={{ position: 'absolute', top: -5, right: -5, background: '#ef4444', color: '#fff', borderRadius: 9999, fontSize: '0.68rem', fontWeight: 700, minWidth: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px', boxShadow: '0 0 0 2px #fff' }}>{unreadConversations > 9 ? '9+' : unreadConversations}</span>}
               </button>
@@ -216,12 +197,13 @@ const Header = () => {
                   className="agency-header-dashboard-btn"
                   onClick={() => navigate('/client/dashboard')}
                   title="Mon Espace Client"
+                  aria-label="Mon espace client"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                   </svg>
-                  Mon Espace
+                  <span className="header-dashboard-text">Mon espace</span>
                 </button>
               )}
 
@@ -231,9 +213,10 @@ const Header = () => {
                 onClick={handleProfileClick}
                 className="urbanet-header-profile-btn"
                 title="Mon profil"
+                aria-label={`Mon profil ${user.firstName || ''}`}
               >
                 <div className="header-avatar-circle">
-                  {user.firstName ? user.firstName.charAt(0).toUpperCase() : 'U'}
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg>
                 </div>
                 <span className="header-user-name">{user.firstName}</span>
                 <span className="header-user-role-badge">
@@ -247,6 +230,7 @@ const Header = () => {
                 onClick={logout}
                 className="urbanet-btn-header-logout"
                 title="Se déconnecter"
+                aria-label="Se déconnecter"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
