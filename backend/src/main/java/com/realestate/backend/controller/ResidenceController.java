@@ -38,6 +38,8 @@ public class ResidenceController {
     @GetMapping("/{id}")
     public ResponseEntity<ResidenceDTO> getResidenceById(@PathVariable Long id, Authentication auth) {
         try {
+            var owner = residenceService.findResidenceById(id).getOwner();
+            if ((owner == null || !owner.isActive()) && (auth == null || auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN")))) return ResponseEntity.notFound().build();
             ResidenceDTO residence = residenceService.getResidenceById(id);
             if (residence.isArchived() && (auth == null || (!auth.getName().equals(residence.getOwner().getEmail()) && auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))))) return ResponseEntity.notFound().build();
             return ResponseEntity.ok(residence);

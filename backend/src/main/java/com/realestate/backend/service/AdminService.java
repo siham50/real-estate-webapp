@@ -118,6 +118,7 @@ public class AdminService {
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable avec l'id : " + id));
 
         user.setActive(isActive);
+        user.setVoluntarilyDeactivated(false);
         User updated = userRepository.save(user);
         return mapUserWithAgencyProfile(updated);
     }

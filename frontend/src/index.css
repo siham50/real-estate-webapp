@@ -812,6 +812,9 @@ img {
 
 .residence-filter-count { margin: 0 0 18px; color: #64748b; }
 
+.account-deactivation { margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+.account-deactivation p { margin: 8px 0 16px; color: #64748b; }
+
 .property-badge {
   position: absolute;
   top: 14px;

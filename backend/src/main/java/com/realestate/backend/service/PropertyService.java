@@ -40,7 +40,7 @@ public class PropertyService {
 
     public List<PropertyDTO> getAllProperties() {
         return propertyRepository.findByVerificationStatusAndIsDeletedFalse(VerificationStatus.VERIFIED).stream()
-                .filter(p -> !p.isDeleted() && !p.isArchived() && p.isAvailable() && p.getVerificationStatus() == VerificationStatus.VERIFIED)
+                .filter(p -> p.getOwner() != null && p.getOwner().isActive() && !p.isDeleted() && !p.isArchived() && p.isAvailable() && p.getVerificationStatus() == VerificationStatus.VERIFIED)
                 .map(DtoMapper::toPropertyDTO)
                 .toList();
     }
@@ -225,6 +225,7 @@ public class PropertyService {
 
     public List<PropertyDTO> getPropertiesByOwnerId(Long ownerId) {
         return propertyRepository.findByOwnerIdAndIsDeletedFalse(ownerId).stream()
+                .filter(p -> p.getOwner() != null && p.getOwner().isActive())
                 .map(DtoMapper::toPropertyDTO)
                 .toList();
     }

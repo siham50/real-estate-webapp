@@ -10,6 +10,7 @@ const api = axios.create({
 export const getFavorites = async () => (await api.get('/favorites')).data;
 export const addFavorite = async (id) => { await api.put(`/favorites/${id}`); };
 export const removeFavorite = async (id) => { await api.delete(`/favorites/${id}`); };
+export const deactivateAccount = async () => { await api.post('/users/me/deactivate'); };
 
 // Intercepteur de requête : injecter automatiquement le token JWT
 api.interceptors.request.use(

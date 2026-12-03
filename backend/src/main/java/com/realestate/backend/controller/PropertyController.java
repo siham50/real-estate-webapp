@@ -47,6 +47,8 @@ public class PropertyController {
     @GetMapping("/{id}")
     public ResponseEntity<PropertyDTO> getPropertyById(@PathVariable Long id, Authentication auth) {
         try {
+            var owner = propertyService.findPropertyById(id).getOwner();
+            if ((owner == null || !owner.isActive()) && (auth == null || auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN")))) return ResponseEntity.notFound().build();
             PropertyDTO property = propertyService.getPropertyById(id);
             if (property.isArchived() && (auth == null || (!auth.getName().equals(property.getOwner().getEmail()) && auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))))) return ResponseEntity.notFound().build();
             return ResponseEntity.ok(property);

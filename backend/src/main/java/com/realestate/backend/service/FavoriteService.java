@@ -23,7 +23,7 @@ public class FavoriteService {
     public List<PropertyDTO> list(String email) {
         return favorites.findByUserIdOrderByIdDesc(user(email).getId()).stream()
                 .map(Favorite::getProperty)
-                .filter(p -> !p.isDeleted() && !p.isArchived() && p.isAvailable() && p.getVerificationStatus() == VerificationStatus.VERIFIED)
+                .filter(p -> p.getOwner() != null && p.getOwner().isActive() && !p.isDeleted() && !p.isArchived() && p.isAvailable() && p.getVerificationStatus() == VerificationStatus.VERIFIED)
                 .map(DtoMapper::toPropertyDTO).toList();
     }
 
@@ -31,7 +31,7 @@ public class FavoriteService {
     public void add(String email, Long propertyId) {
         User user = user(email);
         var property = properties.findById(propertyId).orElseThrow(() -> new IllegalArgumentException("Bien introuvable."));
-        if (property.isDeleted() || property.isArchived() || !property.isAvailable() || property.getVerificationStatus() != VerificationStatus.VERIFIED)
+        if (property.getOwner() == null || !property.getOwner().isActive() || property.isDeleted() || property.isArchived() || !property.isAvailable() || property.getVerificationStatus() != VerificationStatus.VERIFIED)
             throw new IllegalArgumentException("Ce bien n'est plus disponible.");
         if (favorites.findByUserIdAndPropertyId(user.getId(), propertyId).isEmpty())
             favorites.save(Favorite.builder().user(user).property(property).build());

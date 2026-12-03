@@ -29,6 +29,7 @@ public class UserDTO {
 
     @JsonProperty("isActive")
     private boolean isActive;
+    private boolean voluntarilyDeactivated;
 
     private String companyName;
     private String rcNumber;

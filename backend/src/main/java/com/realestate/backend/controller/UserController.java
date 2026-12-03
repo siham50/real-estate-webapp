@@ -23,6 +23,16 @@ public class UserController {
 
     public record IdentityDocuments(List<String> urls) {}
 
+    @PostMapping("/me/deactivate")
+    public ResponseEntity<?> deactivateOwnAccount(Authentication authentication) {
+        try {
+            userService.deactivateOwnAccount(authentication.getName());
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
     @PutMapping("/{id}/identity-documents")
     public ResponseEntity<?> updateIdentityDocuments(@PathVariable Long id, @RequestBody IdentityDocuments body, Authentication authentication) {
         try {

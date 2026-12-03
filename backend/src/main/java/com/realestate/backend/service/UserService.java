@@ -21,6 +21,19 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AgencyProfileRepository agencyProfileRepository;
+
+    @org.springframework.transaction.annotation.Transactional
+    public void deactivateOwnAccount(String email) {
+        User user = userRepository.findByEmailForUpdate(email).orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
+        if (user.getRole() != Role.CLIENT && user.getRole() != Role.PROFESSIONAL) throw new IllegalArgumentException("Action non autorisée.");
+        if (!user.isActive()) throw new IllegalArgumentException("Ce compte est déjà désactivé.");
+        if (user.getLocalPasswordSet() == null) user.setLocalPasswordSet(user.hasUsablePassword());
+        user.setVoluntarilyDeactivated(true);
+        user.setActive(false);
+        user.setPasswordRevision(user.revision() + 1);
+        user.setPasswordNonce(null);
+        userRepository.save(user);
+    }
     public long countUsers() {
         return userRepository.count();
     }
