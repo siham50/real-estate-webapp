@@ -34,6 +34,18 @@ public class UserService {
         user.setPasswordNonce(null);
         userRepository.save(user);
     }
+
+    @org.springframework.transaction.annotation.Transactional
+    public UserDTO reactivateOwnAccount(String email) {
+        User user = userRepository.findByEmailForUpdate(email).orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
+        if ((user.getRole() != Role.CLIENT && user.getRole() != Role.PROFESSIONAL)
+                || user.isActive() || !Boolean.TRUE.equals(user.getVoluntarilyDeactivated())
+                || Boolean.TRUE.equals(user.getPermanentlyDeleted()))
+            throw new IllegalArgumentException("Ce compte ne peut pas être réactivé.");
+        user.setActive(true);
+        user.setVoluntarilyDeactivated(false);
+        return mapUserWithAgencyProfile(userRepository.save(user));
+    }
     public long countUsers() {
         return userRepository.count();
     }

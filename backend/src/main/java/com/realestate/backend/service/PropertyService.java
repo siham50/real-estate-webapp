@@ -223,9 +223,9 @@ public class PropertyService {
         return DtoMapper.toPropertyDTO(updated);
     }
 
-    public List<PropertyDTO> getPropertiesByOwnerId(Long ownerId) {
+    public List<PropertyDTO> getPropertiesByOwnerId(Long ownerId, String requesterEmail) {
         return propertyRepository.findByOwnerIdAndIsDeletedFalse(ownerId).stream()
-                .filter(p -> p.getOwner() != null && p.getOwner().isActive())
+                .filter(p -> p.getOwner() != null && (p.getOwner().isActive() || (Boolean.TRUE.equals(p.getOwner().getVoluntarilyDeactivated()) && p.getOwner().getEmail().equals(requesterEmail))))
                 .map(DtoMapper::toPropertyDTO)
                 .toList();
     }

@@ -20,7 +20,7 @@ public class AccountRemovalService {
     @Transactional
     public void remove(String email) {
         var user = users.findByEmailForUpdate(email).orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
-        if (!user.isActive() || (user.getRole() != Role.CLIENT && user.getRole() != Role.PROFESSIONAL))
+        if ((!user.isActive() && !Boolean.TRUE.equals(user.getVoluntarilyDeactivated())) || (user.getRole() != Role.CLIENT && user.getRole() != Role.PROFESSIONAL))
             throw new IllegalArgumentException("Action non autorisée.");
         var id = user.getId();
         entities.createQuery("delete from Message m where m.sender.id = :id or m.conversation.id in (select c.id from Conversation c where c.user1.id = :id or c.user2.id = :id)")

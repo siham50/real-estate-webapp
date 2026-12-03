@@ -814,6 +814,10 @@ img {
 
 .account-deactivation { margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
 .account-deactivation p { margin: 8px 0 16px; color: #64748b; }
+.account-confirm-dialog { width: min(520px, calc(100% - 32px)); margin: auto; padding: 28px; border: 0; border-radius: 20px; box-shadow: 0 20px 60px rgba(15, 23, 42, .25); color: #0f172a; }
+.account-confirm-dialog::backdrop { background: rgba(15, 23, 42, .55); }
+.account-confirm-dialog h2 { margin: 0 0 12px; font-size: 1.25rem; }
+.account-confirm-dialog p { margin: 0 0 24px; color: #475569; line-height: 1.5; }
 
 .property-badge {
   position: absolute;

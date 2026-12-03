@@ -27,14 +27,34 @@ class AccountDeactivationTest {
     }
 
     @Test
-    void voluntarilyDeactivatedAccountReactivatesOnlyAfterSignIn() {
+    void signInDoesNotReactivateVoluntarilyDeactivatedAccount() {
         var users = mock(UserRepository.class);
         var user = User.builder().id(1L).email("a@example.com").role(Role.CLIENT).isActive(false).voluntarilyDeactivated(true).build();
         var auth = new AuthService(users, mock(AgencyProfileRepository.class), mock(PasswordEncoder.class), mock(JwtService.class));
         auth.signIn(user);
+        assertFalse(user.isActive());
+        assertTrue(user.getVoluntarilyDeactivated());
+        verify(users, never()).save(user);
+    }
+
+    @Test
+    void ownerCanExplicitlyReactivateOwnAccount() {
+        var users = mock(UserRepository.class);
+        var user = User.builder().id(1L).email("a@example.com").role(Role.CLIENT).isActive(false).voluntarilyDeactivated(true).build();
+        when(users.findByEmailForUpdate(user.getEmail())).thenReturn(Optional.of(user));
+        when(users.save(user)).thenReturn(user);
+        new UserService(users, mock(AgencyProfileRepository.class)).reactivateOwnAccount(user.getEmail());
         assertTrue(user.isActive());
         assertFalse(user.getVoluntarilyDeactivated());
-        verify(users).save(user);
+    }
+
+    @Test
+    void bannedAccountCannotUseSelfReactivation() {
+        var users = mock(UserRepository.class);
+        var user = User.builder().email("a@example.com").role(Role.CLIENT).isActive(false).voluntarilyDeactivated(false).build();
+        when(users.findByEmailForUpdate(user.getEmail())).thenReturn(Optional.of(user));
+        var service = new UserService(users, mock(AgencyProfileRepository.class));
+        assertThrows(IllegalArgumentException.class, () -> service.reactivateOwnAccount(user.getEmail()));
     }
 
     @Test

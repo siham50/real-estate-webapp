@@ -139,14 +139,8 @@ public class AuthService {
     }
 
     AuthResponse signIn(User user) {
-        if (!user.isActive()) {
-            if (!Boolean.TRUE.equals(user.getVoluntarilyDeactivated())) {
-                throw new IllegalArgumentException("Votre compte est désactivé. Veuillez contacter un administrateur.");
-            }
-            user.setActive(true);
-            user.setVoluntarilyDeactivated(false);
-            userRepository.save(user);
-        }
+        if (!user.isActive() && !Boolean.TRUE.equals(user.getVoluntarilyDeactivated()))
+            throw new IllegalArgumentException("Votre compte est désactivé. Veuillez contacter un administrateur.");
 
         String token = jwtService.generateToken(java.util.Map.of("revision", user.revision(), "uid", user.getId()), user.getEmail());
 

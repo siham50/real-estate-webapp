@@ -24,6 +24,15 @@ public class UserController {
 
     public record IdentityDocuments(List<String> urls) {}
 
+    @PostMapping("/me/reactivate")
+    public ResponseEntity<?> reactivateOwnAccount(Authentication authentication) {
+        try {
+            return ResponseEntity.ok(userService.reactivateOwnAccount(authentication.getName()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
     @PostMapping("/me/delete-account")
     public ResponseEntity<?> deleteOwnAccount(Authentication authentication) {
         try {

@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { updateProfile, getUserProfile, deactivateAccount, deleteOwnAccount } from '../../services/api';
+import { updateProfile, getUserProfile, deactivateAccount, reactivateAccount, deleteOwnAccount } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 import ChangePasswordForm from './ChangePasswordForm';
 import ChangeEmailForm from './ChangeEmailForm';
+import DeactivateDialog from './DeactivateDialog';
 
 const EditProfileForm = ({ onProfileUpdated }) => {
   const { user, updateUser, updateUserState, logout } = useAuth();
   const navigate = useNavigate();
   const [deactivating, setDeactivating] = useState(false);
   const [deactivationError, setDeactivationError] = useState('');
+  const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
+  const [reactivating, setReactivating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deletionError, setDeletionError] = useState('');
 
@@ -28,16 +31,29 @@ const EditProfileForm = ({ onProfileUpdated }) => {
   };
 
   const handleDeactivate = async () => {
-    if (!window.confirm('Désactiver votre compte ? Vos biens et résidences ne seront plus visibles. Vous pourrez réactiver votre compte et retrouver vos annonces en vous reconnectant.')) return;
     setDeactivating(true);
     setDeactivationError('');
     try {
       await deactivateAccount();
       logout();
-      navigate('/login', { replace: true, state: { successMessage: 'Votre compte est désactivé. Reconnectez-vous pour le réactiver.' } });
+      navigate('/login', { replace: true, state: { successMessage: 'Votre compte est désactivé. Vous pouvez vous reconnecter et le réactiver depuis votre profil.' } });
     } catch (error) {
+      setShowDeactivateDialog(false);
       setDeactivationError(error.response?.data?.message || 'Impossible de désactiver votre compte. Veuillez réessayer.');
       setDeactivating(false);
+    }
+  };
+
+  const handleReactivate = async () => {
+    setReactivating(true);
+    setDeactivationError('');
+    try {
+      const updated = await reactivateAccount();
+      updateUserState(updated);
+    } catch (error) {
+      setDeactivationError(error.response?.data?.message || 'Impossible de réactiver votre compte. Veuillez réessayer.');
+    } finally {
+      setReactivating(false);
     }
   };
 
@@ -274,13 +290,16 @@ const EditProfileForm = ({ onProfileUpdated }) => {
       {securityAction !== 'password' && <ChangeEmailForm onActiveChange={active => setSecurityAction(active ? 'email' : null)} />}
       {securityAction !== 'email' && <ChangePasswordForm onActiveChange={active => setSecurityAction(active ? 'password' : null)} />}
       <section className="account-deactivation">
-        <h3>Désactiver mon compte</h3>
-        <p>Vos annonces seront masquées. Vous pourrez réactiver votre compte en vous reconnectant.</p>
+        <h3>{user?.voluntarilyDeactivated ? 'Compte désactivé' : 'Désactiver mon compte'}</h3>
+        <p>{user?.voluntarilyDeactivated ? 'Vos annonces sont masquées. Réactivez votre compte pour les rendre à nouveau visibles.' : 'Vos annonces seront masquées. Vous pourrez vous connecter et réactiver votre compte depuis votre profil.'}</p>
         {deactivationError && <p role="alert" className="auth-alert auth-alert-error">{deactivationError}</p>}
-        <button type="button" className="btn-profile-logout" disabled={deactivating} onClick={handleDeactivate}>
-          {deactivating ? 'Désactivation en cours...' : 'Désactiver mon compte'}
-        </button>
+        {user?.voluntarilyDeactivated ? <button type="button" className="btn-urbanet-primary" disabled={reactivating} onClick={handleReactivate}>
+          {reactivating ? 'Réactivation en cours...' : 'Réactiver mon compte'}
+        </button> : <button type="button" className="btn-profile-logout" disabled={deactivating} onClick={() => setShowDeactivateDialog(true)}>
+          Désactiver mon compte
+        </button>}
       </section>
+      {showDeactivateDialog && <DeactivateDialog busy={deactivating} onCancel={() => setShowDeactivateDialog(false)} onConfirm={handleDeactivate} />}
       <section className="account-deactivation">
         <h3>Supprimer mon compte</h3>
         <p>Cette action est définitive. Vos annonces seront masquées et vos conversations supprimées pour tous les participants.</p>
