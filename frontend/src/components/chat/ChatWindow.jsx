@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { getConversationMessages, markConversationRead, sendMessage } from '../../services/api';
+import { getConversationMessages, markConversationRead, sendMessage, updateConversationPresence } from '../../services/api';
+
+function createPresenceTabId() {
+  if (globalThis.crypto.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 const ChatWindow = ({ conversationId, currentUser, conversation }) => {
   const [messages, setMessages] = useState([]);
@@ -11,6 +20,10 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
 
   const messagesContainerRef = useRef(null);
   const shouldScrollToLatest = useRef(true);
+  const presenceTabId = useRef(null);
+  if (!presenceTabId.current) presenceTabId.current = createPresenceTabId();
+  const lastReadId = useRef(0);
+  const [focusVersion, setFocusVersion] = useState(0);
 
   // Détermination de l'interlocuteur pour l'en-tête de discussion
   const interlocutor = React.useMemo(() => {
@@ -38,11 +51,6 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
         if (isMounted) {
           setMessages(Array.isArray(data) ? data : []);
           setError(null);
-          const unreadReceived = Array.isArray(data) ? data.filter(message => !(message.isRead ?? message.read) && Number(message.sender?.id ?? message.senderId) !== Number(currentUser?.id)) : [];
-          if (!document.hidden && unreadReceived.length) {
-            const throughId = Math.max(...unreadReceived.map(message => Number(message.id)));
-            try { await markConversationRead(conversationId, throughId); } catch { /* Le prochain rafraîchissement réessaiera. */ }
-          }
         }
       } catch (err) {
         if (isMounted && showSpinner) {
@@ -66,6 +74,52 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
       clearInterval(intervalId);
     };
   }, [conversationId, currentUser?.id]);
+
+  useEffect(() => {
+    if (!conversationId || loading || error) return;
+    const tabId = presenceTabId.current;
+    let present = false;
+    let requests = Promise.resolve();
+    const sendPresence = (active) => {
+      requests = requests.catch(() => {}).then(() => updateConversationPresence(conversationId, tabId, active));
+    };
+    const refreshPresence = () => {
+      const active = !document.hidden && document.hasFocus();
+      if (active) { present = true; sendPresence(true); }
+      else if (present) { present = false; sendPresence(false); }
+      setFocusVersion(version => version + 1);
+    };
+    refreshPresence();
+    const interval = setInterval(() => { if (!document.hidden && document.hasFocus()) sendPresence(true); }, 4000);
+    window.addEventListener('focus', refreshPresence);
+    window.addEventListener('blur', refreshPresence);
+    document.addEventListener('visibilitychange', refreshPresence);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', refreshPresence);
+      window.removeEventListener('blur', refreshPresence);
+      document.removeEventListener('visibilitychange', refreshPresence);
+      if (present) sendPresence(false);
+    };
+  }, [conversationId, loading, error]);
+
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (loading || error || !container || document.hidden || !document.hasFocus()) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (document.hidden || !document.hasFocus()) return;
+      const visibleIds = entries.filter(entry => entry.isIntersecting)
+        .map(entry => Number(entry.target.dataset.unreadId)).filter(Number.isFinite);
+      const throughId = Math.max(0, ...visibleIds);
+      if (throughId > lastReadId.current) {
+        markConversationRead(conversationId, throughId)
+          .then(() => { lastReadId.current = Math.max(lastReadId.current, throughId); })
+          .catch(() => {});
+      }
+    }, { root: container, threshold: 0 });
+    container.querySelectorAll('[data-unread-id]').forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  }, [messages, loading, error, conversationId, focusVersion]);
 
   // Défilement automatique vers le dernier message
   useLayoutEffect(() => {
@@ -186,6 +240,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
             return (
               <div
                 key={msg.id}
+                data-unread-id={!isSentByMe && !(msg.isRead ?? msg.read) ? msg.id : undefined}
                 className={`message-bubble-wrapper ${
                   isSentByMe ? 'wrapper-sent' : 'wrapper-received'
                 }`}
@@ -198,7 +253,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
                   <p className="message-text">{msg.content}</p>
                   <span className="message-time">
                     {formatMessageTime(msg.timestamp)}
-                    {isSentByMe && <span className="message-status-check"> ✓</span>}
+                    {isSentByMe && <span className="message-status-check"> {String(msg.id).startsWith('temp-') ? 'Envoi…' : (msg.isRead ?? msg.read) ? 'Vu' : 'Envoyé'}</span>}
                   </span>
                 </div>
               </div>

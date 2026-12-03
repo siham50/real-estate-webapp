@@ -20,6 +20,24 @@ public class MessageController {
 
     private final MessageService messageService;
 
+    public record PresenceRequest(String tabId) {}
+
+    @PostMapping("/conversation/{conversationId}/presence")
+    public ResponseEntity<?> updatePresence(@PathVariable Long conversationId, @RequestBody PresenceRequest request, Authentication auth) {
+        try {
+            messageService.updatePresence(conversationId, auth.getName(), request.tabId(), true);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("message", e.getMessage())); }
+    }
+
+    @DeleteMapping("/conversation/{conversationId}/presence/{tabId}")
+    public ResponseEntity<?> leaveConversation(@PathVariable Long conversationId, @PathVariable String tabId, Authentication auth) {
+        try {
+            messageService.updatePresence(conversationId, auth.getName(), tabId, false);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("message", e.getMessage())); }
+    }
+
     @GetMapping("/unread-conversations/count")
     public Map<String, Long> countUnreadConversations(Authentication auth) {
         return Map.of("count", messageService.countUnreadConversations(auth.getName()));

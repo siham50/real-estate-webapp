@@ -829,6 +829,10 @@ export const updateReportStatus = async (id, status) => {
 // ─── Messagerie / Chat (Conversations & Messages) ─────────────────────────────
 
 export const getUnreadConversationCount = async () => (await api.get('/messages/unread-conversations/count')).data.count;
+export const updateConversationPresence = async (conversationId, tabId, active) => {
+  if (active) await api.post(`/messages/conversation/${conversationId}/presence`, { tabId });
+  else await api.delete(`/messages/conversation/${conversationId}/presence/${tabId}`);
+};
 export const markConversationRead = async (conversationId, throughId) => {
   await api.patch(`/messages/conversation/${conversationId}/read`, null, { params: { throughId } });
   window.dispatchEvent(new Event('urbanet:messages-read'));
