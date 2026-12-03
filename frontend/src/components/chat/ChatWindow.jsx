@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { getConversationMessages, markConversationRead, sendMessage } from '../../services/api';
 
 const ChatWindow = ({ conversationId, currentUser, conversation }) => {
@@ -9,7 +9,8 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
   const [error, setError] = useState(null);
   const [sendError, setSendError] = useState('');
 
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
+  const shouldScrollToLatest = useRef(true);
 
   // Détermination de l'interlocuteur pour l'en-tête de discussion
   const interlocutor = React.useMemo(() => {
@@ -67,11 +68,12 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
   }, [conversationId, currentUser?.id]);
 
   // Défilement automatique vers le dernier message
-  useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+  useLayoutEffect(() => {
+    if (!loading && shouldScrollToLatest.current && messagesContainerRef.current) {
+      const container = messagesContainerRef.current;
+      container.scrollTop = container.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, loading]);
 
   // Envoi d'un message
   const handleSend = async (e) => {
@@ -99,6 +101,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
       isRead: false,
     };
 
+    shouldScrollToLatest.current = true;
     setMessages((prev) => [...prev, optimisticMessage]);
 
     try {
@@ -152,7 +155,10 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
       </div>
 
       {/* Zone d'affichage des messages */}
-      <div className="chat-messages">
+      <div className="chat-messages" ref={messagesContainerRef} onScroll={(event) => {
+        const container = event.currentTarget;
+        shouldScrollToLatest.current = container.scrollHeight - container.scrollTop - container.clientHeight < 50;
+      }}>
         {loading ? (
           <div className="chat-loading-state">
             <div className="urbanet-spinner-sm" />
@@ -199,7 +205,6 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
             );
           })
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Zone de saisie en bas */}
