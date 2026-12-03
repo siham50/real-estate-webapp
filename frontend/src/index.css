@@ -768,7 +768,8 @@ img {
 .urbanet-featured-section .property-img,
 .urbanet-residences-section .property-img,
 .search-results-main .property-img,
-#favoris .property-img {
+#favoris .property-img,
+.favorites-page .property-img {
   object-fit: cover;
 }
 
@@ -818,6 +819,41 @@ img {
 .account-confirm-dialog::backdrop { background: rgba(15, 23, 42, .55); }
 .account-confirm-dialog h2 { margin: 0 0 12px; font-size: 1.25rem; }
 .account-confirm-dialog p { margin: 0 0 24px; color: #475569; line-height: 1.5; }
+
+.header-compact-actions { display: flex; align-items: center; gap: 10px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.header-language { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 22px; background: #fff; color: #344760; }
+.header-language select { max-width: 110px; border: 0; background: transparent; color: inherit; font: inherit; font-size: .82rem; cursor: pointer; }
+.language-partial-note { margin: 0; padding: 6px 16px; background: #f4f8fc; color: #506681; font-size: .78rem; text-align: center; }
+.header-round-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border: 1px solid #e2e8f0; border-radius: 50%;
+  background: #f8fafc; color: #14243e; cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.header-round-action:hover { background: #edf3f9; border-color: #cbd8e6; }
+.header-profile-action { background: #101e36; color: white; border-color: #101e36; }
+.header-profile-action:hover { background: #243a59; border-color: #243a59; }
+.app-sidebar { position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; width: min(320px, 90vw); height: 100dvh; max-height: none; max-width: none; border: 0; background: white; color: #10213d; box-shadow: 12px 0 40px rgba(15,23,42,.18); }
+.app-sidebar::backdrop { background: rgba(15,23,42,.45); }
+.app-sidebar-inner { display: flex; flex-direction: column; min-height: 100%; padding: 24px 18px; }
+.app-sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 22px; border-bottom: 1px solid #e7edf4; }
+.app-sidebar-close { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f1f5f9; color: #344760; font-size: 26px; cursor: pointer; }
+.app-sidebar-account { display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; }
+.app-sidebar-account span { color: #71839b; font-size: .82rem; }
+.app-sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+.app-sidebar-link, .app-sidebar-logout { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #253a56; font-size: .94rem; font-weight: 600; text-align: left; cursor: pointer; }
+.app-sidebar-link:hover, .app-sidebar-logout:hover { background: #edf3f9; }
+.app-sidebar-link svg, .app-sidebar-logout svg { flex-shrink: 0; }
+.app-sidebar-count { margin-left: auto; min-width: 20px; padding: 2px 5px; text-align: center; border-radius: 20px; background: #e53e4f; color: white; font-size: .72rem; }
+.app-sidebar-logout { margin-top: auto; color: #be2943; }
+.profile-actions-grid:has(> :only-child) { grid-template-columns: 1fr; }
+.sidebar-notification-menu { position: fixed !important; top: 92px !important; left: 290px; right: auto !important; }
+@media (max-width: 700px) {
+  .sidebar-notification-menu { top: 72px !important; left: 12px; right: 12px !important; width: auto !important; max-width: none !important; }
+  .header-compact-actions { gap: 6px; }
+  .header-round-action { width: 40px; height: 40px; }
+}
 
 /* Navigation principale */
 .urbanet-header {

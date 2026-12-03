@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { FavoritesProvider } from './context/FavoritesContext';
+import { LanguageProvider } from './context/LanguageContext';
 import HomePage from './pages/HomePage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import PropertyDetailsPage from './pages/PropertyDetailsPage';
@@ -10,6 +11,8 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import RegisterPage from './pages/RegisterPage';
 import MessagesPage from './pages/MessagesPage';
 import ClientProfilePage from './pages/ClientProfilePage';
+import FavoritesPage from './pages/FavoritesPage';
+import ClientReservationsPage from './pages/ClientReservationsPage';
 import AgencyProfilePage from './pages/AgencyProfilePage';
 import AgencyDashboard from './pages/AgencyDashboard';
 import ClientDashboard from './pages/ClientDashboard';
@@ -24,7 +27,7 @@ import ScrollToTop from './components/utils/ScrollToTop';
 
 function App() {
   return (
-    <AuthProvider>
+    <LanguageProvider><AuthProvider>
       <FavoritesProvider>
       <ScrollToTop />
       <Routes>
@@ -34,6 +37,8 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/client/favorites" element={<ProtectedRoute requiredRole="CLIENT"><FavoritesPage /></ProtectedRoute>} />
+        <Route path="/client/reservations" element={<ProtectedRoute requiredRole="CLIENT"><ClientReservationsPage /></ProtectedRoute>} />
         <Route
           path="/messages"
           element={
@@ -92,7 +97,7 @@ function App() {
         </Route>
       </Routes>
       </FavoritesProvider>
-    </AuthProvider>
+    </AuthProvider></LanguageProvider>
   );
 }
 
