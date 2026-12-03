@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import ClientReviewsList from '../components/client/ClientReviewsList';
 import EditProfileForm from '../components/profile/EditProfileForm';
 import { useAuth } from '../context/AuthContext';
 import { uploadFile, updateIdentityDocuments } from '../services/api';
@@ -256,10 +255,6 @@ const ClientProfilePage = () => {
 
           </div>
 
-          {/* Section Mes avis et notes sur d'autres annonces */}
-          <section className="client-reviews-section" style={{ marginTop: '30px' }}>
-            <ClientReviewsList clientId={user?.id} />
-          </section>
         </div>
       </main>
       <Footer />

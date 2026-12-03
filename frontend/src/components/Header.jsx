@@ -49,7 +49,7 @@ export default function Header() {
   return <>
     <header className={`urbanet-header ${isAgency || isAdmin ? 'urbanet-header--workspace' : ''} ${!isLoggedIn ? 'urbanet-header--guest' : ''}`}>
       <div className="urbanet-header-container">
-        <Link to={isAdmin ? '/admin' : '/'} className="urbanet-logo urbanet-header-logo" aria-label={`Urbanet, ${t('home')}`}>
+        <Link to={isAdmin ? '/admin' : isAgency ? '/agency/dashboard' : '/'} className="urbanet-logo urbanet-header-logo" aria-label={`Urbanet, ${isAgency ? t('dashboard') : t('home')}`}>
           <span className="urbanet-logo-badge"/><span className="urbanet-logo-title">Urbanet</span>
         </Link>
         {!isAgency && !isAdmin && <form onSubmit={handleSearch} className="urbanet-header-search-wrap">

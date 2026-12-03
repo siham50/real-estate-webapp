@@ -14,12 +14,15 @@ function HomePage() {
   const { user } = useAuth();
   const userRole = String(user?.role || '').toUpperCase();
   const isAdmin = userRole === 'ADMIN' || userRole.includes('ADMIN');
+  const isAgency = ['PROFESSIONAL', 'AGENCE', 'AGENCY'].includes(userRole);
+  const [selectedResidenceId, setSelectedResidenceId] = useState(null);
 
+  if (isAgency) {
+    return <Navigate to="/agency/dashboard" replace />;
+  }
   if (isAdmin) {
     return <Navigate to="/admin" replace />;
   }
-
-  const [selectedResidenceId, setSelectedResidenceId] = useState(null);
 
   const handleSelectResidence = (residenceId) => {
     setSelectedResidenceId(residenceId);

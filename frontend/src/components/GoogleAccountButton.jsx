@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { getGoogleConfig } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 let sdkPromise;
 function loadGoogle() {
@@ -22,6 +23,7 @@ function loadGoogle() {
 }
 
 export default function GoogleAccountButton({ signup = false, nonce, onCredential }) {
+  const { language, t } = useLanguage();
   const container = useRef(null);
   const handler = useRef(onCredential);
   const [unavailable, setUnavailable] = useState('');
@@ -32,7 +34,7 @@ export default function GoogleAccountButton({ signup = false, nonce, onCredentia
       const { clientId, registrationEnabled } = await getGoogleConfig();
       if (!active) return;
       if (!clientId || (signup && !registrationEnabled)) {
-        setUnavailable(signup ? 'Inscription avec Google indisponible pour le moment.' : 'Connexion avec Google indisponible pour le moment.');
+        setUnavailable(signup ? t('googleRegisterUnavailable') : t('googleLoginUnavailable'));
         return;
       }
       const google = await loadGoogle();
@@ -43,14 +45,16 @@ export default function GoogleAccountButton({ signup = false, nonce, onCredentia
         nonce,
         callback: ({ credential }) => { if (active && credential) handler.current(credential); },
       });
+      setUnavailable('');
+      container.current.replaceChildren();
       google.renderButton(container.current, {
         type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
-        text: signup ? 'signup_with' : 'signin_with', locale: 'fr',
+        text: signup ? 'signup_with' : 'signin_with', locale: language,
       });
     }
-    render().catch(() => { if (active) setUnavailable('Le sélecteur de compte Google est indisponible.'); });
+    render().catch(() => { if (active) setUnavailable(t('googleUnavailable')); });
     return () => { active = false; };
-  }, [signup, nonce]);
+  }, [signup, nonce, language]);
 
   return (
     <div style={{ display: 'grid', justifyItems: 'center', marginBottom: '1rem' }}>

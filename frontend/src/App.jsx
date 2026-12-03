@@ -13,6 +13,7 @@ import MessagesPage from './pages/MessagesPage';
 import ClientProfilePage from './pages/ClientProfilePage';
 import FavoritesPage from './pages/FavoritesPage';
 import ClientReservationsPage from './pages/ClientReservationsPage';
+import ClientReviewsPage from './pages/ClientReviewsPage';
 import AgencyProfilePage from './pages/AgencyProfilePage';
 import AgencyDashboard from './pages/AgencyDashboard';
 import ClientDashboard from './pages/ClientDashboard';
@@ -39,6 +40,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/client/favorites" element={<ProtectedRoute requiredRole="CLIENT"><FavoritesPage /></ProtectedRoute>} />
         <Route path="/client/reservations" element={<ProtectedRoute requiredRole="CLIENT"><ClientReservationsPage /></ProtectedRoute>} />
+        <Route path="/client/reviews" element={<ProtectedRoute requiredRole="CLIENT"><ClientReviewsPage /></ProtectedRoute>} />
         <Route
           path="/messages"
           element={
