@@ -8,6 +8,10 @@ const api = axios.create({
 });
 
 export const getFavorites = async () => (await api.get('/favorites')).data;
+export const getPublicProfile = async id => (await api.get(`/public/profiles/${id}`)).data;
+export const searchPublicProfiles = async query => (await api.get('/public/profiles', { params: { query } })).data;
+export const reportPublicProfile = async (userId, reason) => (await api.post('/reports/user', { userId, reason })).data;
+export const uploadProfileImage = async (kind, file, token) => { const body = new FormData(); body.append('file', file); await api.post(`/public/profiles/me/images/${kind}`, body, { headers: { 'Content-Type': 'multipart/form-data', ...(token && { Authorization: `Bearer ${token}` }) } }); };
 export const sendSupportMessage = async (subject, message) => api.post('/support/messages', { subject, message });
 export const getSupportMessages = async () => (await api.get('/admin/support/messages')).data;
 export const addFavorite = async (id) => { await api.put(`/favorites/${id}`); };
@@ -20,7 +24,7 @@ export const deleteOwnAccount = async () => { await api.post('/users/me/delete-a
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token') || localStorage.getItem('urbanet_token');
-    if (token) {
+    if (token && !config.headers?.Authorization) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }

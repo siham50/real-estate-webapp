@@ -26,6 +26,16 @@ public class ReportService {
     private final PropertyRepository propertyRepository;
     private final ResidenceRepository residenceRepository;
 
+    public ReportDTO createUserReport(Long userId, String reason, String email) {
+        User reporter = userRepository.findByEmail(email).orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
+        User target = userRepository.findById(userId == null ? -1L : userId).filter(u -> u.isActive() && (u.getRole() == Role.CLIENT || u.getRole() == Role.PROFESSIONAL)).orElseThrow(() -> new IllegalArgumentException("Profil introuvable."));
+        if (reporter.getId().equals(target.getId())) throw new IllegalArgumentException("Vous ne pouvez pas signaler votre propre profil.");
+        if (reason == null || reason.isBlank() || reason.length() > 2000) throw new IllegalArgumentException("Indiquez un motif de 2 000 caractères maximum.");
+        Report saved = reportRepository.save(Report.builder().reporter(reporter).reportedUser(target).reason(reason.trim()).status(ReportStatus.PENDING).build());
+        try { for (User admin : userRepository.findByRole(Role.ADMIN)) notificationService.createNotification(admin.getId(), "Nouveau signalement de profil", "REPORT"); } catch (RuntimeException ignored) { }
+        return DtoMapper.toReportDTO(saved);
+    }
+
     public ReportDTO createListingReport(ReportDTO dto, String email) {
         if (dto == null || (dto.getPropertyId() == null) == (dto.getResidenceId() == null))
             throw new IllegalArgumentException("Une annonce est requise.");

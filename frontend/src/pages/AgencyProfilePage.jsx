@@ -2,6 +2,7 @@ import React from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import EditProfileForm from '../components/profile/EditProfileForm';
+import ProfileImages from '../components/profile/ProfileImages';
 import { useAuth } from '../context/AuthContext';
 
 const AgencyProfilePage = () => {
@@ -27,6 +28,7 @@ const AgencyProfilePage = () => {
           </div>
 
           {/* Grid: Agency Form & Verification Status */}
+          <ProfileImages />
           <div className="profile-grid">
             {/* Left: Profil Entreprise */}
             <div className="profile-card">

@@ -220,7 +220,7 @@ const AdminReports = () => {
                       </div>
                     </td>
 
-                    <td>{r.propertyId || r.residenceId ? <button type="button" className="btn-action btn-secondary" onClick={() => navigate(`/admin/properties?type=${r.propertyId ? 'property' : 'residence'}&id=${r.propertyId || r.residenceId}`)}>{r.listingTitle || (r.propertyId ? `Bien #${r.propertyId}` : `Résidence #${r.residenceId}`)}</button> : 'Annonce non renseignée'}</td>
+                    <td>{r.propertyId || r.residenceId ? <button type="button" className="btn-action btn-secondary" onClick={() => navigate(`/admin/properties?type=${r.propertyId ? 'property' : 'residence'}&id=${r.propertyId || r.residenceId}`)}>{r.listingTitle || (r.propertyId ? `Bien #${r.propertyId}` : `Résidence #${r.residenceId}`)}</button> : 'Profil utilisateur'}</td>
                     {/* Raison */}
                     <td style={{ maxWidth: '300px' }}>
                       <span className="report-reason-text">{r.reason || 'Non spécifiée'}</span>

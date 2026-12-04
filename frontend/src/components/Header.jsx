@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getUnreadConversationCount } from '../services/api';
+import { getUnreadConversationCount, searchPublicProfiles } from '../services/api';
 import AppSidebar from './layout/AppSidebar';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -18,6 +18,7 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchCity, setSearchCity] = useState('');
+  const [profileResults, setProfileResults] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadConversations, setUnreadConversations] = useState(0);
   const role = String(user?.role || '').toUpperCase();
@@ -26,6 +27,13 @@ export default function Header() {
   const isAdmin = role === 'ADMIN';
   const isClient = isLoggedIn && role === 'CLIENT';
   const showSearch = !isAgency && !isAdmin && (!isClient || location.pathname === '/');
+
+  useEffect(() => {
+    let active = true;
+    if (!showSearch || searchCity.trim().length < 2) { setProfileResults([]); return () => { active = false; }; }
+    const timer = setTimeout(() => searchPublicProfiles(searchCity.trim()).then(results => { if (active) setProfileResults(results); }).catch(() => { if (active) setProfileResults([]); }), 350);
+    return () => { active = false; clearTimeout(timer); };
+  }, [searchCity, showSearch]);
 
   useEffect(() => {
     let active = true;
@@ -55,8 +63,9 @@ export default function Header() {
           <span className="urbanet-logo-badge"/><span className="urbanet-logo-title">Urbanet</span>
         </Link>
         {showSearch && <form onSubmit={handleSearch} className="urbanet-header-search-wrap">
-          <input type="text" placeholder={t('cityPlaceholder')} value={searchCity} onChange={event => setSearchCity(event.target.value)} className="urbanet-header-search-input" aria-label={t('city')}/>
+          <input type="text" placeholder="Ville, agence ou nom..." value={searchCity} onChange={event => setSearchCity(event.target.value)} className="urbanet-header-search-input" aria-label="Rechercher par ville ou par nom"/>
           <button type="submit" className="urbanet-header-search-btn" aria-label={t('search')}><Icon name="search"/></button>
+          {profileResults.length > 0 && <div className="header-profile-results">{profileResults.map(profile => <Link key={profile.id} to={`/vendeurs/${profile.id}`} onClick={() => { setProfileResults([]); setSearchCity(''); }}><span>{profile.companyName || `${profile.firstName} ${profile.lastName}`}</span><small>{profile.role === 'PROFESSIONAL' ? 'Agence' : 'Particulier'}{profile.verified ? ' · Vérifié' : ''}</small></Link>)}</div>}
         </form>}
         <div className="urbanet-header-actions">
           {isLoggedIn && !isAdmin ? <div className="header-compact-actions">
@@ -70,6 +79,7 @@ export default function Header() {
         </div>
       </div>
     </header>
+    {location.state?.profileImageNotice && <p role="status" className="profile-image-notice">{location.state.profileImageNotice}</p>}
     {sidebarOpen && isLoggedIn && !isAdmin && <AppSidebar user={user} isAgency={isAgency} unreadConversations={unreadConversations} onClose={() => setSidebarOpen(false)} logout={logout}/>}
   </>;
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getAllResidences, getAllProperties, incrementResidenceViews } from '../services/api';
 import ResidenceCard from './ResidenceCard';
 import Pagination from './Pagination';
@@ -335,6 +336,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                   </div>
 
                   <div className="residence-modal-actions">
+                    {selectedResidence.owner?.id && <Link className="agency-btn-cancel" to={`/vendeurs/${selectedResidence.owner.id}`}>Voir le profil du vendeur</Link>}
                     {isAuthenticated && user?.role === 'CLIENT' && selectedResidence.owner?.id && user.id !== selectedResidence.owner.id && (
                       <button type="button" className="agency-btn-cancel" onClick={() => setReportResidence(selectedResidence)}>Signaler cette annonce</button>
                     )}

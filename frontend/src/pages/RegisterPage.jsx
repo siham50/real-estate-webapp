@@ -3,7 +3,7 @@ import PasswordInput from '../components/PasswordInput';
 import GoogleAccountButton from '../components/GoogleAccountButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { uploadFile, startGoogleRegistration, verifyGoogleCode, completeLocalRegistration } from '../services/api';
+import { uploadFile, uploadProfileImage, startGoogleRegistration, verifyGoogleCode, completeLocalRegistration } from '../services/api';
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -25,9 +25,20 @@ const RegisterPage = () => {
   });
 
   const [legalDocs, setLegalDocs] = useState([]);
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  const [bannerPhoto, setBannerPhoto] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState('');
+
+  const saveProfilePhotos = async token => {
+    const attempts = [];
+    if ((profilePhoto || bannerPhoto) && !token) return false;
+    if (profilePhoto) attempts.push(uploadProfileImage('profile', profilePhoto, token));
+    if (bannerPhoto) attempts.push(uploadProfileImage('banner', bannerPhoto, token));
+    const results = await Promise.allSettled(attempts);
+    return results.every(result => result.status === 'fulfilled');
+  };
 
   const sendCode = async (credential, profile) => {
     if (loading) return;
@@ -53,8 +64,9 @@ const RegisterPage = () => {
     try {
       const response = await verifyGoogleCode(challenge.challengeId, code);
       if (challenge.profile) {
-        await completeLocalRegistration(response.ticket, challenge.profile);
-        navigate('/login', { replace: true, state: { successMessage: 'Adresse vérifiée et compte créé. Vous pouvez vous connecter.' } });
+        const account = await completeLocalRegistration(response.ticket, challenge.profile);
+        const saved = await saveProfilePhotos(account?.token);
+        navigate('/login', { replace: true, state: { successMessage: saved ? 'Adresse vérifiée et compte créé. Vous pouvez vous connecter.' : 'Compte créé. Certaines images n’ont pas été enregistrées ; ajoutez-les depuis votre profil après connexion.' } });
         return;
       }
       setTicket(response.ticket);
@@ -115,6 +127,7 @@ const RegisterPage = () => {
     setLoading(true);
 
     try {
+      if ([profilePhoto, bannerPhoto].some(file => file && (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024))) throw new Error('Les photos de profil doivent être au format JPEG ou PNG et ne pas dépasser 5 Mo.');
       let documentUrls = [];
       if (formData.role === 'PROFESSIONAL' && legalDocs.length > 0) {
         for (let i = 0; i < legalDocs.length; i++) {
@@ -142,7 +155,8 @@ const RegisterPage = () => {
 
       if (ticket) {
         const account = await registerWithGoogle(ticket, payload);
-        navigate(account.role === 'PROFESSIONAL' ? '/agency/dashboard' : '/', { replace: true });
+        const saved = await saveProfilePhotos(account?.token);
+        navigate(account.role === 'PROFESSIONAL' ? '/agency/dashboard' : '/', { replace: true, state: saved ? null : { profileImageNotice: 'Compte créé. Certaines images n’ont pas été enregistrées ; ajoutez-les depuis votre profil.' } });
         return;
       }
       const pending = await register(payload);
@@ -208,6 +222,8 @@ const RegisterPage = () => {
           </form>
         ) : (
         <form onSubmit={handleSubmit} className="auth-form">
+          <div className="form-group"><label htmlFor="signup-photo">Photo de profil facultative (JPEG ou PNG, 5 Mo max.)</label><input id="signup-photo" type="file" accept="image/jpeg,image/png" onChange={e => setProfilePhoto(e.target.files?.[0] || null)} /></div>
+          <div className="form-group"><label htmlFor="signup-banner">Bannière facultative (JPEG ou PNG, 5 Mo max.)</label><input id="signup-banner" type="file" accept="image/jpeg,image/png" onChange={e => setBannerPhoto(e.target.files?.[0] || null)} /></div>
           {ticket && (
             <div className="auth-alert auth-alert-success">
               Adresse vérifiée · {challenge.email}

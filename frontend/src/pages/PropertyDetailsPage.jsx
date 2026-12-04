@@ -622,6 +622,7 @@ const PropertyDetailsPage = () => {
                     </div>
                   </div>
                   <div className="owner-contact-action-wrapper" style={{ marginTop: '16px' }}>
+                    {ownerId && <Link className="agency-btn-cancel public-profile-link" to={`/vendeurs/${ownerId}`}>Voir le profil du vendeur</Link>}
                     <ContactOwnerButton property={property} />
                   </div>
                 </div>
