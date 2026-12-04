@@ -7920,9 +7920,8 @@ img {
 .owner-status-danger { background: #fee2e2; color: #991b1b; }
 .owner-status-muted { background: #e2e8f0; color: #334155; }
 
-.owner-actions { min-width: 118px; text-align: right; }
 .owner-actions { min-width: 0; text-align: left; }
-.owner-actions summary {
+.owner-actions-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7934,12 +7933,19 @@ img {
   color: #0f172a;
   font-weight: 700;
   cursor: pointer;
-  list-style: none;
+  min-height: 38px;
+  font-family: inherit;
+  font-size: .82rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
 }
-.owner-actions summary { min-height: 38px; padding: 7px 11px; border-radius: 9px; background: #fff; color: #243b5a; font-size: .82rem; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); }
 .owner-listing-grid .property-link-btn { display: inline-flex; min-height: 38px; align-items: center; white-space: nowrap; }
-.owner-actions summary::-webkit-details-marker { display: none; }
-.owner-actions summary:hover, .owner-actions[open] summary { background: #eaf0f7; }
+.owner-actions-trigger:hover { background: #eaf0f7; }
+.owner-actions-dialog { width: min(420px, calc(100% - 32px)); text-align: left; }
+.owner-actions-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.owner-actions-dialog-header h2 { margin-bottom: 5px; }
+.owner-actions-dialog-header p { margin-bottom: 16px; overflow-wrap: anywhere; }
+.owner-actions-close { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f1f5f9; color: #334155; font-size: 1.5rem; cursor: pointer; }
+.owner-actions-close:hover { background: #e2e8f0; }
 .owner-actions-menu {
   display: grid;
   gap: 3px;
@@ -7964,7 +7970,7 @@ img {
 .owner-actions-menu button:hover { background: #f1f5f9; }
 .owner-actions-menu .owner-actions-delete { color: #b91c1c; }
 .owner-actions-menu button:disabled { opacity: .5; cursor: wait; }
-.owner-actions summary:focus-visible, .owner-actions-menu button:focus-visible,
+.owner-actions-trigger:focus-visible, .owner-actions-close:focus-visible, .owner-actions-menu button:focus-visible,
 .agency-tab:focus-visible, .agency-btn-add:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
