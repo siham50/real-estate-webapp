@@ -127,7 +127,7 @@ const ClientDashboard = () => {
               <div>
                 <h1 className="agency-dashboard-title">Espace Client</h1>
                 <p className="agency-dashboard-subtitle">
-                  Bienvenue, <strong>{user?.firstName} {user?.lastName}</strong> — gérez vos annonces immobilières et suivez leur statut de validation.
+                  Bienvenue, <strong>{user?.firstName} {user?.lastName}</strong>, gérez vos annonces immobilières et suivez leur statut de validation.
                 </p>
               </div>
             </div>
@@ -267,7 +267,7 @@ const ClientDashboard = () => {
             </div>
 
             {/* Boutons d'action et d'ajout */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="agency-add-actions">
               <button
                 type="button"
                 className="agency-btn-add"

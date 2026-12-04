@@ -124,7 +124,7 @@ const AgencyDashboard = () => {
               <div>
                 <h1 className="agency-dashboard-title">Espace Agence</h1>
                 <p className="agency-dashboard-subtitle">
-                  Bienvenue, <strong>{user?.firstName}</strong> — gérez vos résidences, biens, disponibilités et demandes de visites.
+                  Bienvenue, <strong>{user?.firstName}</strong>, gérez vos résidences, biens, disponibilités et demandes de visites.
                 </p>
               </div>
             </div>
@@ -238,7 +238,7 @@ const AgencyDashboard = () => {
               </button>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="agency-add-actions">
               <button
                 type="button"
                 className="agency-btn-add"

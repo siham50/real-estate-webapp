@@ -109,6 +109,7 @@ const PropertyDetailsPage = () => {
     if (!property) return null;
     return property.owner?.id || property.ownerId || (typeof property.owner === 'number' ? property.owner : null);
   }, [property]);
+  const isOwner = Boolean(user?.id && ownerId && String(user.id) === String(ownerId));
 
   // 2. Chargement des créneaux libres de l'agence / propriétaire
   const fetchAvailableSlots = async (oId) => {
@@ -243,6 +244,7 @@ const PropertyDetailsPage = () => {
   // Soumission de la réservation
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
+    if (isOwner) return;
     if (!isAuthenticated || !user?.id) {
       navigate('/login', { state: { from: location.pathname } });
       return;
@@ -837,6 +839,7 @@ const PropertyDetailsPage = () => {
                                   id="slot-select"
                                   className="urbanet-select booking-dropdown-select"
                                   value={selectedSlotId}
+                                  disabled={isOwner}
                                   onChange={(e) => setSelectedSlotId(e.target.value)}
                                 >
                                   <option value="">-- Sélectionnez un créneau --</option>
@@ -855,6 +858,7 @@ const PropertyDetailsPage = () => {
                                       <button
                                         key={slot.id}
                                         type="button"
+                                        disabled={isOwner}
                                         onClick={() => setSelectedSlotId(String(slot.id))}
                                         className={`slot-pill-btn ${isSelected ? 'is-selected' : ''}`}
                                       >
@@ -892,7 +896,7 @@ const PropertyDetailsPage = () => {
 
                           <button
                             type="submit"
-                            disabled={!selectedSlotId || bookingLoading || availabilities.length === 0}
+                            disabled={isOwner || !selectedSlotId || bookingLoading || availabilities.length === 0}
                             className="urbanet-btn-primary booking-confirm-submit-btn"
                           >
                             {bookingLoading ? (

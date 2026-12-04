@@ -18,13 +18,11 @@ const ContactOwnerButton = ({ property, className = '' }) => {
     property.ownerId ||
     (typeof property.owner === 'number' ? property.owner : null);
 
-  // Règle métier : masquer le bouton si l'utilisateur connecté est le propriétaire du bien
-  if (user?.id && ownerId && Number(user.id) === Number(ownerId)) {
-    return null;
-  }
+  const isOwner = Boolean(user?.id && ownerId && Number(user.id) === Number(ownerId));
 
   const handleContact = async () => {
     // 1. Si non connecté, rediriger vers /login
+    if (isOwner) return;
     if (!isAuthenticated || !user?.id) {
       navigate('/login', { state: { from: location.pathname } });
       return;
@@ -65,9 +63,9 @@ const ContactOwnerButton = ({ property, className = '' }) => {
       <button
         type="button"
         onClick={handleContact}
-        disabled={loading}
+        disabled={loading || isOwner}
         className={`contact-owner-btn ${className}`}
-        title={buttonLabel}
+        title={isOwner ? 'Vous ne pouvez pas contacter votre propre annonce' : buttonLabel}
       >
         <svg
           width="18"

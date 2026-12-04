@@ -387,6 +387,7 @@ const PropertyCard = ({
             {agencyName}
           </span>
           <div className="property-footer-actions">
+            {ownerActions}
             <Link
               to={`/properties/${property.id}`}
               className="property-link property-link-btn"
@@ -394,7 +395,6 @@ const PropertyCard = ({
             >
               Voir le bien →
             </Link>
-            {ownerActions}
           </div>
         </div>
       </div>

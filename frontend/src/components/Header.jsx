@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getUnreadConversationCount } from '../services/api';
 import AppSidebar from './layout/AppSidebar';
@@ -16,6 +16,7 @@ export default function Header() {
   const { user, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchCity, setSearchCity] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadConversations, setUnreadConversations] = useState(0);
@@ -24,6 +25,7 @@ export default function Header() {
   const isAgency = ['PROFESSIONAL', 'AGENCE', 'AGENCY'].includes(role);
   const isAdmin = role === 'ADMIN';
   const isClient = isLoggedIn && role === 'CLIENT';
+  const showSearch = !isAgency && !isAdmin && (!isClient || location.pathname === '/');
 
   useEffect(() => {
     let active = true;
@@ -47,12 +49,12 @@ export default function Header() {
   };
 
   return <>
-    <header className={`urbanet-header ${isAgency || isAdmin ? 'urbanet-header--workspace' : ''} ${!isLoggedIn ? 'urbanet-header--guest' : ''}`}>
+    <header className={`urbanet-header ${isAgency || isAdmin ? 'urbanet-header--workspace' : ''} ${!isLoggedIn ? 'urbanet-header--guest' : ''} ${isClient && showSearch ? 'urbanet-header--client-home' : ''} ${!showSearch ? 'urbanet-header--no-search' : ''}`}>
       <div className="urbanet-header-container">
         <Link to={isAdmin ? '/admin' : isAgency ? '/agency/dashboard' : '/'} className="urbanet-logo urbanet-header-logo" aria-label={`Urbanet, ${isAgency ? t('dashboard') : t('home')}`}>
           <span className="urbanet-logo-badge"/><span className="urbanet-logo-title">Urbanet</span>
         </Link>
-        {!isAgency && !isAdmin && <form onSubmit={handleSearch} className="urbanet-header-search-wrap">
+        {showSearch && <form onSubmit={handleSearch} className="urbanet-header-search-wrap">
           <input type="text" placeholder={t('cityPlaceholder')} value={searchCity} onChange={event => setSearchCity(event.target.value)} className="urbanet-header-search-input" aria-label={t('city')}/>
           <button type="submit" className="urbanet-header-search-btn" aria-label={t('search')}><Icon name="search"/></button>
         </form>}

@@ -7894,9 +7894,10 @@ img {
 }
 
 .owner-listing-grid .property-img { object-fit: cover; }
-.owner-listing-grid .property-footer { align-items: flex-start; gap: 12px; }
+.owner-listing-grid .property-footer { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
 .property-footer-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .owner-listing-grid .property-footer-actions { align-items: flex-end; flex-direction: column; }
+.owner-listing-grid .property-footer-actions { flex-direction: row; align-items: flex-start; flex-wrap: nowrap; }
 
 .owner-listing-status {
   position: absolute;
@@ -7920,6 +7921,7 @@ img {
 .owner-status-muted { background: #e2e8f0; color: #334155; }
 
 .owner-actions { min-width: 118px; text-align: right; }
+.owner-actions { min-width: 0; text-align: left; }
 .owner-actions summary {
   display: inline-flex;
   align-items: center;
@@ -7934,6 +7936,8 @@ img {
   cursor: pointer;
   list-style: none;
 }
+.owner-actions summary { min-height: 38px; padding: 7px 11px; border-radius: 9px; background: #fff; color: #243b5a; font-size: .82rem; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); }
+.owner-listing-grid .property-link-btn { display: inline-flex; min-height: 38px; align-items: center; white-space: nowrap; }
 .owner-actions summary::-webkit-details-marker { display: none; }
 .owner-actions summary:hover, .owner-actions[open] summary { background: #eaf0f7; }
 .owner-actions-menu {
@@ -7977,12 +7981,24 @@ img {
 
 .agency-tabs { flex-wrap: wrap; border-radius: 16px; }
 .agency-tab { min-height: 42px; border-radius: 11px; }
+.agency-tabs-bar { gap: 10px; }
+.agency-tabs-bar .agency-tabs { gap: 2px; }
+.agency-tabs-bar .agency-tab { padding-inline: 11px; white-space: nowrap; }
+.agency-add-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.agency-add-actions .agency-btn-add { padding-inline: 14px; white-space: nowrap; }
 .agency-btn-add { min-height: 44px; border-radius: 11px; box-shadow: none; }
 .agency-btn-add:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, .16); }
 .owner-confirm-delete { background: #b91c1c; color: white; border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
 .residence-review-properties { display: grid; gap: 8px; margin: 18px 0; }
 .residence-review-properties button { display: flex; justify-content: space-between; gap: 16px; padding: 12px; border: 1px solid #dbe4ef; border-radius: 9px; background: #f8fafc; color: #0f172a; text-align: left; cursor: pointer; }
 .residence-review-properties button:hover { background: #eaf0f7; }
+.slot-pill-btn:disabled { cursor: not-allowed; opacity: .55; }
+@media (min-width: 1201px) {
+  .urbanet-header--client-home .urbanet-header-container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) minmax(0, 1fr); }
+  .urbanet-header--client-home .urbanet-header-search-wrap { width: 100%; }
+  .urbanet-header--client-home .urbanet-header-actions { justify-self: end; }
+  .urbanet-header--no-search .urbanet-header-container { display: flex !important; }
+}
 
 @media (max-width: 1100px) { .owner-listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 650px) {
