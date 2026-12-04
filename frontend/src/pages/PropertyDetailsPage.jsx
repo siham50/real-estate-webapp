@@ -402,14 +402,11 @@ const PropertyDetailsPage = () => {
 
                   <h1 className="property-details-title">{property.title}</h1>
 
-                  {isClient && <div className="property-details-favorite-wrap"><button type="button" className={`property-details-favorite ${favorites.some(item => item.id === property.id) ? 'is-favorite' : ''}`} disabled={pendingFavorites.includes(property.id)} onClick={() => toggleFavorite(property)} aria-pressed={favorites.some(item => item.id === property.id)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>{favorites.some(item => item.id === property.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button></div>}
+                  <div className="property-details-actions">
+                    {isClient && <button type="button" className={`property-details-favorite ${favorites.some(item => item.id === property.id) ? 'is-favorite' : ''}`} disabled={pendingFavorites.includes(property.id)} onClick={() => toggleFavorite(property)} aria-pressed={favorites.some(item => item.id === property.id)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>{favorites.some(item => item.id === property.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>}
+                    {canReport && <button type="button" className="agency-btn-cancel" onClick={() => setIsReportModalOpen(true)}>🚩 Signaler cette annonce</button>}
+                  </div>
                   {isClient && favoritesError && <p role="alert" className="agency-alert-error">{favoritesError}</p>}
-
-                  {canReport && (
-                    <button type="button" className="agency-btn-cancel" onClick={() => setIsReportModalOpen(true)} style={{ margin: '12px 0' }}>
-                      🚩 Signaler cette annonce
-                    </button>
-                  )}
 
                   <div className="property-details-location-row">
                     <svg

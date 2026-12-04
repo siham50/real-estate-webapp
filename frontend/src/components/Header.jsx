@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getUnreadConversationCount } from '../services/api';
 import AppSidebar from './layout/AppSidebar';
-import { LANGUAGES, useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const Icon = ({ name }) => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
   {name === 'menu' && <><path d="M4 7h16M4 12h16M4 17h16"/></>}
@@ -14,7 +14,7 @@ const Icon = ({ name }) => <svg width="19" height="19" viewBox="0 0 24 24" fill=
 
 export default function Header() {
   const { user, logout } = useAuth();
-  const { language, setLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchCity, setSearchCity] = useState('');
@@ -59,7 +59,6 @@ export default function Header() {
           <button type="submit" className="urbanet-header-search-btn" aria-label={t('search')}><Icon name="search"/></button>
         </form>}
         <div className="urbanet-header-actions">
-          <label className="header-language"><span className="visually-hidden">{t('language')}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select aria-label={t('language')} value={language} onChange={event => setLanguage(event.target.value)}>{LANGUAGES.map(([code, name]) => <option value={code} key={code}>{name}</option>)}</select></label>
           {isLoggedIn && !isAdmin ? <div className="header-compact-actions">
             {isClient && <Link to="/client/favorites" className="header-round-action" aria-label={t('favorites')} title={t('favorites')}><Icon name="heart"/></Link>}
             <Link to={isAgency ? '/profile/agency' : '/profile/client'} className="header-round-action header-profile-action" aria-label={t('profile')} title={t('profile')}><Icon name="profile"/></Link>
@@ -71,7 +70,6 @@ export default function Header() {
         </div>
       </div>
     </header>
-    {language !== 'fr' && <p className="language-partial-note" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} role="status">{t('partial')}</p>}
     {sidebarOpen && isLoggedIn && !isAdmin && <AppSidebar user={user} isAgency={isAgency} unreadConversations={unreadConversations} onClose={() => setSidebarOpen(false)} logout={logout}/>}
   </>;
 }

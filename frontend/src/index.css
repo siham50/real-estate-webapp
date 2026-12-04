@@ -822,9 +822,6 @@ img {
 
 .header-compact-actions { display: flex; align-items: center; gap: 10px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.header-language { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 22px; background: #fff; color: #344760; }
-.header-language select { max-width: 110px; border: 0; background: transparent; color: inherit; font: inherit; font-size: .82rem; cursor: pointer; }
-.language-partial-note { margin: 0; padding: 6px 16px; background: #f4f8fc; color: #506681; font-size: .78rem; text-align: center; }
 .header-round-action {
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border: 1px solid #e2e8f0; border-radius: 50%;
@@ -3454,6 +3451,10 @@ img {
   box-sizing: border-box;
   z-index: 50;
 }
+.admin-layout > .sidebar[hidden] { display: none; }
+.admin-sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 42px; height: 42px; border: 1px solid #dce5ef; border-radius: 10px; background: #f8fafc; color: #243b5a; cursor: pointer; }
+.admin-sidebar-toggle:hover { background: #eaf0f7; }
+.admin-sidebar-toggle:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 
 .sidebar-header {
   padding: 24px 20px 20px;
@@ -7986,7 +7987,8 @@ img {
 }
 
 .details-tag-purpose, .property-badge { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.4; }
-.property-details-favorite-wrap { margin: 12px 0 16px; }
+.property-details-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 16px; }
+.property-details-actions:empty { display: none; }
 .property-details-favorite { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 10px 16px; border: 1px solid #d7e1ee; border-radius: 10px; background: #fff; color: #243b5a; font: inherit; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
 .property-details-favorite svg { color: #94a3b8; }
 .property-details-favorite:hover, .property-details-favorite.is-favorite { background: #fff1f2; border-color: #fecdd3; color: #be123c; }

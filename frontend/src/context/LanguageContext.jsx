@@ -34,9 +34,7 @@ const LanguageContext = createContext(null);
 export const useLanguage = () => useContext(LanguageContext);
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(() => {
-    try { const stored = localStorage.getItem('urbanet_language'); return words[stored] ? stored : 'fr'; } catch { return 'fr'; }
-  });
+  const [language, setLanguage] = useState('fr');
   useEffect(() => {
     try { localStorage.setItem('urbanet_language', language); } catch { /* Le choix reste actif pour cette session. */ }
   }, [language]);

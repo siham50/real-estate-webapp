@@ -1,9 +1,9 @@
 import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 
-const AdminSidebar = () => {
+const AdminSidebar = ({ open = true }) => {
   return (
-    <aside className="sidebar">
+    <aside id="admin-sidebar" className="sidebar" hidden={!open}>
       {/* Top Logo */}
       <div className="sidebar-header">
         <Link to="/admin" className="sidebar-logo-brand">
