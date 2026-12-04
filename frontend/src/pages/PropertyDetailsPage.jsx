@@ -230,6 +230,14 @@ const PropertyDetailsPage = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [viewImage, setViewImage] = useState(false);
   const activeHeroImage = selectedImage || propertyHeroImage;
+  const galleryImages = useMemo(() => {
+    const photos = (property?.images || [])
+      .map(image => typeof image === 'string' ? image : image?.imageUrl)
+      .filter(Boolean)
+      .map(getImageUrl);
+    return photos.length ? photos : [propertyHeroImage];
+  }, [property?.images, propertyHeroImage]);
+  const activeGalleryIndex = Math.max(0, galleryImages.indexOf(activeHeroImage));
 
   useEffect(() => {
     setSelectedImage(null);
@@ -448,11 +456,15 @@ const PropertyDetailsPage = () => {
                     }}
                   />
                   </button>
+                  {galleryImages.length > 1 && <>
+                    <button type="button" className="details-gallery-arrow details-gallery-prev" aria-label="Photo précédente" onClick={() => setSelectedImage(galleryImages[(activeGalleryIndex - 1 + galleryImages.length) % galleryImages.length])}>‹</button>
+                    <button type="button" className="details-gallery-arrow details-gallery-next" aria-label="Photo suivante" onClick={() => setSelectedImage(galleryImages[(activeGalleryIndex + 1) % galleryImages.length])}>›</button>
+                  </>}
                   <div className="hero-img-badge-overlay">
                     <span>Photos certifiées haute résolution</span>
                   </div>
                 </div>
-                {viewImage && <ImageViewer src={activeHeroImage} alt={property.title} onClose={() => setViewImage(false)} />}
+                {viewImage && <ImageViewer images={galleryImages} initialIndex={activeGalleryIndex} alt={property.title} onClose={() => setViewImage(false)} />}
 
                 {/* Carrousel de vignettes si plusieurs photos */}
                 {Array.isArray(property.images) && property.images.length > 1 && (
