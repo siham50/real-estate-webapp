@@ -85,7 +85,7 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = fa
         />
         <span className="image-open-label">Voir la photo</span>
         </button>
-        {viewImage && <ImageViewer src={currentImageSrc} alt={residence.name || 'Résidence'} onClose={() => setViewImage(false)} />}
+        {viewImage && <ImageViewer src={currentImageSrc} images={images} initialIndex={activeIndex} alt={residence.name || 'Résidence'} onClose={() => setViewImage(false)} />}
 
         {/* Boutons fléchés < et > (visibles au survol) */}
         {totalImages > 1 && (

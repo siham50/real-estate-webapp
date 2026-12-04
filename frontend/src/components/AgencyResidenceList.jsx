@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import ResidenceCard from './ResidenceCard';
 import OwnerListingActions from './owner/OwnerListingActions';
 import DeleteListingDialog from './owner/DeleteListingDialog';
+import ArchiveListingDialog from './owner/ArchiveListingDialog';
 import ResidenceReviewsDialog from './owner/ResidenceReviewsDialog';
 import { getOwnerListingStatus } from './owner/listingStatus';
 
@@ -12,13 +13,14 @@ export default function AgencyResidenceList({ residences, properties = [], onDel
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   const [toDelete, setToDelete] = useState(null);
+  const [toArchive, setToArchive] = useState(null);
   const [reviewsFor, setReviewsFor] = useState(null);
   const associated = item => properties.filter(property => Number(property.residence?.id) === Number(item.id));
   const archive = async item => {
     setBusyId(item.id); setError('');
     try { onUpdated(await setListingArchived('residences', item.id, !item.archived)); }
     catch (err) { setError(err.message || 'Impossible de modifier l’archivage.'); }
-    finally { setBusyId(null); }
+    finally { setBusyId(null); setToArchive(null); }
   };
   const remove = async () => {
     if (!toDelete || busyId !== null) return;
@@ -34,9 +36,10 @@ export default function AgencyResidenceList({ residences, properties = [], onDel
       {residences.map(item => <ResidenceCard key={item.id} residence={item} propertiesCount={associated(item).length} ownerStatus={getOwnerListingStatus(item, user)}
         ownerActions={<OwnerListingActions name={item.name} residence archived={item.archived} busy={busyId === item.id}
           onReviews={() => setReviewsFor(item)} onEdit={onEdit ? () => onEdit(item) : undefined}
-          onArchive={() => archive(item)} onDelete={() => setToDelete(item)}/>}/>)}
+          onArchive={() => setToArchive(item)} onDelete={() => setToDelete(item)}/>}/>)}
     </div>
     {toDelete && <DeleteListingDialog name={toDelete.name} busy={busyId === toDelete.id} onCancel={() => setToDelete(null)} onConfirm={remove}/>}
+    {toArchive && <ArchiveListingDialog name={toArchive.name} archived={toArchive.archived} busy={busyId === toArchive.id} onCancel={() => setToArchive(null)} onConfirm={() => archive(toArchive)}/>}
     {reviewsFor && <ResidenceReviewsDialog residence={reviewsFor} properties={associated(reviewsFor)} onClose={() => setReviewsFor(null)}/>}
   </>;
 }

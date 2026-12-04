@@ -4490,6 +4490,12 @@ img {
   font-size: 36px;
   cursor: pointer;
 }
+.image-viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(15,23,42,.78); color: #fff; font-size: 32px; line-height: 1; cursor: pointer; }
+.image-viewer-nav:hover { background: #334155; }
+.image-viewer-prev { left: 20px; }
+.image-viewer-next { right: 20px; }
+.image-viewer-counter { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(15,23,42,.8); color: white; font-size: .85rem; }
+.image-viewer button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
 .listing-pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .listing-pagination button {
   min-width: 42px;
@@ -7898,6 +7904,9 @@ img {
 .property-footer-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .owner-listing-grid .property-footer-actions { align-items: flex-end; flex-direction: column; }
 .owner-listing-grid .property-footer-actions { flex-direction: row; align-items: flex-start; flex-wrap: nowrap; }
+.property-price-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.property-price-row .property-price { min-width: 0; }
+.property-price-row .owner-actions { flex-shrink: 0; }
 
 .owner-listing-status {
   position: absolute;
@@ -7995,6 +8004,8 @@ img {
 .agency-btn-add { min-height: 44px; border-radius: 11px; box-shadow: none; }
 .agency-btn-add:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, .16); }
 .owner-confirm-delete { background: #b91c1c; color: white; border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+.owner-confirm-archive { background: #0f172a; color: white; border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+.owner-confirm-archive:disabled { opacity: .6; cursor: wait; }
 .residence-review-properties { display: grid; gap: 8px; margin: 18px 0; }
 .residence-review-properties button { display: flex; justify-content: space-between; gap: 16px; padding: 12px; border: 1px solid #dbe4ef; border-radius: 9px; background: #f8fafc; color: #0f172a; text-align: left; cursor: pointer; }
 .residence-review-properties button:hover { background: #eaf0f7; }
