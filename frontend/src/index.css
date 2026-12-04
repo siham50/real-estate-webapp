@@ -7936,10 +7936,10 @@ img {
   justify-content: center;
   gap: 12px;
   padding: 8px 14px;
-  border: 1px solid #dbe4ef;
+  border: 1px solid #b6cde6;
   border-radius: 10px;
-  background: #f8fafc;
-  color: #0f172a;
+  background: #dbeafe;
+  color: #1e3a5f;
   font-weight: 700;
   cursor: pointer;
   min-height: 38px;
@@ -7948,7 +7948,7 @@ img {
   box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
 }
 .owner-listing-grid .property-link-btn { display: inline-flex; min-height: 38px; align-items: center; white-space: nowrap; }
-.owner-actions-trigger:hover { background: #eaf0f7; }
+.owner-actions-trigger:hover { background: #c5dcf5; }
 .owner-actions-dialog { width: min(420px, calc(100% - 32px)); text-align: left; }
 .owner-actions-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .owner-actions-dialog-header h2 { margin-bottom: 5px; }
