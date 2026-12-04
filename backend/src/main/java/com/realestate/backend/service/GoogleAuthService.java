@@ -39,7 +39,7 @@ public class GoogleAuthService {
     public String startPasswordReset(String email) {
         if (email == null || email.isBlank() || email.length() > 100) throw new IllegalArgumentException("Saisissez une adresse e-mail valide.");
         var user = users.findByEmailIgnoreCase(email.trim()).orElse(null);
-        if (user == null || !user.isActive() || !user.hasUsablePassword()) return UUID.randomUUID().toString();
+        if (user == null || (!user.isActive() && !Boolean.TRUE.equals(user.getVoluntarilyDeactivated())) || !user.hasUsablePassword()) return UUID.randomUUID().toString();
         var key = "password-reset:" + user.getId();
         var existing = registrations.findBySubject(key).orElse(null);
         if (existing != null && existing.getSentAt() != null && Instant.now().isBefore(existing.getSentAt().plusSeconds(60)))
@@ -54,7 +54,7 @@ public class GoogleAuthService {
     public void finishPasswordReset(String ticket, String password, String confirmation) {
         var pending = ticketFor(ticket, "PASSWORD_RESET");
         var user = users.findByEmailForUpdate(pending.getEmail()).orElseThrow(this::invalidTicket);
-        if (!user.isActive() || !user.hasUsablePassword() || !pending.getSubject().equals("password-reset:" + user.getId())
+        if ((!user.isActive() && !Boolean.TRUE.equals(user.getVoluntarilyDeactivated())) || !user.hasUsablePassword() || !pending.getSubject().equals("password-reset:" + user.getId())
                 || !java.util.Objects.equals(pending.getOwnerRevision(), user.revision())) throw invalidTicket();
         PasswordPolicy.validateConfirmed(password, confirmation);
         user.setPassword(encoder.encode(password));
@@ -77,7 +77,7 @@ public class GoogleAuthService {
         var identity = google.verify(credential);
         var user = users.findByGoogleSubject(identity.subject()).orElseThrow(() ->
                 new IllegalArgumentException("Aucun compte Urbanet associé à ce compte Google. Vérifiez votre choix ou inscrivez-vous."));
-        if (!user.isActive()) throw new IllegalArgumentException("Compte désactivé.");
+        if (!user.isActive() && !Boolean.TRUE.equals(user.getVoluntarilyDeactivated())) throw new IllegalArgumentException("Compte désactivé.");
         return issue(user.getGoogleSubject(), user.getEmail(), "LOGIN");
     }
 

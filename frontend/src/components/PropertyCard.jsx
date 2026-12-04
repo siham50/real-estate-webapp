@@ -58,6 +58,8 @@ const PropertyCard = ({
   residenceName,
   showTypeTag = true,
   trending = false,
+  ownerActions,
+  ownerStatus,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [viewImage, setViewImage] = useState(false);
@@ -173,6 +175,7 @@ const PropertyCard = ({
       {/* Media Header avec Carrousel */}
       <div className="property-media-wrapper">
         {trending && <span className="trending-badge">Trending</span>}
+        {ownerStatus && <span className={`owner-listing-status owner-status-${ownerStatus.kind}`}>{ownerStatus.label}</span>}
         <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
           onClick={() => setViewImage(true)}>
         <img
@@ -187,7 +190,7 @@ const PropertyCard = ({
         />
         <span className="image-open-label">Voir la photo</span>
         </button>
-        {viewImage && <ImageViewer src={currentImageSrc} alt={property.title || 'Propriété'} onClose={() => setViewImage(false)} />}
+        {viewImage && <ImageViewer src={currentImageSrc} images={images} initialIndex={activeIndex} alt={property.title || 'Propriété'} onClose={() => setViewImage(false)} />}
 
         {/* Boutons fléchés < et > (visibles au survol) */}
         {totalImages > 1 && (
@@ -236,7 +239,7 @@ const PropertyCard = ({
         </div>
 
         {/* Bouton Favoris */}
-        {isClient && (
+        {isClient && !ownerActions && (
           <button
             type="button"
             onClick={(e) => {
@@ -268,7 +271,7 @@ const PropertyCard = ({
       {/* Card Body */}
       <div className="property-body">
         {isClient && error && <p role="alert" className="agency-alert-error">{error}</p>}
-        <div className="property-price">{priceDisplay}</div>
+        <div className="property-price-row"><div className="property-price">{priceDisplay}</div>{ownerActions}</div>
         {property.reviewCount != null && <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: 4 }}>
           {property.reviewCount > 0 && property.averageRating != null
             ? `★ ${Number(property.averageRating).toLocaleString('fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} / 5 · ${property.reviewCount} avis`
@@ -383,13 +386,15 @@ const PropertyCard = ({
           >
             {agencyName}
           </span>
-          <Link
-            to={`/properties/${property.id}`}
-            className="property-link property-link-btn"
-            style={{ textDecoration: 'none' }}
-          >
-            Voir le bien →
-          </Link>
+          <div className="property-footer-actions">
+            <Link
+              to={`/properties/${property.id}`}
+              className="property-link property-link-btn"
+              style={{ textDecoration: 'none' }}
+            >
+              Voir le bien →
+            </Link>
+          </div>
         </div>
       </div>
     </article>

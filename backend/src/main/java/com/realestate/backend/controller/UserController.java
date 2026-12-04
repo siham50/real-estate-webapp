@@ -20,8 +20,38 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
+    private final com.realestate.backend.service.AccountRemovalService accountRemovalService;
 
     public record IdentityDocuments(List<String> urls) {}
+
+    @PostMapping("/me/reactivate")
+    public ResponseEntity<?> reactivateOwnAccount(Authentication authentication) {
+        try {
+            return ResponseEntity.ok(userService.reactivateOwnAccount(authentication.getName()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/me/delete-account")
+    public ResponseEntity<?> deleteOwnAccount(Authentication authentication) {
+        try {
+            accountRemovalService.remove(authentication.getName());
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/me/deactivate")
+    public ResponseEntity<?> deactivateOwnAccount(Authentication authentication) {
+        try {
+            userService.deactivateOwnAccount(authentication.getName());
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
 
     @PutMapping("/{id}/identity-documents")
     public ResponseEntity<?> updateIdentityDocuments(@PathVariable Long id, @RequestBody IdentityDocuments body, Authentication authentication) {

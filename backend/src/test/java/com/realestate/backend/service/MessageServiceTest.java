@@ -18,7 +18,9 @@ class MessageServiceTest {
     private final MessageRepository messages = mock(MessageRepository.class);
     private final ConversationRepository conversations = mock(ConversationRepository.class);
     private final UserRepository users = mock(UserRepository.class);
-    private final MessageService service = new MessageService(messages, conversations, users, new MessagePolicy());
+    private final NotificationService notifications = mock(NotificationService.class);
+    private final ConversationPresenceService presence = mock(ConversationPresenceService.class);
+    private final MessageService service = new MessageService(messages, conversations, users, new MessagePolicy(), notifications, presence);
     private final User client = User.builder().id(1L).email("client@example.com").role(Role.CLIENT).build();
     private final User other = User.builder().id(2L).email("other@example.com").role(Role.PROFESSIONAL).build();
 
@@ -34,21 +36,38 @@ class MessageServiceTest {
         var result = service.sendMessage(request("Bonjour"), client.getEmail());
         assertEquals(1L, result.getSender().getId());
         verify(messages).save(argThat(m -> m.getTimestamp() == null && m.getSender().getId().equals(1L)));
+        verify(notifications).queueMessageEmail(other, client);
+    }
+    @Test void queuesEmailForOtherParticipantWhenSecondParticipantSends() {
+        when(users.findByEmailForUpdate(other.getEmail())).thenReturn(Optional.of(other));
+        when(messages.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        service.sendMessage(request("Bonjour"), other.getEmail());
+        verify(notifications).queueMessageEmail(client, other);
+    }
+    @Test void doesNotQueueEmailWhenRecipientIsPresentInConversation() {
+        when(messages.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(presence.isPresent(7L, other.getId())).thenReturn(true);
+        service.sendMessage(request("Bonjour"), client.getEmail());
+        verify(messages).save(any());
+        verifyNoInteractions(notifications);
     }
     @Test void rejectsWhenMinuteOrHourLimitReached() {
         when(messages.countBySenderIdAndTimestampAfter(eq(1L), any())).thenReturn(20L);
         assertThrows(MessageRateLimitException.class, () -> service.sendMessage(request("Bonjour"), client.getEmail()));
         verify(messages, never()).save(any());
+        verifyNoInteractions(notifications);
     }
     @Test void rejectsSensitiveContentWithoutSaving() {
         assertThrows(IllegalArgumentException.class, () -> service.sendMessage(request("password: secret123"), client.getEmail()));
         verify(messages, never()).save(any());
+        verifyNoInteractions(notifications);
     }
     @Test void preventsNonParticipantsFromReadingAndSending() {
         var stranger = User.builder().id(3L).email("stranger@example.com").role(Role.CLIENT).build();
         when(users.findByEmailForUpdate(stranger.getEmail())).thenReturn(Optional.of(stranger));
         assertThrows(AccessDeniedException.class, () -> service.sendMessage(request("Bonjour"), stranger.getEmail()));
         assertThrows(AccessDeniedException.class, () -> service.getMessagesByConversationId(7L, stranger.getEmail()));
+        assertThrows(AccessDeniedException.class, () -> service.updatePresence(7L, stranger.getEmail(), "4afc4d78-8427-4004-9962-33fb9b52c012", true));
         verify(messages, never()).save(any());
     }
     @Test void marksOnlyReceivedMessagesUpToLastDisplayedMessage() {

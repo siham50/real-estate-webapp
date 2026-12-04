@@ -27,8 +27,8 @@ public class PropertyController {
     }
 
     @GetMapping({"/owner/{ownerId}", "/user/{ownerId}"})
-    public ResponseEntity<List<PropertyDTO>> getPropertiesByOwner(@PathVariable Long ownerId) {
-        return ResponseEntity.ok(propertyService.getPropertiesByOwnerId(ownerId));
+    public ResponseEntity<List<PropertyDTO>> getPropertiesByOwner(@PathVariable Long ownerId, Authentication auth) {
+        return ResponseEntity.ok(propertyService.getPropertiesByOwnerId(ownerId, auth == null ? null : auth.getName()));
     }
 
     @GetMapping("/search")
@@ -47,6 +47,9 @@ public class PropertyController {
     @GetMapping("/{id}")
     public ResponseEntity<PropertyDTO> getPropertyById(@PathVariable Long id, Authentication auth) {
         try {
+            var owner = propertyService.findPropertyById(id).getOwner();
+            boolean ownerCanView = owner != null && Boolean.TRUE.equals(owner.getVoluntarilyDeactivated()) && auth != null && owner.getEmail().equals(auth.getName());
+            if ((owner == null || !owner.isActive()) && !ownerCanView && (auth == null || auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN")))) return ResponseEntity.notFound().build();
             PropertyDTO property = propertyService.getPropertyById(id);
             if (property.isArchived() && (auth == null || (!auth.getName().equals(property.getOwner().getEmail()) && auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))))) return ResponseEntity.notFound().build();
             return ResponseEntity.ok(property);

@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 import ImageViewer from './ImageViewer';
 
-const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = false }) => {
+const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = false, ownerActions, ownerStatus }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [viewImage, setViewImage] = useState(false);
 
@@ -70,6 +70,7 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = fa
       {/* Media Header avec Carrousel */}
       <div className="property-media-wrapper">
         {trending && <span className="trending-badge">Trending</span>}
+        {ownerStatus && <span className={`owner-listing-status owner-status-${ownerStatus.kind}`}>{ownerStatus.label}</span>}
         <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
           onClick={() => setViewImage(true)}>
         <img
@@ -84,7 +85,7 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = fa
         />
         <span className="image-open-label">Voir la photo</span>
         </button>
-        {viewImage && <ImageViewer src={currentImageSrc} alt={residence.name || 'Résidence'} onClose={() => setViewImage(false)} />}
+        {viewImage && <ImageViewer src={currentImageSrc} images={images} initialIndex={activeIndex} alt={residence.name || 'Résidence'} onClose={() => setViewImage(false)} />}
 
         {/* Boutons fléchés < et > (visibles au survol) */}
         {totalImages > 1 && (
@@ -159,7 +160,7 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = fa
             <span className="agency-label">Promoteur / Agence :</span>
             <span className="property-agency">{agencyName}</span>
           </div>
-          {onSelect && (
+          {ownerActions || (onSelect && (
             <button
               type="button"
               onClick={() => onSelect(residence)}
@@ -167,7 +168,7 @@ const ResidenceCard = ({ residence, propertiesCount = 0, onSelect, trending = fa
             >
               Découvrir →
             </button>
-          )}
+          ))}
         </div>
       </div>
     </article>

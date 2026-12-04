@@ -64,7 +64,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     response.getWriter().write("{\"code\":\"SESSION_REVOKED\"}");
                     return;
                 }
-                if (user != null && user.isActive()) {
+                if (user != null && (user.isActive() || Boolean.TRUE.equals(user.getVoluntarilyDeactivated()))
+                        && !Boolean.TRUE.equals(user.getPermanentlyDeleted())) {
                     if (!jwtService.isTokenValid(jwt, user.getEmail(), user.revision())
                             || !jwtService.belongsToUser(jwt, user.getId(), user.getCreatedAt())) {
                         response.setStatus(401);

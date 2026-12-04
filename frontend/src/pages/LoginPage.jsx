@@ -4,11 +4,13 @@ import { googleLogin, verifyGoogleCode } from '../services/api';
 import GoogleAccountButton from '../components/GoogleAccountButton';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, loginWithGoogle } = useAuth();
+  const { t } = useLanguage();
 
   const [challenge, setChallenge] = useState(null);
   const [code, setCode] = useState('');
@@ -50,7 +52,7 @@ const LoginPage = () => {
     <div className="auth-container">
       <div className="auth-card">
         <Link to="/" className="back-link">
-          ← Retour à l'accueil
+          ← {t('backHome')}
         </Link>
 
         {/* En-tête avec logo Urbanet */}
@@ -73,8 +75,8 @@ const LoginPage = () => {
             </div>
             <span className="urbanet-logo-title">Urbanet</span>
           </Link>
-          <h1 className="auth-title">Se connecter</h1>
-          <p className="auth-subtitle">Accédez à votre espace Urbanet</p>
+          <h1 className="auth-title">{t('login')}</h1>
+          <p className="auth-subtitle">{t('accessAccount')}</p>
         </div>
 
         {/* Message de succès */}
@@ -91,11 +93,11 @@ const LoginPage = () => {
             return loginWithGoogle(ticket);
           });
         }}>
-          <label htmlFor="login-code">Code envoyé à {challenge.email}</label>
+          <label htmlFor="login-code">{t('codeSentTo')} {challenge.email}</label>
           <input id="login-code" className="auth-input" inputMode="numeric" autoComplete="one-time-code" autoFocus
             pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />
-          <button disabled={loading} className="auth-btn">Confirmer la connexion</button>
-          <button type="button" disabled={loading} onClick={() => { setChallenge(null); setCode(''); setError(''); }}>Recommencer</button>
+          <button disabled={loading} className="auth-btn">{t('confirmLogin')}</button>
+          <button type="button" disabled={loading} onClick={() => { setChallenge(null); setCode(''); setError(''); }}>{t('restart')}</button>
         </form> : <GoogleAccountButton onCredential={async credential => {
           if (loading) return;
           setLoading(true); setError('');
@@ -109,7 +111,7 @@ const LoginPage = () => {
           signIn(() => login({ email: String(credentials.get('email') || '').trim(), password: String(credentials.get('password') || '') }));
         }} className="auth-form">
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">{t('email')}</label>
             <input
               id="email"
               name="email"
@@ -117,14 +119,14 @@ const LoginPage = () => {
               autoComplete="username"
               required
               className="auth-input"
-              placeholder="votre.email@exemple.com"
+              placeholder={t('emailPlaceholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Mot de passe</label>
+            <label htmlFor="password">{t('password')}</label>
             <PasswordInput
               id="password"
               name="password"
@@ -139,15 +141,15 @@ const LoginPage = () => {
           </div>
 
           <button type="submit" disabled={loading} className="auth-btn">
-            {loading ? 'Connexion en cours...' : 'Se connecter'}
+            {loading ? t('loggingIn') : t('login')}
           </button>
-          <Link to="/forgot-password" className="link-highlight">Mot de passe oublié ?</Link>
+          <Link to="/forgot-password" className="link-highlight">{t('forgotPassword')}</Link>
         </form>}
 
         <div className="auth-link">
-          <span>Pas encore de compte ? </span>
+          <span>{t('noAccount')} </span>
           <Link to="/register" className="link-highlight">
-            S'inscrire
+            {t('register')}
           </Link>
         </div>
       </div>

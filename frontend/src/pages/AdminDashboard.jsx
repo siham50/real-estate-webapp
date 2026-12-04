@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import AdminSidebar from '../components/admin/AdminSidebar';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +7,7 @@ import NotificationDropdown from '../components/layout/NotificationDropdown';
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const handleLogout = () => {
     logout();
@@ -16,12 +17,15 @@ const AdminDashboard = () => {
   return (
     <div className="admin-layout">
       {/* Sidebar gauche fixe */}
-      <AdminSidebar />
+      <AdminSidebar open={sidebarOpen} />
 
       {/* Contenu principal droite */}
       <div className="admin-content">
         {/* Header avec titre, notifications, retour au site et déconnexion */}
         <header className="admin-header">
+          <button type="button" className="admin-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded={sidebarOpen} aria-label={sidebarOpen ? 'Masquer le menu administrateur' : 'Afficher le menu administrateur'} title={sidebarOpen ? 'Masquer le menu' : 'Afficher le menu'} onClick={() => setSidebarOpen(open => !open)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
           <div>
             <h1 className="admin-header-title">Espace Administrateur</h1>
             <p className="admin-header-subtitle">Supervision globale et gestion de la plateforme Urbanet</p>

@@ -21,6 +21,31 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AgencyProfileRepository agencyProfileRepository;
+
+    @org.springframework.transaction.annotation.Transactional
+    public void deactivateOwnAccount(String email) {
+        User user = userRepository.findByEmailForUpdate(email).orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
+        if (user.getRole() != Role.CLIENT && user.getRole() != Role.PROFESSIONAL) throw new IllegalArgumentException("Action non autorisée.");
+        if (!user.isActive()) throw new IllegalArgumentException("Ce compte est déjà désactivé.");
+        if (user.getLocalPasswordSet() == null) user.setLocalPasswordSet(user.hasUsablePassword());
+        user.setVoluntarilyDeactivated(true);
+        user.setActive(false);
+        user.setPasswordRevision(user.revision() + 1);
+        user.setPasswordNonce(null);
+        userRepository.save(user);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public UserDTO reactivateOwnAccount(String email) {
+        User user = userRepository.findByEmailForUpdate(email).orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
+        if ((user.getRole() != Role.CLIENT && user.getRole() != Role.PROFESSIONAL)
+                || user.isActive() || !Boolean.TRUE.equals(user.getVoluntarilyDeactivated())
+                || Boolean.TRUE.equals(user.getPermanentlyDeleted()))
+            throw new IllegalArgumentException("Ce compte ne peut pas être réactivé.");
+        user.setActive(true);
+        user.setVoluntarilyDeactivated(false);
+        return mapUserWithAgencyProfile(userRepository.save(user));
+    }
     public long countUsers() {
         return userRepository.count();
     }
@@ -67,6 +92,7 @@ public class UserService {
 
     public UserDTO updateUser(Long id, User updatedUser) {
         User existingUser = findUserById(id);
+        if (Boolean.TRUE.equals(existingUser.getPermanentlyDeleted())) throw new IllegalArgumentException("Ce compte supprimé ne peut pas être modifié.");
 
         if (updatedUser.getEmail() != null && !updatedUser.getEmail().equals(existingUser.getEmail())) {
             if (userRepository.existsByEmail(updatedUser.getEmail())) {

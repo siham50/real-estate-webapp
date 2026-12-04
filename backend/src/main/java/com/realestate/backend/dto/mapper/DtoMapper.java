@@ -42,6 +42,8 @@ public class DtoMapper {
                 .identityDocumentUrl(user.getIdentityDocumentUrl())
                 .identityDocumentUrl2(user.getIdentityDocumentUrl2())
                 .isActive(user.isActive())
+                .voluntarilyDeactivated(Boolean.TRUE.equals(user.getVoluntarilyDeactivated()))
+                .permanentlyDeleted(Boolean.TRUE.equals(user.getPermanentlyDeleted()))
                 .createdAt(user.getCreatedAt())
                 .build();
     }

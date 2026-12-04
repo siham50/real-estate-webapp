@@ -2,17 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import ClientBookings from '../components/client/ClientBookings';
-import ClientReviewsList from '../components/client/ClientReviewsList';
 import EditProfileForm from '../components/profile/EditProfileForm';
 import { useAuth } from '../context/AuthContext';
 import { uploadFile, updateIdentityDocuments } from '../services/api';
-import PropertyCard from '../components/PropertyCard';
-import { useFavorites } from '../context/FavoritesContext';
 
 const ClientProfilePage = () => {
   const { user, updateUserState, logout } = useAuth();
-  const { favorites, loading: favoritesLoading, error: favoritesError, refresh: refreshFavorites } = useFavorites();
 
   const [cinFiles, setCinFiles] = useState([]);
   const [removedDocuments, setRemovedDocuments] = useState([]);
@@ -235,16 +230,6 @@ const ClientProfilePage = () => {
                 )}
               </div>
             </div>
-            <div className="action-card profile-favorites-card">
-              <div className="action-card-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
-              </div>
-              <div className="action-card-content">
-                <h3 className="action-card-title">Mes favoris</h3>
-                <p className="action-card-desc">Retrouvez les biens que vous avez enregistrés.</p>
-                <a href="#favoris" className="action-card-link">Voir mes favoris ↓</a>
-              </div>
-            </div>
             </div>
           </div>
 
@@ -268,42 +253,8 @@ const ClientProfilePage = () => {
               </div>
             </div>
 
-            <div className="action-card">
-              <div className="action-card-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-              </div>
-              <div className="action-card-content">
-                <h3 className="action-card-title">Mes Réservations</h3>
-                <p className="action-card-desc">
-                  Suivez vos demandes de visites programmées avec les vendeurs et agences.
-                </p>
-                <a href="#reservations" className="action-card-link">
-                  Voir mes rendez-vous ↓
-                </a>
-              </div>
-            </div>
           </div>
 
-          <section id="favoris" className="profile-card" style={{ marginTop: 30 }}>
-            <h2 className="card-section-title">Mes favoris</h2>
-            {favoritesError && <div className="agency-alert-error" role="alert">{favoritesError} <button type="button" onClick={refreshFavorites}>Réessayer</button></div>}
-            {favoritesLoading ? <p>Chargement de vos favoris...</p> : favorites.length ? <div className="urbanet-properties-grid" style={{ marginTop: 20 }}>{favorites.map(property => <PropertyCard key={property.id} property={property} />)}</div> : !favoritesError && <p>Vous n'avez pas encore de bien favori. Sélectionnez le cœur sur une annonce pour l'ajouter ici.</p>}
-          </section>
-
-          {/* Section Mes réservations */}
-          <section className="client-reservations-section" id="reservations">
-            <ClientBookings />
-          </section>
-
-          {/* Section Mes avis et notes sur d'autres annonces */}
-          <section className="client-reviews-section" style={{ marginTop: '30px' }}>
-            <ClientReviewsList clientId={user?.id} />
-          </section>
         </div>
       </main>
       <Footer />

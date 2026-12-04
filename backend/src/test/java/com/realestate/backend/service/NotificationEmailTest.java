@@ -27,6 +27,21 @@ class NotificationEmailTest {
     @Autowired UserRepository users;
     @MockBean RegistrationEmailService mail;
 
+    @Test void queuesMessageEmailWithoutAddingBellNotification() {
+        var recipient = users.save(User.builder().firstName("A").lastName("B").email("message@example.test")
+                .phone("123").password("x").role(Role.CLIENT).build());
+        var sender = users.save(User.builder().firstName("Karim").lastName("Benali").email("sender@example.test")
+                .phone("456").password("x").role(Role.PROFESSIONAL).build());
+        service.queueMessageEmail(recipient, sender);
+        var ids = notifications.findEmailsToSend(LocalDateTime.now(), PageRequest.of(0, 20));
+        assertEquals(1, ids.size());
+        assertTrue(notifications.findByUserIdOrderByCreatedAtDesc(recipient.getId()).isEmpty());
+        assertEquals(0, notifications.countByUserIdAndIsReadFalse(recipient.getId()));
+        delivery.deliver(ids.get(0));
+        delivery.deliver(ids.get(0));
+        verify(mail, times(1)).sendMessageNotification(recipient.getEmail(), "Karim Benali vous a envoyé un nouveau message.");
+    }
+
     @Test void retriesFailureAndSendsOnlyOnceAfterSuccess() {
         var user = users.save(User.builder().firstName("A").lastName("B").email("notify@example.test")
                 .phone("123").password("x").role(Role.CLIENT).build());

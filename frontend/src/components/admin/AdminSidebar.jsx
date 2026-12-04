@@ -1,9 +1,9 @@
 import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 
-const AdminSidebar = () => {
+const AdminSidebar = ({ open = true }) => {
   return (
-    <aside className="sidebar">
+    <aside id="admin-sidebar" className="sidebar" hidden={!open}>
       {/* Top Logo */}
       <div className="sidebar-header">
         <Link to="/admin" className="sidebar-logo-brand">
@@ -80,6 +80,9 @@ const AdminSidebar = () => {
             <line x1="4" y1="22" x2="4" y2="15" />
           </svg>
           <span>Signalements</span>
+        </NavLink>
+        <NavLink to="/admin/support" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Support</span>
         </NavLink>
       </nav>
     </aside>

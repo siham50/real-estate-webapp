@@ -27,6 +27,8 @@ public class MessageService {
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
     private final MessagePolicy messagePolicy;
+    private final NotificationService notificationService;
+    private final ConversationPresenceService presence;
     @Value("${urbanet.messaging.client-per-minute:20}") private int perMinute;
     @Value("${urbanet.messaging.client-per-hour:100}") private int perHour;
 
@@ -69,6 +71,8 @@ public class MessageService {
             throw new IllegalArgumentException("Message non envoyé : ne partagez pas de numéro de carte, mot de passe ou code de vérification.");
 
         Message saved = messageRepository.save(Message.builder().conversation(conversation).sender(sender).content(content).isRead(false).build());
+        User recipient = Objects.equals(conversation.getUser1().getId(), senderId) ? conversation.getUser2() : conversation.getUser1();
+        if (!presence.isPresent(conversationId, recipient.getId())) notificationService.queueMessageEmail(recipient, sender);
         return DtoMapper.toMessageDTO(saved);
     }
 
@@ -77,6 +81,13 @@ public class MessageService {
         if (!conversation.getUser1().getEmail().equals(email) && !conversation.getUser2().getEmail().equals(email))
             throw new AccessDeniedException("Accès à cette conversation refusé.");
         return conversation;
+    }
+
+    public void updatePresence(Long conversationId, String email, String tabId, boolean active) {
+        Conversation conversation = requireParticipant(conversationId, email);
+        User user = conversation.getUser1().getEmail().equals(email) ? conversation.getUser1() : conversation.getUser2();
+        if (active) presence.touch(conversationId, user.getId(), tabId);
+        else presence.leave(conversationId, user.getId(), tabId);
     }
 
     @Transactional(readOnly = true)

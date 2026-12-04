@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getReviewsByClient } from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ClientReviewsList = ({ clientId }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { language, t } = useLanguage();
 
   const fetchReviews = useCallback(async () => {
     if (!clientId) return;
@@ -14,7 +16,7 @@ const ClientReviewsList = ({ clientId }) => {
       const data = await getReviewsByClient(clientId);
       setReviews(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message || 'Erreur lors du chargement de vos avis.');
+      setError('load');
     } finally {
       setLoading(false);
     }
@@ -44,7 +46,7 @@ const ClientReviewsList = ({ clientId }) => {
   };
 
   return (
-    <div className="client-reviews-card" style={{
+    <div className="client-reviews-card" dir={language === 'ar' ? 'rtl' : 'ltr'} style={{
       background: '#ffffff',
       borderRadius: '12px',
       border: '1px solid #e2e8f0',
@@ -76,10 +78,10 @@ const ClientReviewsList = ({ clientId }) => {
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#0f172a', fontWeight: 600 }}>
-              Mes Avis et Notes sur d'autres annonces
+              {t('reviewsTitle')}
             </h3>
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>
-              Consultez l'historique des notes et commentaires que vous avez publiés suite à vos visites.
+              {t('reviewsIntro')}
             </p>
           </div>
         </div>
@@ -91,13 +93,13 @@ const ClientReviewsList = ({ clientId }) => {
           fontSize: '0.82rem',
           fontWeight: 600
         }}>
-          {reviews.length} avis publié{reviews.length > 1 ? 's' : ''}
+          {reviews.length} {t('reviewsCount')}
         </span>
       </div>
 
       {loading && (
         <div style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>
-          Chargement de vos avis...
+          {t('reviewsLoading')}
         </div>
       )}
 
@@ -110,7 +112,7 @@ const ClientReviewsList = ({ clientId }) => {
           fontSize: '0.9rem',
           marginBottom: '16px'
         }}>
-          {error}
+          {t('reviewsError')}
         </div>
       )}
 
@@ -124,10 +126,10 @@ const ClientReviewsList = ({ clientId }) => {
         }}>
           <div style={{ fontSize: '2rem', marginBottom: '8px' }}>✍️</div>
           <p style={{ color: '#0f172a', fontWeight: 600, margin: '0 0 4px 0' }}>
-            Aucun avis publié pour le moment
+            {t('reviewsEmpty')}
           </p>
           <p style={{ color: '#64748b', fontSize: '0.88rem', margin: 0 }}>
-            Après avoir effectué et terminé une visite de bien, vous pourrez noter et laisser un avis sur l'annonce.
+            {t('reviewsEmptyHelp')}
           </p>
         </div>
       )}
@@ -136,16 +138,16 @@ const ClientReviewsList = ({ clientId }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {reviews.map((rev) => {
             const dateStr = rev.createdAt
-              ? new Date(rev.createdAt).toLocaleDateString('fr-FR', {
+              ? new Date(rev.createdAt).toLocaleDateString(language, {
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
                 })
-              : 'Date inconnue';
+              : t('unknownDate');
 
             const targetName = rev.targetUser
               ? `${rev.targetUser.firstName || ''} ${rev.targetUser.lastName || ''}`.trim() || rev.targetUser.email
-              : 'Propriétaire / Agence';
+              : t('ownerAgency');
 
             return (
               <div
@@ -172,7 +174,7 @@ const ClientReviewsList = ({ clientId }) => {
                       </div>
                     )}
                     <div style={{ fontSize: '0.85rem', color: '#475569', marginTop: '2px' }}>
-                      Destinataire : <strong>{targetName}</strong>
+                      {t('recipient')} : <strong>{targetName}</strong>
                     </div>
                   </div>
 
@@ -207,11 +209,11 @@ const ClientReviewsList = ({ clientId }) => {
                     border: '1px solid #e2e8f0',
                     lineHeight: '1.5'
                   }}>
-                    « {rev.comment} »
+                    <span dir="auto">« {rev.comment} »</span>
                   </p>
                 ) : (
                   <p style={{ margin: 0, fontSize: '0.85rem', color: '#94a3b8', fontStyle: 'italic' }}>
-                    Aucun commentaire rédigé (note seule).
+                    {t('noComment')}
                   </p>
                 )}
               </div>

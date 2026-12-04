@@ -31,13 +31,16 @@ public class ResidenceController {
     }
 
     @GetMapping({"/owner/{ownerId}", "/user/{ownerId}"})
-    public ResponseEntity<List<ResidenceDTO>> getResidencesByOwner(@PathVariable Long ownerId) {
-        return ResponseEntity.ok(residenceService.getResidencesByOwnerId(ownerId));
+    public ResponseEntity<List<ResidenceDTO>> getResidencesByOwner(@PathVariable Long ownerId, Authentication auth) {
+        return ResponseEntity.ok(residenceService.getResidencesByOwnerId(ownerId, auth == null ? null : auth.getName()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ResidenceDTO> getResidenceById(@PathVariable Long id, Authentication auth) {
         try {
+            var owner = residenceService.findResidenceById(id).getOwner();
+            boolean ownerCanView = owner != null && Boolean.TRUE.equals(owner.getVoluntarilyDeactivated()) && auth != null && owner.getEmail().equals(auth.getName());
+            if ((owner == null || !owner.isActive()) && !ownerCanView && (auth == null || auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN")))) return ResponseEntity.notFound().build();
             ResidenceDTO residence = residenceService.getResidenceById(id);
             if (residence.isArchived() && (auth == null || (!auth.getName().equals(residence.getOwner().getEmail()) && auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))))) return ResponseEntity.notFound().build();
             return ResponseEntity.ok(residence);

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getUserNotifications, markNotificationAsRead } from '../../services/api';
 
-const NotificationDropdown = () => {
+const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavigate = () => {} }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
@@ -58,6 +58,7 @@ const NotificationDropdown = () => {
 
     // 1. Fermer le dropdown
     setIsOpen(false);
+    onNavigate();
 
     // 2. Marquer comme lu si nécessaire
     if (isUnread) {
@@ -166,7 +167,7 @@ const NotificationDropdown = () => {
   return (
     <div
       ref={dropdownRef}
-      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', width: sidebar ? '100%' : undefined }}
     >
       {/* Bouton cloche */}
       <button
@@ -185,11 +186,14 @@ const NotificationDropdown = () => {
           cursor: 'pointer',
           transition: 'all 0.2s ease',
           color: '#0f172a',
+          ...(sidebar ? { width: '100%', height: '44px', border: 0, borderRadius: '10px', padding: '0 12px', justifyContent: 'flex-start', gap: '12px', background: isOpen ? '#edf3f9' : 'transparent', fontWeight: 600, fontSize: '.94rem' } : {}),
         }}
-        aria-label="Notifications"
-        title="Notifications"
+        aria-label={label}
+        aria-expanded={isOpen}
+        title={label}
       >
-        <span style={{ fontSize: '1.05rem', lineHeight: 1 }}>🔔</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+        {sidebar && <span>{label}</span>}
 
         {/* Badge rouge notifications non lues */}
         {unreadCount > 0 && (
@@ -210,6 +214,7 @@ const NotificationDropdown = () => {
               justifyContent: 'center',
               padding: '0 4px',
               boxShadow: '0 0 0 2px #ffffff',
+              ...(sidebar ? { top: '13px', right: '12px' } : {}),
             }}
           >
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -220,6 +225,7 @@ const NotificationDropdown = () => {
       {/* Menu déroulant (Dropdown) */}
       {isOpen && (
         <div
+          className={sidebar ? 'sidebar-notification-menu' : 'header-notification-menu'}
           style={{
             position: 'absolute',
             top: 'calc(100% + 10px)',

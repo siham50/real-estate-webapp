@@ -21,7 +21,7 @@ const Footer = () => {
     if (isAgency) {
       return '/agency/dashboard?newProperty=true';
     }
-    return '/agency/dashboard?newProperty=true';
+    return '/client/dashboard?newProperty=true';
   };
 
   const handleFooterLogoClick = (e) => {
@@ -99,7 +99,7 @@ const Footer = () => {
                 <ul className="footer-links">
                   <li><Link to="/agency/dashboard">Tableau de bord</Link></li>
                   <li><Link to="/agency/dashboard?tab=properties">Mes Biens</Link></li>
-                  <li><Link to="/agency/dashboard">Mes Résidences</Link></li>
+                  <li><Link to="/agency/dashboard?tab=residences">Mes Résidences</Link></li>
                   <li><Link to="/messages">Messagerie</Link></li>
                   <li><Link to="/profile/agency">Profil de l'agence</Link></li>
                 </ul>
@@ -114,7 +114,8 @@ const Footer = () => {
                     <li><Link to="/properties?type=VILLA_HOUSE">Villas & maisons</Link></li>
                     <li><Link to="/properties?type=APARTMENT">Appartements</Link></li>
                     <li><Link to="/properties?type=OFFICE">Bureaux</Link></li>
-                    <li><Link to="/properties?type=LAND">Terrains & locaux</Link></li>
+                    <li><Link to="/properties?type=LAND">Terrains</Link></li>
+                    <li><Link to="/properties?type=COMMERCIAL">Locaux commerciaux</Link></li>
                   </ul>
                 </div>
 
@@ -137,10 +138,11 @@ const Footer = () => {
             <div className="footer-col">
               <h4 className="footer-col-title">URBANET</h4>
               <ul className="footer-links">
-                <li><Link to="/#apropos">À propos</Link></li>
+                <li><Link to="/a-propos">À propos</Link></li>
                 <li><Link to={getPublishLink()}>Publier une annonce</Link></li>
-                <li><Link to="/#contact">Aide & contact</Link></li>
-                <li><Link to="/#cgu">Conditions d'utilisation</Link></li>
+                <li><Link to="/aide">Aide</Link></li>
+                <li><Link to="/contact">Contacter le support</Link></li>
+                <li><Link to="/conditions">Conditions d'utilisation</Link></li>
               </ul>
             </div>
           </div>

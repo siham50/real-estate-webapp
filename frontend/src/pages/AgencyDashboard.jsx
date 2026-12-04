@@ -11,9 +11,11 @@ import AgencyAvailabilities from '../components/agency/AgencyAvailabilities';
 import ResidenceFormModal from '../components/ResidenceFormModal';
 import PropertyFormModal from '../components/PropertyFormModal';
 import PropertyReviewsModal from '../components/property/PropertyReviewsModal';
+import useOwnerBookingCount from '../components/owner/useOwnerBookingCount';
 
 const AgencyDashboard = () => {
   const { user, logout } = useAuth();
+  const bookingCount = useOwnerBookingCount(user?.id);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -35,8 +37,8 @@ const AgencyDashboard = () => {
     if (params.get('newProperty') === 'true') {
       setActiveTab('properties');
       setShowPropertyModal(true);
-    } else if (params.get('tab') === 'properties') {
-      setActiveTab('properties');
+    } else if (['properties', 'residences', 'bookings', 'availabilities'].includes(params.get('tab'))) {
+      setActiveTab(params.get('tab'));
     }
   }, [location.search]);
 
@@ -122,7 +124,7 @@ const AgencyDashboard = () => {
               <div>
                 <h1 className="agency-dashboard-title">Espace Agence</h1>
                 <p className="agency-dashboard-subtitle">
-                  Bienvenue, <strong>{user?.firstName}</strong> — gérez vos résidences, biens, disponibilités et demandes de visites.
+                  Bienvenue, <strong>{user?.firstName}</strong>, gérez vos résidences, biens, disponibilités et demandes de visites.
                 </p>
               </div>
             </div>
@@ -218,6 +220,7 @@ const AgencyDashboard = () => {
                   <polyline points="10 9 9 9 8 9" />
                 </svg>
                 Demandes de visites
+                <span className="agency-tab-count" title={bookingCount === null ? 'Nombre indisponible' : 'Nombre total de demandes'}>{bookingCount ?? '–'}</span>
               </button>
 
               <button
@@ -235,7 +238,7 @@ const AgencyDashboard = () => {
               </button>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="agency-add-actions">
               <button
                 type="button"
                 className="agency-btn-add"
@@ -290,6 +293,7 @@ const AgencyDashboard = () => {
                     <h3 className="table-title">Résidences ({residencesCount})</h3>
                     <AgencyResidenceList
                       residences={residences}
+                      properties={properties}
                       onDeleted={handleResidenceDeleted}
                       onUpdated={handleResidenceUpdated}
                       onEdit={(res) => setEditingResidence(res)}

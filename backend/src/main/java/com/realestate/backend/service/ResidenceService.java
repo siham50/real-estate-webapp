@@ -31,7 +31,7 @@ public class ResidenceService {
 
     public List<ResidenceDTO> getAllResidences() {
         return residenceRepository.findByVerificationStatusAndIsDeletedFalse(VerificationStatus.VERIFIED).stream()
-                .filter(r -> !r.isDeleted() && !r.isArchived() && r.isAvailable() && r.getVerificationStatus() == VerificationStatus.VERIFIED)
+                .filter(r -> r.getOwner() != null && r.getOwner().isActive() && !r.isDeleted() && !r.isArchived() && r.isAvailable() && r.getVerificationStatus() == VerificationStatus.VERIFIED)
                 .map(DtoMapper::toResidenceDTO)
                 .toList();
     }
@@ -178,8 +178,9 @@ public class ResidenceService {
         return DtoMapper.toResidenceDTO(savedResidence);
     }
 
-    public List<ResidenceDTO> getResidencesByOwnerId(Long ownerId) {
+    public List<ResidenceDTO> getResidencesByOwnerId(Long ownerId, String requesterEmail) {
         return residenceRepository.findByOwnerIdAndIsDeletedFalse(ownerId).stream()
+                .filter(r -> r.getOwner() != null && (r.getOwner().isActive() || (Boolean.TRUE.equals(r.getOwner().getVoluntarilyDeactivated()) && r.getOwner().getEmail().equals(requesterEmail))))
                 .map(DtoMapper::toResidenceDTO)
                 .toList();
     }

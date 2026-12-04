@@ -58,6 +58,7 @@ public class ConversationService {
                 .orElseThrow(() -> new RuntimeException("Utilisateur user1 introuvable avec l'id : " + user1Id));
         User user2 = userRepository.findById(user2Id)
                 .orElseThrow(() -> new RuntimeException("Utilisateur user2 introuvable avec l'id : " + user2Id));
+        if (!user1.isActive() || !user2.isActive()) throw new IllegalArgumentException("Ce compte n'est plus disponible.");
 
         Property property = null;
         if (propertyId != null) {

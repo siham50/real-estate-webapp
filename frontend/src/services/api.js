@@ -8,8 +8,13 @@ const api = axios.create({
 });
 
 export const getFavorites = async () => (await api.get('/favorites')).data;
+export const sendSupportMessage = async (subject, message) => api.post('/support/messages', { subject, message });
+export const getSupportMessages = async () => (await api.get('/admin/support/messages')).data;
 export const addFavorite = async (id) => { await api.put(`/favorites/${id}`); };
 export const removeFavorite = async (id) => { await api.delete(`/favorites/${id}`); };
+export const deactivateAccount = async () => { await api.post('/users/me/deactivate'); };
+export const reactivateAccount = async () => (await api.post('/users/me/reactivate')).data;
+export const deleteOwnAccount = async () => { await api.post('/users/me/delete-account'); };
 
 // Intercepteur de requête : injecter automatiquement le token JWT
 api.interceptors.request.use(
@@ -826,6 +831,10 @@ export const updateReportStatus = async (id, status) => {
 // ─── Messagerie / Chat (Conversations & Messages) ─────────────────────────────
 
 export const getUnreadConversationCount = async () => (await api.get('/messages/unread-conversations/count')).data.count;
+export const updateConversationPresence = async (conversationId, tabId, active) => {
+  if (active) await api.post(`/messages/conversation/${conversationId}/presence`, { tabId });
+  else await api.delete(`/messages/conversation/${conversationId}/presence/${tabId}`);
+};
 export const markConversationRead = async (conversationId, throughId) => {
   await api.patch(`/messages/conversation/${conversationId}/read`, null, { params: { throughId } });
   window.dispatchEvent(new Event('urbanet:messages-read'));

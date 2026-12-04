@@ -16,14 +16,27 @@ class FavoriteServiceTest {
         var users = mock(UserRepository.class);
         var properties = mock(PropertyRepository.class);
         var user = User.builder().id(3L).email("client@example.com").build();
-        var visible = Property.builder().id(1L).isAvailable(true).verificationStatus(VerificationStatus.VERIFIED).build();
-        var hidden = Property.builder().id(2L).isAvailable(false).verificationStatus(VerificationStatus.VERIFIED).build();
+        var visible = Property.builder().id(1L).owner(user).isAvailable(true).verificationStatus(VerificationStatus.VERIFIED).build();
+        var hidden = Property.builder().id(2L).owner(user).isAvailable(false).verificationStatus(VerificationStatus.VERIFIED).build();
         when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(favorites.findByUserIdOrderByIdDesc(3L)).thenReturn(List.of(Favorite.builder().property(visible).build(), Favorite.builder().property(hidden).build()));
         var service = new FavoriteService(favorites, users, properties);
         var result = service.list(user.getEmail());
         assertEquals(1, result.size());
         assertEquals(1L, result.get(0).getId());
+    }
+
+    @Test
+    void hidesFavoritesOfDeactivatedOwners() {
+        var favorites = mock(FavoriteRepository.class);
+        var users = mock(UserRepository.class);
+        var viewer = User.builder().id(3L).email("client@example.com").build();
+        var owner = User.builder().id(4L).isActive(false).voluntarilyDeactivated(true).build();
+        var property = Property.builder().id(1L).owner(owner).isAvailable(true).verificationStatus(VerificationStatus.VERIFIED).build();
+        when(users.findByEmail(viewer.getEmail())).thenReturn(Optional.of(viewer));
+        when(favorites.findByUserIdOrderByIdDesc(3L)).thenReturn(List.of(Favorite.builder().property(property).build()));
+        var service = new FavoriteService(favorites, users, mock(PropertyRepository.class));
+        assertTrue(service.list(viewer.getEmail()).isEmpty());
     }
 
     @Test

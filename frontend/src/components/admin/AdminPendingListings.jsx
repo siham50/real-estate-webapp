@@ -229,7 +229,7 @@ const AdminPendingListings = () => {
                   <td>
                     <div style={{ fontWeight: 600, color: '#0f172a' }}>{item.displayTitle}</div>
                     <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                      📍 {item.address ? `${item.address}, ` : ''}{item.city || 'Maroc'}
+                      {item.address ? `${item.address}, ` : ''}{item.city || 'Maroc'}
                     </div>
                   </td>
 
@@ -270,7 +270,7 @@ const AdminPendingListings = () => {
                         }}
                         onClick={() => setSelectedItemForDocs(item)}
                       >
-                        <span>📄 Voir documents ({item.allDocs.length})</span>
+                        <span>Voir documents ({item.allDocs.length})</span>
                       </button>
                     ) : (
                       <span style={{ fontSize: '0.82rem', color: '#94a3b8' }}>Aucun document</span>
@@ -295,7 +295,7 @@ const AdminPendingListings = () => {
                         disabled={isProcessing}
                         onClick={() => handleApprove(item)}
                       >
-                        {isProcessing ? 'Traitement...' : '✓ Approuver'}
+                        {isProcessing ? 'Traitement...' : 'Approuver'}
                       </button>
 
                       <button
@@ -314,7 +314,7 @@ const AdminPendingListings = () => {
                         disabled={isProcessing}
                         onClick={() => handleReject(item)}
                       >
-                        ✕ Rejeter
+                        Rejeter
                       </button>
                     </div>
                   </td>
@@ -402,7 +402,7 @@ const AdminPendingListings = () => {
             <div style={{ marginBottom: '32px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>🏠 Biens en attente de validation</span>
+                  <span>Biens en attente de validation</span>
                   <span style={{ fontSize: '0.78rem', background: '#e0e7ff', color: '#3730a3', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>
                     {filteredProps.length}
                   </span>
@@ -417,7 +417,7 @@ const AdminPendingListings = () => {
             <div style={{ marginBottom: '32px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>🏢 Résidences en attente de validation</span>
+                  <span>Résidences en attente de validation</span>
                   <span style={{ fontSize: '0.78rem', background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>
                     {filteredRes.length}
                   </span>
@@ -491,7 +491,7 @@ const AdminPendingListings = () => {
                   padding: '4px 8px',
                 }}
               >
-                ✕
+                Fermer
               </button>
             </div>
 
@@ -525,7 +525,7 @@ const AdminPendingListings = () => {
                         >
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                             <span style={{ fontWeight: 600, fontSize: '0.88rem', color: '#1e293b' }}>
-                              {pdf ? '📕 Document PDF' : '🖼️ Document Image'} #{idx + 1}
+                              {pdf ? 'Document PDF' : 'Document image'} #{idx + 1}
                             </span>
                             <a
                               href={fullUrl}
@@ -544,7 +544,6 @@ const AdminPendingListings = () => {
 
                           {pdf ? (
                             <div style={{ textAlign: 'center', padding: '16px', background: '#ffffff', borderRadius: '6px', border: '1px dashed #cbd5e1' }}>
-                              <span style={{ fontSize: '36px', display: 'block', marginBottom: '6px' }}>📕</span>
                               <p style={{ margin: '0 0 10px', fontSize: '0.85rem', color: '#475569' }}>
                                 Titre foncier ou acte notarié au format PDF
                               </p>
