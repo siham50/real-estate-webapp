@@ -8,6 +8,8 @@ const api = axios.create({
 });
 
 export const getFavorites = async () => (await api.get('/favorites')).data;
+export const sendSupportMessage = async (subject, message) => api.post('/support/messages', { subject, message });
+export const getSupportMessages = async () => (await api.get('/admin/support/messages')).data;
 export const addFavorite = async (id) => { await api.put(`/favorites/${id}`); };
 export const removeFavorite = async (id) => { await api.delete(`/favorites/${id}`); };
 export const deactivateAccount = async () => { await api.post('/users/me/deactivate'); };

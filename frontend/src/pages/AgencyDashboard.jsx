@@ -37,8 +37,8 @@ const AgencyDashboard = () => {
     if (params.get('newProperty') === 'true') {
       setActiveTab('properties');
       setShowPropertyModal(true);
-    } else if (params.get('tab') === 'properties') {
-      setActiveTab('properties');
+    } else if (['properties', 'residences', 'bookings', 'availabilities'].includes(params.get('tab'))) {
+      setActiveTab(params.get('tab'));
     }
   }, [location.search]);
 

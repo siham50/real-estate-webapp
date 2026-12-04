@@ -87,6 +87,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth", "/api/auth/**").permitAll()
                         .requestMatchers("/api/admin/residences/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/support/**").hasAnyRole("CLIENT", "PROFESSIONAL")
                         .requestMatchers("/api/owner/**").hasAnyRole("CLIENT", "PROFESSIONAL")
                         .requestMatchers(HttpMethod.DELETE, "/api/properties/*/hard").denyAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/properties/*/toggle-availability", "/api/residences/*/toggle-availability").denyAll()

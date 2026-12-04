@@ -23,6 +23,8 @@ import AdminUsers from './components/admin/AdminUsers';
 import AdminProperties from './components/admin/AdminProperties';
 import AdminPendingListings from './components/admin/AdminPendingListings';
 import AdminReports from './components/admin/AdminReports';
+import AdminSupport from './components/admin/AdminSupport';
+import { HelpPage, ContactPage, TermsPage, AboutPage } from './pages/SupportPages';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/utils/ScrollToTop';
 
@@ -33,6 +35,10 @@ function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/aide" element={<HelpPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/conditions" element={<TermsPage />} />
+        <Route path="/a-propos" element={<AboutPage />} />
         <Route path="/properties" element={<SearchResultsPage />} />
         <Route path="/properties/:id" element={<PropertyDetailsPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -96,6 +102,7 @@ function App() {
           <Route path="properties" element={<AdminProperties />} />
           <Route path="pending-listings" element={<AdminPendingListings />} />
           <Route path="reports" element={<AdminReports />} />
+          <Route path="support" element={<AdminSupport />} />
         </Route>
       </Routes>
       </FavoritesProvider>
