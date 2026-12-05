@@ -96,6 +96,12 @@ Vite affiche l’adresse locale à utiliser, généralement <http://localhost:51
 
 Le backend utilise Java 21 et Maven. Depuis `backend/`, `mvn test` lance les tests Maven et `mvn -DskipTests compile` vérifie la compilation. Sa connexion MySQL par défaut vise le nom Docker `mysql-db` ; pour un lancement hors Docker, fournissez une URL de base de données accessible depuis l’hôte via `SPRING_DATASOURCE_URL`.
 
+Les tests frontend utilisent le testeur intégré à Node.js et se lancent depuis `frontend/` avec `npm test`. Ils vérifient notamment les statuts des annonces et l’ancienneté affichée sur les profils.
+
+## Intégration continue
+
+Le workflow GitHub Actions [CI](.github/workflows/ci.yml) se déclenche à chaque push et pull request. Il exécute en parallèle les tests frontend et leur compilation, ainsi que les tests unitaires et d’intégration du backend avec Java 21. Les tests d’intégration utilisent une base H2 temporaire et des services simulés ; aucune configuration SMTP ou Google réelle n’est nécessaire.
+
 Hibernate est configuré avec `spring.jpa.hibernate.ddl-auto=update` pour le développement : le schéma est mis à jour au démarrage. Pour un environnement de production, prévoyez des migrations contrôlées et une stratégie de sauvegarde.
 
 ## E-mails et authentification Google
