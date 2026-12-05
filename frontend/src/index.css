@@ -5274,6 +5274,9 @@ img {
   justify-content: center;
   flex-shrink: 0;
 }
+.profile-avatar-link { text-decoration: none; transition: background-color .2s, box-shadow .2s; }
+.profile-avatar-link:hover { background: #244a7c; color: #fff; }
+.profile-avatar-link:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
 
 .client-email-sub {
   display: block;

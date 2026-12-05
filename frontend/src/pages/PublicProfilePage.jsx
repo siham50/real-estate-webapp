@@ -59,7 +59,7 @@ export default function PublicProfilePage() {
   return <div className="urbanet-app-root"><Header/><main className="profile-page-main"><div className="urbanet-container public-profile">
     {error ? <p role="alert">{error}</p> : !data ? <p>Chargement du profil…</p> : <>
       <section className="public-profile-header"><div className="public-profile-avatar">{p.profileImageUrl ? <img src={getImageUrl(p.profileImageUrl)} alt="" /> : (p.companyName || p.firstName || '?').charAt(0).toUpperCase()}</div><div><h1>{p.companyName || `${p.firstName} ${p.lastName}`}</h1><p>{p.role === 'PROFESSIONAL' ? 'Agence immobilière' : 'Particulier'} {p.verified && <span className="public-profile-badge">✓ Vérifié Urbanet</span>}</p>{accountAge(p.createdAt) && <p>{accountAge(p.createdAt)}</p>}<p>{p.reviewCount ? `Moyenne des biens : ${Number(p.averageRating).toFixed(1)} / 5 · ${p.reviewCount} avis` : 'Aucun avis sur les biens'}</p></div>
-        {user?.role === 'CLIENT' && String(user.id) !== id && <button className="agency-btn-cancel" onClick={() => setReporting(true)}>Signaler ce profil</button>}
+        {['CLIENT', 'PROFESSIONAL'].includes(user?.role) && String(user.id) !== id && <button className="agency-btn-cancel" onClick={() => setReporting(true)}>Signaler ce profil</button>}
       </section>
       {p.bio && <section className="public-profile-bio"><h2>À propos</h2><p>{p.bio}</p></section>}
       {reporting && <ReportModal profile={p} user={user} onClose={() => setReporting(false)} />}

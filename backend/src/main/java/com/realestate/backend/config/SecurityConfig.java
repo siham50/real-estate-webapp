@@ -118,7 +118,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/users/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reports").hasRole("CLIENT")
-                        .requestMatchers(HttpMethod.POST, "/api/reports/user").hasRole("CLIENT")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/user").hasAnyRole("CLIENT", "PROFESSIONAL")
                         .requestMatchers("/api/reports", "/api/reports/**").hasRole("ADMIN")
                         .requestMatchers("/api/users", "/api/users/**").permitAll()
                         .anyRequest().authenticated()
