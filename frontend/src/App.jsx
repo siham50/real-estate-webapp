@@ -24,6 +24,7 @@ import AdminProperties from './components/admin/AdminProperties';
 import AdminPendingListings from './components/admin/AdminPendingListings';
 import AdminReports from './components/admin/AdminReports';
 import AdminSupport from './components/admin/AdminSupport';
+import PublicProfilePage from './pages/PublicProfilePage';
 import { HelpPage, ContactPage, TermsPage, AboutPage } from './pages/SupportPages';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/utils/ScrollToTop';
@@ -41,6 +42,7 @@ function App() {
         <Route path="/a-propos" element={<AboutPage />} />
         <Route path="/properties" element={<SearchResultsPage />} />
         <Route path="/properties/:id" element={<PropertyDetailsPage />} />
+        <Route path="/vendeurs/:id" element={<PublicProfilePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />

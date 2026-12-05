@@ -8,7 +8,6 @@ import com.realestate.backend.entity.User;
 import com.realestate.backend.entity.enums.BookingStatus;
 import com.realestate.backend.repository.BookingRepository;
 import com.realestate.backend.repository.ReviewRepository;
-import com.realestate.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,9 +19,8 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final BookingRepository bookingRepository;
-    private final UserRepository userRepository;
 
-    public ReviewDTO createReview(Review review) {
+    public ReviewDTO createReview(Review review, String authenticatedEmail) {
         // 1. Validation de la note (entre 1 et 5)
         if (review.getRating() == null || review.getRating() < 1 || review.getRating() > 5) {
             throw new IllegalArgumentException("La note doit être comprise entre 1 et 5");
@@ -37,6 +35,13 @@ public class ReviewService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Réservation introuvable avec l'id : " + bookingId));
 
+        if (booking.getClient() == null || !booking.getClient().getEmail().equalsIgnoreCase(authenticatedEmail)) {
+            throw new org.springframework.security.access.AccessDeniedException("Cette visite appartient à un autre utilisateur.");
+        }
+        if (booking.getProperty() == null || booking.getProperty().getOwner() == null) {
+            throw new IllegalArgumentException("La visite doit concerner un bien avec un propriétaire.");
+        }
+
         // Règle : Un avis n'est possible que si la réservation est COMPLETED
         if (booking.getStatus() != BookingStatus.COMPLETED) {
             throw new RuntimeException("Vous ne pouvez laisser un avis que si la visite est terminée.");
@@ -49,10 +54,6 @@ public class ReviewService {
 
         // 3. Détermination du client (auteur) et du vendeur/propriétaire (cible)
         User client = booking.getClient();
-        if (review.getResolvedClientId() != null) {
-            client = userRepository.findById(review.getResolvedClientId())
-                    .orElse(client);
-        }
 
         User targetUser = null;
         if (booking.getProperty() != null && booking.getProperty().getOwner() != null) {
@@ -61,10 +62,6 @@ public class ReviewService {
             targetUser = booking.getAvailability().getUser();
         }
 
-        if (review.getResolvedTargetUserId() != null) {
-            targetUser = userRepository.findById(review.getResolvedTargetUserId())
-                    .orElse(targetUser);
-        }
 
         if (client == null) {
             throw new IllegalStateException("Impossible de déterminer le client pour cet avis");

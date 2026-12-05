@@ -64,6 +64,13 @@ public class User {
     @Column(name = "identity_document_url_2", columnDefinition = "LONGTEXT")
     private String identityDocumentUrl2;
 
+    @Column(name = "profile_image_url")
+    private String profileImageUrl;
+    @Column(name = "banner_image_url")
+    private String bannerImageUrl;
+    @Column(name = "bio", length = 1000)
+    private String bio;
+
     @JsonProperty("isActive")
     @Builder.Default
     @Column(name = "is_active", nullable = false)

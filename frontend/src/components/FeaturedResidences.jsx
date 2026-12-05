@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getAllResidences, getAllProperties, incrementResidenceViews } from '../services/api';
 import ResidenceCard from './ResidenceCard';
 import Pagination from './Pagination';
@@ -162,6 +163,10 @@ const FeaturedResidences = ({ onSelectResidence }) => {
     setSearch(''); setCity(''); setPropertyType(''); setPurpose(''); setPage(1);
   };
 
+  const residencePhotos = (selectedResidence?.images || []).map(photo => typeof photo === 'string' ? photo : photo?.imageUrl).filter(Boolean).map(getImageUrl);
+  const currentPhoto = selectedResidence ? selectedPhoto || getImage(selectedResidence) : null;
+  const currentPhotoIndex = Math.max(0, residencePhotos.indexOf(currentPhoto));
+
   return (
     <section id="residences" className="urbanet-section urbanet-residences-section">
       <div className="urbanet-container">
@@ -276,7 +281,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
               </div>
 
               <div className="residence-modal-body">
-                <button type="button" className="image-open-button" aria-label="Voir la photo en entier"
+                <div className="residence-modal-gallery"><button type="button" className="image-open-button" aria-label="Voir la photo en entier"
                   onClick={() => setViewImage(selectedPhoto || getImage(selectedResidence))}>
                 <img
                   src={selectedPhoto || getImage(selectedResidence)}
@@ -288,6 +293,10 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                   }}
                 />
                 </button>
+                {residencePhotos.length > 1 && <>
+                  <button type="button" className="details-gallery-arrow details-gallery-prev" aria-label="Photo précédente" onClick={() => setSelectedPhoto(residencePhotos[(currentPhotoIndex - 1 + residencePhotos.length) % residencePhotos.length])}>‹</button>
+                  <button type="button" className="details-gallery-arrow details-gallery-next" aria-label="Photo suivante" onClick={() => setSelectedPhoto(residencePhotos[(currentPhotoIndex + 1) % residencePhotos.length])}>›</button>
+                </>}</div>
                 {selectedResidence.images?.length > 1 && (
                   <div className="residence-photo-thumbnails">
                     {selectedResidence.images.map((photo, index) => {
@@ -335,6 +344,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                   </div>
 
                   <div className="residence-modal-actions">
+                    {selectedResidence.owner?.id && <Link className="agency-btn-cancel public-profile-link" to={`/vendeurs/${selectedResidence.owner.id}`}>{user?.id === selectedResidence.owner.id ? 'Voir mon profil' : selectedResidence.owner.role === 'PROFESSIONAL' ? 'Voir le profil de l’agence' : 'Voir le profil du propriétaire'}</Link>}
                     {isAuthenticated && user?.role === 'CLIENT' && selectedResidence.owner?.id && user.id !== selectedResidence.owner.id && (
                       <button type="button" className="agency-btn-cancel" onClick={() => setReportResidence(selectedResidence)}>Signaler cette annonce</button>
                     )}
@@ -356,7 +366,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
           </div>
         )}
         {reportResidence && <ReportModal property={reportResidence} user={user} isResidence onClose={() => setReportResidence(null)} />}
-        {viewImage && <ImageViewer src={viewImage} alt={selectedResidence?.name || 'Résidence'} onClose={() => setViewImage(null)} />}
+        {viewImage && <ImageViewer src={viewImage} images={residencePhotos} initialIndex={currentPhotoIndex} alt={selectedResidence?.name || 'Résidence'} onClose={() => setViewImage(null)} />}
       </div>
     </section>
   );

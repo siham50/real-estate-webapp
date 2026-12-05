@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { getConversationMessages, markConversationRead, sendMessage, updateConversationPresence } from '../../services/api';
 
 function createPresenceTabId() {
@@ -188,9 +189,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
       {/* En-tête de la fenêtre de discussion */}
       <div className="chat-window-header">
         <div className="chat-header-user">
-          <div className="chat-avatar-circle">
-            {interlocutorName.charAt(0).toUpperCase()}
-          </div>
+          {interlocutor?.id ? <Link className="chat-avatar-circle profile-avatar-link" to={`/vendeurs/${interlocutor.id}`} aria-label={`Voir le profil de ${interlocutorName}`} title="Voir le profil">{interlocutorName.charAt(0).toUpperCase()}</Link> : <div className="chat-avatar-circle">{interlocutorName.charAt(0).toUpperCase()}</div>}
           <div className="chat-header-info">
             <h3 className="chat-header-name">{interlocutorName}</h3>
             {conversation?.property && (

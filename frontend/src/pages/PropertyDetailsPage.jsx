@@ -5,7 +5,7 @@ import {
   getPropertyById,
   getAvailabilitiesByOwner,
   createBooking,
-  getReviewsByTargetUser,
+  getReviewsByProperty,
   incrementPropertyViews,
 } from '../services/api';
 import Header from '../components/Header';
@@ -140,23 +140,26 @@ const PropertyDetailsPage = () => {
     }
   }, [ownerId, isAuthenticated]);
 
-  // 3. Chargement des avis sur le propriétaire
+  // Les avis sont rattachés au bien visité.
   useEffect(() => {
+    let active = true;
     const fetchReviews = async () => {
-      if (!ownerId) return;
+      if (!id) return;
       setLoadingReviews(true);
+      setReviews([]);
       try {
-        const data = await getReviewsByTargetUser(ownerId);
-        setReviews(Array.isArray(data) ? data : []);
+        const data = await getReviewsByProperty(id);
+        if (active) setReviews(Array.isArray(data) ? data : []);
       } catch (err) {
-        setReviews([]);
+        if (active) setReviews([]);
       } finally {
-        setLoadingReviews(false);
+        if (active) setLoadingReviews(false);
       }
     };
 
     fetchReviews();
-  }, [ownerId]);
+    return () => { active = false; };
+  }, [id]);
 
   // Moyenne des notes des avis
   const averageRating = useMemo(() => {
@@ -230,6 +233,14 @@ const PropertyDetailsPage = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [viewImage, setViewImage] = useState(false);
   const activeHeroImage = selectedImage || propertyHeroImage;
+  const galleryImages = useMemo(() => {
+    const photos = (property?.images || [])
+      .map(image => typeof image === 'string' ? image : image?.imageUrl)
+      .filter(Boolean)
+      .map(getImageUrl);
+    return photos.length ? photos : [propertyHeroImage];
+  }, [property?.images, propertyHeroImage]);
+  const activeGalleryIndex = Math.max(0, galleryImages.indexOf(activeHeroImage));
 
   useEffect(() => {
     setSelectedImage(null);
@@ -448,11 +459,15 @@ const PropertyDetailsPage = () => {
                     }}
                   />
                   </button>
+                  {galleryImages.length > 1 && <>
+                    <button type="button" className="details-gallery-arrow details-gallery-prev" aria-label="Photo précédente" onClick={() => setSelectedImage(galleryImages[(activeGalleryIndex - 1 + galleryImages.length) % galleryImages.length])}>‹</button>
+                    <button type="button" className="details-gallery-arrow details-gallery-next" aria-label="Photo suivante" onClick={() => setSelectedImage(galleryImages[(activeGalleryIndex + 1) % galleryImages.length])}>›</button>
+                  </>}
                   <div className="hero-img-badge-overlay">
                     <span>Photos certifiées haute résolution</span>
                   </div>
                 </div>
-                {viewImage && <ImageViewer src={activeHeroImage} alt={property.title} onClose={() => setViewImage(false)} />}
+                {viewImage && <ImageViewer images={galleryImages} initialIndex={activeGalleryIndex} alt={property.title} onClose={() => setViewImage(false)} />}
 
                 {/* Carrousel de vignettes si plusieurs photos */}
                 {Array.isArray(property.images) && property.images.length > 1 && (
@@ -610,6 +625,7 @@ const PropertyDetailsPage = () => {
                     </div>
                   </div>
                   <div className="owner-contact-action-wrapper" style={{ marginTop: '16px' }}>
+                    {ownerId && <Link className="agency-btn-cancel public-profile-link" to={`/vendeurs/${ownerId}`}>{isOwner ? 'Voir mon profil' : property.owner?.role === 'PROFESSIONAL' ? 'Voir le profil de l’agence' : 'Voir le profil du propriétaire'}</Link>}
                     <ContactOwnerButton property={property} />
                   </div>
                 </div>
@@ -618,9 +634,9 @@ const PropertyDetailsPage = () => {
                 <div className="property-details-section-card reviews-section-card">
                   <div className="reviews-section-header">
                     <div>
-                      <h2 className="section-card-title">Avis sur le propriétaire</h2>
+                      <h2 className="section-card-title">Avis sur ce bien</h2>
                       <p className="reviews-subtitle">
-                        Retours d'expérience et notes laissés par les clients ayant visité les biens de {ownerName}.
+                        Retours d’expérience sur ce bien et son propriétaire, laissés après une visite.
                       </p>
                     </div>
                     {averageRating && (
@@ -642,7 +658,7 @@ const PropertyDetailsPage = () => {
                       <span className="reviews-empty-icon">⭐</span>
                       <p className="reviews-empty-title">Aucun avis pour le moment</p>
                       <p className="reviews-empty-desc">
-                        Soyez le premier à réserver une visite et à partager votre expérience avec ce propriétaire.
+                        Soyez le premier à visiter ce bien et à partager votre expérience.
                       </p>
                     </div>
                   ) : (

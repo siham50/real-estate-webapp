@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import EditProfileForm from '../components/profile/EditProfileForm';
+import ProfileImages from '../components/profile/ProfileImages';
 import { useAuth } from '../context/AuthContext';
 import { uploadFile, updateIdentityDocuments } from '../services/api';
 
@@ -115,6 +116,7 @@ const ClientProfilePage = () => {
           )}
 
           {/* Grid Layout: Status & Profile Details */}
+          <ProfileImages />
           <div className="profile-grid">
             {/* Left: Mon Profil */}
             <div className="profile-card">

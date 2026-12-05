@@ -18,10 +18,12 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     @PostMapping
-    public ResponseEntity<ReviewDTO> createReview(@RequestBody Review review) {
+    public ResponseEntity<ReviewDTO> createReview(@RequestBody Review review, org.springframework.security.core.Authentication authentication) {
         try {
-            ReviewDTO created = reviewService.createReview(review);
+            ReviewDTO created = reviewService.createReview(review, authentication.getName());
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         } catch (IllegalStateException e) {

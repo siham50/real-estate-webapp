@@ -34,19 +34,19 @@ class GoogleRegistrationTest {
         when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
         String email = UUID.randomUUID() + "@example.test";
         var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
-                .email(email).password("ancien123").build();
+                .email(email).password("Ancien123!").build();
         var account = auth.register(profile);
         String challenge = google.startPasswordReset(email);
         assertTrue(google.verifyCode(challenge, "00000x").isEmpty());
         String ticket = google.verifyCode(challenge, sentCode(email)).orElseThrow();
-        assertThrows(IllegalArgumentException.class, () -> google.finishPasswordReset(ticket, "nouveau123", "incorrect"));
-        google.finishPasswordReset(ticket, "nouveau123", "nouveau123");
-        assertThrows(IllegalArgumentException.class, () -> google.finishPasswordReset(ticket, "nouveau123", "nouveau123"));
+        assertThrows(IllegalArgumentException.class, () -> google.finishPasswordReset(ticket, "Nouveau123!", "incorrect"));
+        google.finishPasswordReset(ticket, "Nouveau123!", "Nouveau123!");
+        assertThrows(IllegalArgumentException.class, () -> google.finishPasswordReset(ticket, "Nouveau123!", "Nouveau123!"));
         var login = new com.realestate.backend.dto.LoginRequest();
         login.setEmail(email);
-        login.setPassword("ancien123");
+        login.setPassword("Ancien123!");
         assertThrows(RuntimeException.class, () -> auth.login(login));
-        login.setPassword("nouveau123");
+        login.setPassword("Nouveau123!");
         assertNotNull(auth.login(login).getToken());
         assertFalse(jwt.isTokenValid(account.getToken(), email, users.findByEmail(email).orElseThrow().revision()));
         assertTrue(google.verifyCode(google.startPasswordReset("absent@example.test"), "123456").isEmpty());
@@ -57,7 +57,7 @@ class GoogleRegistrationTest {
         when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
         String oldEmail = UUID.randomUUID() + "@example.test";
         var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
-                .email(oldEmail).password("ancien123").build();
+                .email(oldEmail).password("Ancien123!").build();
         var account = oldGoogle ? auth.createGoogleAccount(profile, oldEmail, UUID.randomUUID().toString()) : auth.register(profile);
         var user = users.findById(account.getId()).orElseThrow();
         GoogleAuthService.EmailProof proof;
@@ -75,7 +75,7 @@ class GoogleRegistrationTest {
             assertThrows(IllegalArgumentException.class, () -> google.verifyGoogleEmailOwner(oldEmail, ownerTicket));
         } else {
             assertThrows(IllegalArgumentException.class, () -> google.confirmEmailOwner(oldEmail, "incorrect", null));
-            proof = google.confirmEmailOwner(oldEmail, "ancien123", null);
+            proof = google.confirmEmailOwner(oldEmail, "Ancien123!", null);
         }
         String target = UUID.randomUUID() + "@example.test";
         String newSubject = UUID.randomUUID().toString();
@@ -87,7 +87,7 @@ class GoogleRegistrationTest {
         if (oldGoogle && !newGoogle) {
             assertThrows(IllegalArgumentException.class, () -> google.completeEmailChange(oldEmail, ticket, null, null));
         }
-        google.completeEmailChange(oldEmail, ticket, "nouveau123", "nouveau123");
+        google.completeEmailChange(oldEmail, ticket, "Nouveau123!", "Nouveau123!");
         var updated = users.findById(account.getId()).orElseThrow();
         assertEquals(target, updated.getEmail());
         assertEquals(newGoogle ? newSubject : null, updated.getGoogleSubject());
@@ -95,16 +95,16 @@ class GoogleRegistrationTest {
         assertFalse(jwt.isTokenValid(account.getToken(), oldEmail, updated.revision()));
         if (!oldGoogle && !newGoogle) {
             var replacement = RegisterRequest.builder().role("CLIENT").firstName("C").lastName("D").phone("123")
-                    .email(oldEmail).password("different123").build();
+                    .email(oldEmail).password("Different123!").build();
             auth.register(replacement);
             mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/users/" + account.getId())
                     .header("Authorization", "Bearer " + account.getToken()))
                     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isUnauthorized());
         }
-        assertThrows(IllegalArgumentException.class, () -> google.completeEmailChange(target, ticket, "nouveau123", "nouveau123"));
+        assertThrows(IllegalArgumentException.class, () -> google.completeEmailChange(target, ticket, "Nouveau123!", "Nouveau123!"));
         var login = new com.realestate.backend.dto.LoginRequest();
         login.setEmail(target);
-        login.setPassword(oldGoogle && !newGoogle ? "nouveau123" : "ancien123");
+        login.setPassword(oldGoogle && !newGoogle ? "Nouveau123!" : "Ancien123!");
         if (!oldGoogle || !newGoogle) assertNotNull(auth.login(login).getToken());
         var messages = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mail, atLeastOnce()).send(messages.capture());
@@ -115,9 +115,9 @@ class GoogleRegistrationTest {
         when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
         String email = UUID.randomUUID() + "@example.test";
         var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
-                .email(email).password("ancien123").build();
+                .email(email).password("Ancien123!").build();
         var account = auth.register(profile);
-        var proof = google.confirmEmailOwner(email, "ancien123", null);
+        var proof = google.confirmEmailOwner(email, "Ancien123!", null);
         when(verifier.verify("new")).thenReturn(new GoogleIdentityVerifier.Identity("subject-" + UUID.randomUUID(), email, proof.nonce()));
         var challenge = google.startEmailChange(email, proof.proof(), null, "new");
         var ticket = google.verifyCode(challenge.challengeId(), sentCode(email)).orElseThrow();
@@ -126,7 +126,7 @@ class GoogleRegistrationTest {
         assertNotNull(updated.getGoogleSubject());
         var login = new com.realestate.backend.dto.LoginRequest();
         login.setEmail(email);
-        login.setPassword("ancien123");
+        login.setPassword("Ancien123!");
         assertNotNull(auth.login(login).getToken());
     }
 
@@ -134,13 +134,13 @@ class GoogleRegistrationTest {
         String oldEmail = UUID.randomUUID() + "@example.test";
         String occupiedEmail = UUID.randomUUID() + "@example.test";
         var profile = RegisterRequest.builder().role("CLIENT").firstName("A").lastName("B").phone("123")
-                .email(oldEmail).password("ancien123").build();
+                .email(oldEmail).password("Ancien123!").build();
         auth.register(profile);
         var occupied = RegisterRequest.builder().role("CLIENT").firstName("C").lastName("D").phone("456")
-                .email(occupiedEmail).password("autre123").build();
+                .email(occupiedEmail).password("Autre123!").build();
         auth.createGoogleAccount(occupied, occupiedEmail, "google-" + UUID.randomUUID());
         var occupiedUser = users.findByEmail(occupiedEmail).orElseThrow();
-        var proof = google.confirmEmailOwner(oldEmail, "ancien123", null);
+        var proof = google.confirmEmailOwner(oldEmail, "Ancien123!", null);
         assertThrows(IllegalArgumentException.class, () -> google.startEmailChange(oldEmail, proof.proof(), occupiedEmail.toUpperCase(), null));
         when(verifier.verify("taken")).thenReturn(new GoogleIdentityVerifier.Identity(occupiedUser.getGoogleSubject(), "new@example.test", proof.nonce()));
         assertThrows(IllegalArgumentException.class, () -> google.startEmailChange(oldEmail, proof.proof(), null, "taken"));
@@ -206,16 +206,16 @@ class GoogleRegistrationTest {
         assertThrows(IllegalArgumentException.class, () -> google.finish(ticket, profile));
         var loginChallenge = google.login("credential");
         var loginTicket = google.verifyCode(loginChallenge.challengeId(), sentCode(identity.email())).orElseThrow();
-        assertThrows(IllegalArgumentException.class, () -> google.savePassword(identity.email(), loginTicket, "password123", "password123"));
+        assertThrows(IllegalArgumentException.class, () -> google.savePassword(identity.email(), loginTicket, "Password123!", "Password123!"));
         assertNotNull(google.completeLogin(loginTicket).getToken());
         String nonce = google.passwordNonce(identity.email());
         when(verifier.verify("fresh")).thenReturn(new GoogleIdentityVerifier.Identity(identity.subject(), identity.email(), nonce));
         var change = google.startPassword(identity.email(), "fresh");
         var passwordTicket = google.verifyCode(change.challengeId(), sentCode(identity.email())).orElseThrow();
-        google.savePassword(identity.email(), passwordTicket, "password123", "password123");
+        google.savePassword(identity.email(), passwordTicket, "Password123!", "Password123!");
         var login = new com.realestate.backend.dto.LoginRequest();
         login.setEmail(identity.email());
-        login.setPassword("password123");
+        login.setPassword("Password123!");
         assertTrue(auth.login(login).isPasswordConfigured());
         assertFalse(jwt.isTokenValid(account.getToken(), identity.email(), 1));
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/users/" + account.getId())
@@ -231,8 +231,8 @@ class GoogleRegistrationTest {
         when(verifier.verify("again")).thenReturn(new GoogleIdentityVerifier.Identity(identity.subject(), identity.email(), secondNonce));
         var second = google.startPassword(identity.email(), "again");
         var secondTicket = google.verifyCode(second.challengeId(), sentCode(identity.email())).orElseThrow();
-        assertThrows(IllegalArgumentException.class, () -> google.savePassword(identity.email(), secondTicket, "nouveau123", "different"));
-        google.savePassword(identity.email(), secondTicket, "nouveau123", "nouveau123");
+        assertThrows(IllegalArgumentException.class, () -> google.savePassword(identity.email(), secondTicket, "Nouveau123!", "different"));
+        google.savePassword(identity.email(), secondTicket, "Nouveau123!", "Nouveau123!");
         assertThrows(RuntimeException.class, () -> auth.login(login));
         assertFalse(jwt.isTokenValid(current.getToken(), identity.email(), 2));
         var afterChange = google.login("credential");
@@ -250,7 +250,7 @@ class GoogleRegistrationTest {
         when(mail.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
         String email = UUID.randomUUID() + "@example.test";
         var profile = RegisterRequest.builder().role(role).firstName("A").lastName("B").phone("123")
-                .companyName("Agence").rcNumber("RC").iceNumber("ICE").email(email).password("ancien123").build();
+                .companyName("Agence").rcNumber("RC").iceNumber("ICE").email(email).password("Ancien123!").build();
         var start = google.startLocalRegistration(profile);
         assertFalse(users.existsByEmail(email));
         var ticket = google.verifyCode(start.challengeId(), sentCode(email)).orElseThrow();
@@ -261,17 +261,17 @@ class GoogleRegistrationTest {
         assertEquals(role, account.getRole());
         assertThrows(IllegalArgumentException.class, () -> google.finishLocalRegistration(ticket, profile));
         assertThrows(IllegalArgumentException.class, () -> google.startLocalPassword(email, "incorrect"));
-        var change = google.startLocalPassword(email, "ancien123");
+        var change = google.startLocalPassword(email, "Ancien123!");
         var proof = google.verifyCode(change.challengeId(), sentCode(email)).orElseThrow();
-        assertThrows(IllegalArgumentException.class, () -> google.savePassword(email, proof, "nouveau123", "autre"));
-        google.savePassword(email, proof, "nouveau123", "nouveau123");
+        assertThrows(IllegalArgumentException.class, () -> google.savePassword(email, proof, "Nouveau123!", "autre"));
+        google.savePassword(email, proof, "Nouveau123!", "Nouveau123!");
         var user = users.findByEmail(email).orElseThrow();
         assertFalse(jwt.isTokenValid(account.getToken(), email, user.revision()));
         var login = new com.realestate.backend.dto.LoginRequest();
         login.setEmail(email);
-        login.setPassword("ancien123");
+        login.setPassword("Ancien123!");
         assertThrows(RuntimeException.class, () -> auth.login(login));
-        login.setPassword("nouveau123");
+        login.setPassword("Nouveau123!");
         assertNotNull(auth.login(login).getToken());
         var notification = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mail, atLeastOnce()).send(notification.capture());
@@ -280,7 +280,7 @@ class GoogleRegistrationTest {
 
     @Test void refusesToLinkAnExistingPasswordAccount() {
         var identity = identity();
-        var profile = RegisterRequest.builder().email(identity.email()).password("password").role("CLIENT")
+        var profile = RegisterRequest.builder().email(identity.email()).password("Password123!").role("CLIENT")
                 .firstName("A").lastName("B").phone("123").build();
         auth.register(profile);
         assertThrows(IllegalArgumentException.class, () -> google.start("credential"));

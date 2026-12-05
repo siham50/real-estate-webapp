@@ -57,6 +57,7 @@ public class AuthService {
         if (role != Role.CLIENT && role != Role.PROFESSIONAL) {
             throw new IllegalArgumentException("Choisissez un compte client ou agence.");
         }
+        if (request.getBio() != null && request.getBio().length() > 1000) throw new IllegalArgumentException("La description ne doit pas dépasser 1 000 caractères.");
         if (role == Role.PROFESSIONAL && ((request.getDocumentUrls() != null && request.getDocumentUrls().size() > 5)
                 || (request.getDocumentUrls() == null && request.getDocumentUrl() != null
                 && request.getDocumentUrl().split(",").length > 5)))
@@ -70,6 +71,7 @@ public class AuthService {
                 .googleSubject(subject)
                 .password(encodedPassword)
                 .phone(request.getPhone())
+                .bio(request.getBio() == null ? null : request.getBio().trim())
                 .role(role)
                 .isActive(true)
                 .isIdentityVerified(false)

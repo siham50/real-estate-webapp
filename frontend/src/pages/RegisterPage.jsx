@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PasswordInput from '../components/PasswordInput';
 import GoogleAccountButton from '../components/GoogleAccountButton';
+import ProfilePhotoCropper from '../components/profile/ProfilePhotoCropper';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { uploadFile, startGoogleRegistration, verifyGoogleCode, completeLocalRegistration } from '../services/api';
+import { uploadFile, uploadProfileImage, startGoogleRegistration, verifyGoogleCode, completeLocalRegistration } from '../services/api';
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -22,12 +23,30 @@ const RegisterPage = () => {
     companyName: '',
     rcNumber: '',
     iceNumber: '',
+    bio: '',
   });
 
   const [legalDocs, setLegalDocs] = useState([]);
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  const [cropSource, setCropSource] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState('');
+
+  useEffect(() => {
+    if (!profilePhoto) { setPhotoPreview(''); return undefined; }
+    const url = URL.createObjectURL(profilePhoto); setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [profilePhoto]);
+
+  const saveProfilePhotos = async token => {
+    const attempts = [];
+    if (profilePhoto && !token) return false;
+    if (profilePhoto) attempts.push(uploadProfileImage('profile', profilePhoto, token));
+    const results = await Promise.allSettled(attempts);
+    return results.every(result => result.status === 'fulfilled');
+  };
 
   const sendCode = async (credential, profile) => {
     if (loading) return;
@@ -53,8 +72,9 @@ const RegisterPage = () => {
     try {
       const response = await verifyGoogleCode(challenge.challengeId, code);
       if (challenge.profile) {
-        await completeLocalRegistration(response.ticket, challenge.profile);
-        navigate('/login', { replace: true, state: { successMessage: 'Adresse vérifiée et compte créé. Vous pouvez vous connecter.' } });
+        const account = await completeLocalRegistration(response.ticket, challenge.profile);
+        const saved = await saveProfilePhotos(account?.token);
+        navigate('/login', { replace: true, state: { successMessage: saved ? 'Adresse vérifiée et compte créé. Vous pouvez vous connecter.' : 'Compte créé. Certaines images n’ont pas été enregistrées ; ajoutez-les depuis votre profil après connexion.' } });
         return;
       }
       setTicket(response.ticket);
@@ -115,6 +135,7 @@ const RegisterPage = () => {
     setLoading(true);
 
     try {
+      if (profilePhoto && (!['image/jpeg', 'image/png'].includes(profilePhoto.type) || profilePhoto.size > 5 * 1024 * 1024)) throw new Error('La photo de profil doit être au format JPEG ou PNG et ne pas dépasser 5 Mo.');
       let documentUrls = [];
       if (formData.role === 'PROFESSIONAL' && legalDocs.length > 0) {
         for (let i = 0; i < legalDocs.length; i++) {
@@ -132,6 +153,7 @@ const RegisterPage = () => {
         lastName: formData.lastName.trim(),
         ...(!ticket && { email: String(submittedFields.get('email') || '').trim(), password: String(submittedFields.get('password') || '') }),
         phone: formData.phone.trim(),
+        bio: formData.bio.trim(),
         role: formData.role, // "CLIENT" ou "PROFESSIONAL"
         companyName: formData.role === 'PROFESSIONAL' ? formData.companyName.trim() : null,
         rcNumber: formData.role === 'PROFESSIONAL' ? formData.rcNumber.trim() : null,
@@ -142,7 +164,8 @@ const RegisterPage = () => {
 
       if (ticket) {
         const account = await registerWithGoogle(ticket, payload);
-        navigate(account.role === 'PROFESSIONAL' ? '/agency/dashboard' : '/', { replace: true });
+        const saved = await saveProfilePhotos(account?.token);
+        navigate(account.role === 'PROFESSIONAL' ? '/agency/dashboard' : '/', { replace: true, state: saved ? null : { profileImageNotice: 'Compte créé. Certaines images n’ont pas été enregistrées ; ajoutez-les depuis votre profil.' } });
         return;
       }
       const pending = await register(payload);
@@ -208,6 +231,17 @@ const RegisterPage = () => {
           </form>
         ) : (
         <form onSubmit={handleSubmit} className="auth-form">
+          <section className="signup-public-profile" aria-labelledby="signup-public-profile-title">
+            <div className="signup-public-profile-heading"><h2 id="signup-public-profile-title">Votre profil public</h2><p>Ajoutez une photo et une description pour vous présenter. Ces éléments sont facultatifs.</p></div>
+            <div className="signup-public-profile-photo">
+              {photoPreview ? <img className="signup-photo-preview" src={photoPreview} alt="Aperçu de votre photo de profil" /> : <div className="signup-photo-preview signup-photo-placeholder" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></div>}
+              <label className="profile-photo-upload" htmlFor="signup-photo">Choisir une photo<input id="signup-photo" type="file" accept="image/jpeg,image/png" onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024) { setError('Choisissez une image JPEG ou PNG de 5 Mo maximum.'); return; } setError(''); setCropSource(file); }} /></label>
+              <span className="signup-photo-hint">JPEG ou PNG, 5 Mo maximum</span>
+              {photoPreview && <button type="button" className="signup-remove-photo" onClick={() => setProfilePhoto(null)}>Retirer</button>}
+            </div>
+            <div className="signup-bio-field"><label htmlFor="signup-bio">Description du compte <span>(facultative)</span></label><textarea id="signup-bio" name="bio" className="auth-input" rows="4" maxLength={1000} value={formData.bio} onChange={handleChange} placeholder="Présentez-vous en quelques mots…" /><small>{formData.bio.length} / 1 000 caractères</small></div>
+          </section>
+          {cropSource && <ProfilePhotoCropper file={cropSource} onCancel={() => setCropSource(null)} onConfirm={file => { setProfilePhoto(file); setCropSource(null); }}/>}
           {ticket && (
             <div className="auth-alert auth-alert-success">
               Adresse vérifiée · {challenge.email}

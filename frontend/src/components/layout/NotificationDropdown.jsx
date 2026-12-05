@@ -31,8 +31,9 @@ const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavi
 
     // Rafraîchir toutes les 30 secondes pour simuler le temps réel
     const intervalId = setInterval(fetchNotifications, 30000);
+    window.addEventListener('urbanet:notifications-read', fetchNotifications);
 
-    return () => clearInterval(intervalId);
+    return () => { clearInterval(intervalId); window.removeEventListener('urbanet:notifications-read', fetchNotifications); };
   }, [user?.id]);
 
   // Fermer le dropdown lors d'un clic à l'extérieur
@@ -68,6 +69,7 @@ const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavi
 
       try {
         await markNotificationAsRead(notif.id);
+        window.dispatchEvent(new Event('urbanet:notifications-read'));
       } catch {
         fetchNotifications();
       }
@@ -116,6 +118,7 @@ const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavi
 
     try {
       await Promise.all(unreadNotifs.map((n) => markNotificationAsRead(n.id)));
+      window.dispatchEvent(new Event('urbanet:notifications-read'));
     } catch {
       fetchNotifications();
     }
@@ -178,8 +181,8 @@ const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavi
           background: isOpen ? '#f1f5f9' : '#ffffff',
           border: '1px solid #e2e8f0',
           borderRadius: '50%',
-          width: '38px',
-          height: '38px',
+          width: 'var(--notification-button-size, 38px)',
+          height: 'var(--notification-button-size, 38px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -190,6 +193,7 @@ const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavi
         }}
         aria-label={label}
         aria-expanded={isOpen}
+        aria-haspopup="true"
         title={label}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>

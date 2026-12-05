@@ -20,6 +20,14 @@ public class ReportController {
 
     private final ReportService reportService;
 
+    public record UserReportRequest(Long userId, String reason) {}
+
+    @PostMapping("/user")
+    public ResponseEntity<?> reportUser(@RequestBody UserReportRequest request, Authentication authentication) {
+        try { return ResponseEntity.status(HttpStatus.CREATED).body(reportService.createUserReport(request.userId(), request.reason(), authentication.getName())); }
+        catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("message", e.getMessage())); }
+    }
+
     @PostMapping
     public ResponseEntity<?> createReport(@RequestBody ReportDTO reportDTO, Authentication authentication) {
         try {

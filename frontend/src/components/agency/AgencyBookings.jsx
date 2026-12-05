@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getOwnerBookings, updateBookingStatus } from '../../services/api';
 import RescheduleModal from './RescheduleModal';
@@ -204,9 +205,7 @@ const AgencyBookings = () => {
                     </td>
                     <td>
                       <div className="booking-client-cell">
-                        <div className="client-avatar-mini">
-                          {formatClientName(booking.client).charAt(0).toUpperCase()}
-                        </div>
+                        {booking.client?.id ? <Link className="client-avatar-mini profile-avatar-link" to={`/vendeurs/${booking.client.id}`} aria-label={`Voir le profil de ${formatClientName(booking.client)}`} title="Voir le profil">{formatClientName(booking.client).charAt(0).toUpperCase()}</Link> : <div className="client-avatar-mini">{formatClientName(booking.client).charAt(0).toUpperCase()}</div>}
                         <div>
                           <strong className="agency-table-name">
                             {formatClientName(booking.client)}
