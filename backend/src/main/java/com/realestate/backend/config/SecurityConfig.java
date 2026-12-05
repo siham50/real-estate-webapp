@@ -103,6 +103,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/bookings").authenticated()
                         .requestMatchers("/api/bookings", "/api/bookings/**").permitAll()
                         .requestMatchers("/api/availabilities", "/api/availabilities/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/reviews").hasRole("CLIENT")
                         .requestMatchers("/api/reviews", "/api/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/notifications", "/api/notifications/**").hasRole("ADMIN")
                         .requestMatchers("/api/notifications", "/api/notifications/**").permitAll()
