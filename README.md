@@ -1,4 +1,4 @@
-# Urbanet — plateforme immobilière
+# Urbanet - plateforme immobilière
 
 Urbanet est une application de consultation et de gestion d’annonces immobilières au Maroc. Elle propose des espaces pour les particuliers, les agences et les administrateurs.
 
