@@ -344,7 +344,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                   </div>
 
                   <div className="residence-modal-actions">
-                    {selectedResidence.owner?.id && <Link className="agency-btn-cancel" to={`/vendeurs/${selectedResidence.owner.id}`}>{user?.id === selectedResidence.owner.id ? 'Voir mon profil' : selectedResidence.owner.role === 'PROFESSIONAL' ? 'Voir le profil de l’agence' : 'Voir le profil du propriétaire'}</Link>}
+                    {selectedResidence.owner?.id && <Link className="agency-btn-cancel public-profile-link" to={`/vendeurs/${selectedResidence.owner.id}`}>{user?.id === selectedResidence.owner.id ? 'Voir mon profil' : selectedResidence.owner.role === 'PROFESSIONAL' ? 'Voir le profil de l’agence' : 'Voir le profil du propriétaire'}</Link>}
                     {isAuthenticated && user?.role === 'CLIENT' && selectedResidence.owner?.id && user.id !== selectedResidence.owner.id && (
                       <button type="button" className="agency-btn-cancel" onClick={() => setReportResidence(selectedResidence)}>Signaler cette annonce</button>
                     )}

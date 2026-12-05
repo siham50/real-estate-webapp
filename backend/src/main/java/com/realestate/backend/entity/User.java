@@ -68,6 +68,8 @@ public class User {
     private String profileImageUrl;
     @Column(name = "banner_image_url")
     private String bannerImageUrl;
+    @Column(name = "bio", length = 1000)
+    private String bio;
 
     @JsonProperty("isActive")
     @Builder.Default

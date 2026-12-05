@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PasswordInput from '../components/PasswordInput';
 import GoogleAccountButton from '../components/GoogleAccountButton';
+import ProfilePhotoCropper from '../components/profile/ProfilePhotoCropper';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { uploadFile, uploadProfileImage, startGoogleRegistration, verifyGoogleCode, completeLocalRegistration } from '../services/api';
@@ -22,20 +23,27 @@ const RegisterPage = () => {
     companyName: '',
     rcNumber: '',
     iceNumber: '',
+    bio: '',
   });
 
   const [legalDocs, setLegalDocs] = useState([]);
   const [profilePhoto, setProfilePhoto] = useState(null);
-  const [bannerPhoto, setBannerPhoto] = useState(null);
+  const [cropSource, setCropSource] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState('');
 
+  useEffect(() => {
+    if (!profilePhoto) { setPhotoPreview(''); return undefined; }
+    const url = URL.createObjectURL(profilePhoto); setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [profilePhoto]);
+
   const saveProfilePhotos = async token => {
     const attempts = [];
-    if ((profilePhoto || bannerPhoto) && !token) return false;
+    if (profilePhoto && !token) return false;
     if (profilePhoto) attempts.push(uploadProfileImage('profile', profilePhoto, token));
-    if (bannerPhoto) attempts.push(uploadProfileImage('banner', bannerPhoto, token));
     const results = await Promise.allSettled(attempts);
     return results.every(result => result.status === 'fulfilled');
   };
@@ -127,7 +135,7 @@ const RegisterPage = () => {
     setLoading(true);
 
     try {
-      if ([profilePhoto, bannerPhoto].some(file => file && (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024))) throw new Error('Les photos de profil doivent être au format JPEG ou PNG et ne pas dépasser 5 Mo.');
+      if (profilePhoto && (!['image/jpeg', 'image/png'].includes(profilePhoto.type) || profilePhoto.size > 5 * 1024 * 1024)) throw new Error('La photo de profil doit être au format JPEG ou PNG et ne pas dépasser 5 Mo.');
       let documentUrls = [];
       if (formData.role === 'PROFESSIONAL' && legalDocs.length > 0) {
         for (let i = 0; i < legalDocs.length; i++) {
@@ -145,6 +153,7 @@ const RegisterPage = () => {
         lastName: formData.lastName.trim(),
         ...(!ticket && { email: String(submittedFields.get('email') || '').trim(), password: String(submittedFields.get('password') || '') }),
         phone: formData.phone.trim(),
+        bio: formData.bio.trim(),
         role: formData.role, // "CLIENT" ou "PROFESSIONAL"
         companyName: formData.role === 'PROFESSIONAL' ? formData.companyName.trim() : null,
         rcNumber: formData.role === 'PROFESSIONAL' ? formData.rcNumber.trim() : null,
@@ -222,8 +231,17 @@ const RegisterPage = () => {
           </form>
         ) : (
         <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group"><label htmlFor="signup-photo">Photo de profil facultative (JPEG ou PNG, 5 Mo max.)</label><input id="signup-photo" type="file" accept="image/jpeg,image/png" onChange={e => setProfilePhoto(e.target.files?.[0] || null)} /></div>
-          <div className="form-group"><label htmlFor="signup-banner">Bannière facultative (JPEG ou PNG, 5 Mo max.)</label><input id="signup-banner" type="file" accept="image/jpeg,image/png" onChange={e => setBannerPhoto(e.target.files?.[0] || null)} /></div>
+          <section className="signup-public-profile" aria-labelledby="signup-public-profile-title">
+            <div className="signup-public-profile-heading"><h2 id="signup-public-profile-title">Votre profil public</h2><p>Ajoutez une photo et une description pour vous présenter. Ces éléments sont facultatifs.</p></div>
+            <div className="signup-public-profile-photo">
+              {photoPreview ? <img className="signup-photo-preview" src={photoPreview} alt="Aperçu de votre photo de profil" /> : <div className="signup-photo-preview signup-photo-placeholder" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></div>}
+              <label className="profile-photo-upload" htmlFor="signup-photo">Choisir une photo<input id="signup-photo" type="file" accept="image/jpeg,image/png" onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024) { setError('Choisissez une image JPEG ou PNG de 5 Mo maximum.'); return; } setError(''); setCropSource(file); }} /></label>
+              <span className="signup-photo-hint">JPEG ou PNG, 5 Mo maximum</span>
+              {photoPreview && <button type="button" className="signup-remove-photo" onClick={() => setProfilePhoto(null)}>Retirer</button>}
+            </div>
+            <div className="signup-bio-field"><label htmlFor="signup-bio">Description du compte <span>(facultative)</span></label><textarea id="signup-bio" name="bio" className="auth-input" rows="4" maxLength={1000} value={formData.bio} onChange={handleChange} placeholder="Présentez-vous en quelques mots…" /><small>{formData.bio.length} / 1 000 caractères</small></div>
+          </section>
+          {cropSource && <ProfilePhotoCropper file={cropSource} onCancel={() => setCropSource(null)} onConfirm={file => { setProfilePhoto(file); setCropSource(null); }}/>}
           {ticket && (
             <div className="auth-alert auth-alert-success">
               Adresse vérifiée · {challenge.email}

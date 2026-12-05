@@ -52,6 +52,7 @@ public class AccountRemovalService {
         user.setIdentityDocumentUrl2(null);
         user.setProfileImageUrl(null);
         user.setBannerImageUrl(null);
+        user.setBio(null);
         user.setIsIdentityVerified(false);
         users.saveAndFlush(user);
     }

@@ -15,6 +15,21 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class PublicProfileControllerTest {
+    @Test void bioIsSavedOnlyForTheAuthenticatedAccountAndHasALengthLimit() {
+        var users = mock(UserRepository.class);
+        var controller = new PublicProfileController(users, mock(AgencyProfileRepository.class), mock(PropertyRepository.class), mock(ResidenceRepository.class), mock(ReviewRepository.class), mock(FileStorageService.class));
+        var user = User.builder().id(1L).email("owner@example.com").build();
+        var authentication = mock(org.springframework.security.core.Authentication.class);
+        when(authentication.getName()).thenReturn("owner@example.com");
+        when(users.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
+        controller.updateBio(new PublicProfileController.BioRequest("  Bonjour  "), authentication);
+        assertEquals("Bonjour", user.getBio());
+        verify(users).findByEmail("owner@example.com");
+        verify(users).save(user);
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> controller.updateBio(new PublicProfileController.BioRequest("x".repeat(1001)), authentication));
+        verifyNoMoreInteractions(users);
+    }
+
     @Test void clientBadgeRequiresAllThreeCriteria() {
         var users = mock(UserRepository.class);
         var agencies = mock(AgencyProfileRepository.class);

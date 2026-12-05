@@ -90,6 +90,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/support/**").hasAnyRole("CLIENT", "PROFESSIONAL")
                         .requestMatchers(HttpMethod.GET, "/api/public/profiles", "/api/public/profiles/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/public/profiles/me/images/**").hasAnyRole("CLIENT", "PROFESSIONAL")
+                        .requestMatchers(HttpMethod.PUT, "/api/public/profiles/me/bio").hasAnyRole("CLIENT", "PROFESSIONAL")
                         .requestMatchers("/api/owner/**").hasAnyRole("CLIENT", "PROFESSIONAL")
                         .requestMatchers(HttpMethod.DELETE, "/api/properties/*/hard").denyAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/properties/*/toggle-availability", "/api/residences/*/toggle-availability").denyAll()

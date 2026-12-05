@@ -33,6 +33,8 @@ public class UserDTO {
     private boolean permanentlyDeleted;
 
     private String companyName;
+    private String bio;
+    private String profileImageUrl;
     private String rcNumber;
     private String iceNumber;
     private String agencyDocumentUrl;

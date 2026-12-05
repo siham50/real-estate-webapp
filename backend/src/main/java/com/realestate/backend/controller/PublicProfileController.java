@@ -28,7 +28,7 @@ public class PublicProfileController {
     private final com.realestate.backend.service.FileStorageService fileStorage;
 
     public record PublicProfile(Long id, String firstName, String lastName, String companyName, Role role,
-                                boolean verified, long reviewCount, Double averageRating, String profileImageUrl, String bannerImageUrl) {}
+                                boolean verified, long reviewCount, Double averageRating, String profileImageUrl, String bio) {}
 
     private PublicProfile profile(User user) {
         var agency = agencies.findByUserId(user.getId()).orElse(null);
@@ -38,13 +38,25 @@ public class PublicProfileController {
             + residences.findByOwnerIdAndIsDeletedFalse(user.getId()).stream().filter(r -> r.getVerificationStatus() == VerificationStatus.VERIFIED).count();
         boolean verified = user.getRole() == Role.PROFESSIONAL ? agency != null && agency.isVerified()
             : user.getRole() == Role.CLIENT && published > 10 && ownerReviews.size() >= 5 && average >= 4;
-        return new PublicProfile(user.getId(), user.getFirstName(), user.getLastName(), agency == null ? null : agency.getCompanyName(), user.getRole(), verified, ownerReviews.size(), ownerReviews.isEmpty() ? null : average, user.getProfileImageUrl(), user.getBannerImageUrl());
+        return new PublicProfile(user.getId(), user.getFirstName(), user.getLastName(), agency == null ? null : agency.getCompanyName(), user.getRole(), verified, ownerReviews.size(), ownerReviews.isEmpty() ? null : average, user.getProfileImageUrl(), user.getBio());
+    }
+
+    public record BioRequest(String bio) {}
+
+    @PutMapping("/me/bio")
+    @Transactional
+    public void updateBio(@RequestBody BioRequest request, org.springframework.security.core.Authentication authentication) {
+        String bio = request.bio() == null ? "" : request.bio().trim();
+        if (bio.length() > 1000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La description ne doit pas dépasser 1 000 caractères.");
+        User user = users.findByEmail(authentication.getName()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        user.setBio(bio);
+        users.save(user);
     }
 
     @PostMapping(value = "/me/images/{kind}", consumes = "multipart/form-data")
     @Transactional
-    public void upload(@PathVariable String kind, @RequestParam("file") org.springframework.web.multipart.MultipartFile file, org.springframework.security.core.Authentication authentication) throws java.io.IOException {
-        if (!kind.equals("profile") && !kind.equals("banner")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    public java.util.Map<String, String> upload(@PathVariable String kind, @RequestParam("file") org.springframework.web.multipart.MultipartFile file, org.springframework.security.core.Authentication authentication) throws java.io.IOException {
+        if (!kind.equals("profile")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         if (file.isEmpty() || file.getSize() > 5 * 1024 * 1024 || !("image/jpeg".equals(file.getContentType()) || "image/png".equals(file.getContentType()))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image JPEG ou PNG de 5 Mo maximum requise.");
         String filename = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(filename.endsWith(".jpg") || filename.endsWith(".jpeg") || filename.endsWith(".png"))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Extension d’image invalide.");
@@ -64,8 +76,9 @@ public class PublicProfileController {
         }
         User user = users.findByEmail(authentication.getName()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         String url = fileStorage.storeFile(file);
-        if (kind.equals("profile")) user.setProfileImageUrl(url); else user.setBannerImageUrl(url);
+        user.setProfileImageUrl(url);
         users.save(user);
+        return java.util.Map.of("profileImageUrl", url);
     }
 
     @GetMapping("/{id}")
