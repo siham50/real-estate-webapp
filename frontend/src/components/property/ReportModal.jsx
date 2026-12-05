@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { createReport } from '../../services/api';
+import { createReport, reportPublicProfile } from '../../services/api';
 
-const ReportModal = ({ property, user, onClose, isResidence = false }) => {
+const ReportModal = ({ property, profile, user, onClose, isResidence = false }) => {
+  const isProfile = Boolean(profile);
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -17,12 +18,12 @@ const ReportModal = ({ property, user, onClose, isResidence = false }) => {
     }
 
     const reportedUserId =
-      property?.owner?.id ||
+      profile?.id || property?.owner?.id ||
       property?.ownerId ||
       (typeof property?.owner === 'number' ? property.owner : null);
 
     if (!user?.id) {
-      setError('Vous devez être connecté pour signaler une annonce.');
+      setError('Vous devez être connecté pour effectuer un signalement.');
       return;
     }
 
@@ -32,14 +33,15 @@ const ReportModal = ({ property, user, onClose, isResidence = false }) => {
     }
 
     if (user.id === reportedUserId) {
-      setError('Vous ne pouvez pas signaler votre propre annonce.');
+      setError('Vous ne pouvez pas signaler votre propre compte ou annonce.');
       return;
     }
 
     setLoading(true);
 
     try {
-      await createReport({
+      if (isProfile) await reportPublicProfile(reportedUserId, reason.trim());
+      else await createReport({
         reporterId: user.id,
         reportedUserId: reportedUserId,
         ...(isResidence ? { residenceId: property.id } : { propertyId: property.id }),
@@ -47,7 +49,7 @@ const ReportModal = ({ property, user, onClose, isResidence = false }) => {
       });
       setSuccess(true);
     } catch (err) {
-      setError(err.message || 'Erreur lors de la transmission du signalement.');
+      setError(err.response?.data?.message || err.message || 'Erreur lors de la transmission du signalement.');
     } finally {
       setLoading(false);
     }
@@ -55,11 +57,11 @@ const ReportModal = ({ property, user, onClose, isResidence = false }) => {
 
   return (
     <div className="agency-modal-overlay">
-      <div className="agency-modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="agency-modal-card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" onClick={(e) => e.stopPropagation()}>
         <div className="agency-modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '1.25rem' }}>🚩</span>
-            <h2 className="agency-modal-title">Signaler cette annonce</h2>
+            <h2 id="report-modal-title" className="agency-modal-title">{isProfile ? 'Signaler ce profil' : 'Signaler cette annonce'}</h2>
           </div>
           {onClose && (
             <button
@@ -122,7 +124,7 @@ const ReportModal = ({ property, user, onClose, isResidence = false }) => {
               }}
             >
               Merci de nous aider à maintenir la qualité et la sécurité de notre
-              plateforme. Notre équipe examinera cette annonce dans les meilleurs délais.
+              plateforme. Notre équipe examinera {isProfile ? 'ce profil' : 'cette annonce'} dans les meilleurs délais.
             </p>
             <button
               type="button"
@@ -143,8 +145,8 @@ const ReportModal = ({ property, user, onClose, isResidence = false }) => {
                 lineHeight: 1.45,
               }}
             >
-              Vous êtes sur le point de signaler le bien{' '}
-              <strong>"{property?.title || property?.name || 'cette annonce'}"</strong>.
+              Vous êtes sur le point de signaler {isProfile ? 'le profil' : isResidence ? 'la résidence' : 'le bien'}{' '}
+              <strong>"{isProfile ? (profile.companyName || `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'ce profil') : (property?.title || property?.name || 'cette annonce')}"</strong>.
             </p>
 
             {error && (
@@ -170,7 +172,8 @@ const ReportModal = ({ property, user, onClose, isResidence = false }) => {
                 id="report-reason"
                 className="agency-input agency-textarea"
                 rows="4"
-                placeholder="Expliquez la raison de votre signalement (ex : fausse annonce, coordonnées incorrectes, photos trompeuses, etc.)..."
+                placeholder={isProfile ? 'Expliquez la raison de votre signalement…' : 'Expliquez la raison de votre signalement (ex : fausse annonce, coordonnées incorrectes, photos trompeuses, etc.)...'}
+                maxLength={2000}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 required

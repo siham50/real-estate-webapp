@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getAllUsersAdmin, getModerationActions, toggleUserStatus, verifyUser } from '../../services/api';
 import AdminUserDocumentsModal from './AdminUserDocumentsModal';
 import ModerationReasonModal from './ModerationReasonModal';
+import AdminUserDetailsModal from './AdminUserDetailsModal';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [usersLoaded, setUsersLoaded] = useState(false);
   const [filterRole, setFilterRole] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState(null);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [userToBan, setUserToBan] = useState(null);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Modal pour visualiser les documents uploadés
   const [selectedUserForDocs, setSelectedUserForDocs] = useState(null);
@@ -29,6 +34,7 @@ const AdminUsers = () => {
       } else {
         setUsers([]);
       }
+      setUsersLoaded(true);
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -42,6 +48,19 @@ const AdminUsers = () => {
   useEffect(() => {
     fetchUsers();
   }, []);
+
+  useEffect(() => {
+    const id = searchParams.get('id');
+    if (!id || loading || !usersLoaded) return;
+    const target = users.find(user => String(user.id) === id);
+    if (target) { setFilterRole('ALL'); setSearchQuery(''); setSelectedUser(target); }
+    else setFeedback({ type: 'error', message: 'Cet utilisateur est introuvable.' });
+  }, [loading, usersLoaded, users, searchParams]);
+
+  const closeUserDetails = () => {
+    setSelectedUser(null);
+    if (searchParams.has('id')) { const next = new URLSearchParams(searchParams); next.delete('id'); setSearchParams(next, { replace: true }); }
+  };
 
   const handleVerify = async (id) => {
     setActionLoading(id);
@@ -410,6 +429,7 @@ const AdminUsers = () => {
                     {/* Actions */}
                     <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{!isActive && !u.voluntarilyDeactivated && !u.permanentlyDeleted ? (u.banReason || 'Aucun motif enregistré') : '—'}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <button type="button" className="btn-action btn-secondary" onClick={() => setSelectedUser(u)}>Voir les détails</button>
                       {/* Si non vérifié : Bouton Approuver (bleu) */}
                       {!isVerified && !u.permanentlyDeleted && (
                         <button
@@ -456,6 +476,7 @@ const AdminUsers = () => {
       </div>
 
       {/* MODAL DE VISUALISATION DES DOCUMENTS POUR APPROBATION ET IMPRESSION */}
+      {selectedUser && <AdminUserDetailsModal user={selectedUser} onClose={closeUserDetails} />}
       {userToBan && <ModerationReasonModal title="Bannir cet utilisateur" description={`Utilisateur : ${userToBan.email || `#${userToBan.id}`}`} onCancel={() => setUserToBan(null)} onConfirm={(reason) => { const id = userToBan.id; setUserToBan(null); handleToggleStatus(id, false, reason); }} />}
       {selectedUserForDocs && (
         <AdminUserDocumentsModal

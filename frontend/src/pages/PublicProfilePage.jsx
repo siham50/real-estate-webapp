@@ -5,7 +5,8 @@ import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import ResidenceCard from '../components/ResidenceCard';
 import { useAuth } from '../context/AuthContext';
-import { getPublicProfile, getAllProperties, getAllResidences, getReviewsByTargetUser, reportPublicProfile } from '../services/api';
+import { getPublicProfile, getAllProperties, getAllResidences, getReviewsByTargetUser } from '../services/api';
+import ReportModal from '../components/property/ReportModal';
 import { getImageUrl } from '../utils/imageUtils';
 
 function accountAge(createdAt) {
@@ -35,9 +36,6 @@ export default function PublicProfilePage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [reporting, setReporting] = useState(false);
-  const [reason, setReason] = useState('');
-  const [notice, setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
   const [selectedResidence, setSelectedResidence] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
@@ -57,21 +55,14 @@ export default function PublicProfilePage() {
       .finally(() => { if (active) setReviewsLoading(false); });
     return () => { active = false; };
   }, [id]);
-  const submit = async e => {
-    e.preventDefault(); setBusy(true); setNotice('');
-    try { await reportPublicProfile(Number(id), reason.trim()); setReporting(false); setReason(''); setNotice('Votre signalement a été transmis.'); }
-    catch (err) { setNotice(err.response?.data?.message || 'Impossible d’envoyer le signalement.'); }
-    finally { setBusy(false); }
-  };
   const p = data?.profile;
   return <div className="urbanet-app-root"><Header/><main className="profile-page-main"><div className="urbanet-container public-profile">
     {error ? <p role="alert">{error}</p> : !data ? <p>Chargement du profil…</p> : <>
       <section className="public-profile-header"><div className="public-profile-avatar">{p.profileImageUrl ? <img src={getImageUrl(p.profileImageUrl)} alt="" /> : (p.companyName || p.firstName || '?').charAt(0).toUpperCase()}</div><div><h1>{p.companyName || `${p.firstName} ${p.lastName}`}</h1><p>{p.role === 'PROFESSIONAL' ? 'Agence immobilière' : 'Particulier'} {p.verified && <span className="public-profile-badge">✓ Vérifié Urbanet</span>}</p>{accountAge(p.createdAt) && <p>{accountAge(p.createdAt)}</p>}<p>{p.reviewCount ? `Moyenne des biens : ${Number(p.averageRating).toFixed(1)} / 5 · ${p.reviewCount} avis` : 'Aucun avis sur les biens'}</p></div>
-        {user?.role === 'CLIENT' && String(user.id) !== id && <button className="agency-btn-cancel" onClick={() => { setNotice(''); setReporting(true); }}>Signaler ce profil</button>}
+        {user?.role === 'CLIENT' && String(user.id) !== id && <button className="agency-btn-cancel" onClick={() => setReporting(true)}>Signaler ce profil</button>}
       </section>
       {p.bio && <section className="public-profile-bio"><h2>À propos</h2><p>{p.bio}</p></section>}
-      {notice && !reporting && <p role="status">{notice}</p>}
-      {reporting && <div className="agency-modal-overlay"><div className="agency-modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-report-title"><form className="agency-modal-form" onSubmit={submit}><h2 id="profile-report-title">Signaler ce profil</h2><label htmlFor="profile-report-reason">Motif du signalement</label><textarea id="profile-report-reason" className="agency-input" value={reason} onChange={e => setReason(e.target.value)} maxLength={2000} required/>{notice && <p role="alert">{notice}</p>}<div className="agency-modal-actions"><button type="button" className="agency-btn-cancel" onClick={() => setReporting(false)} disabled={busy}>Annuler</button><button className="agency-btn-submit" disabled={busy || !reason.trim()}>Envoyer</button></div></form></div></div>}
+      {reporting && <ReportModal profile={p} user={user} onClose={() => setReporting(false)} />}
       <section className="public-listings-section"><div className="public-listings-heading"><div><h2>Biens publiés</h2><p>Découvrez les biens disponibles de ce profil.</p></div><span>{data.properties.length}</span></div>{data.properties.length ? <div className="urbanet-properties-grid">{data.properties.map(item => <PropertyCard key={item.id} property={item}/>)}</div> : <p className="public-listings-empty">Aucun bien disponible pour le moment.</p>}</section>
       <section className="public-listings-section"><div className="public-listings-heading"><div><h2>Résidences publiées</h2><p>Découvrez les résidences disponibles de ce profil.</p></div><span>{data.residences.length}</span></div>{data.residences.length ? <div className="urbanet-properties-grid">{data.residences.map(item => <ResidenceCard key={item.id} residence={item} onSelect={setSelectedResidence}/>)}</div> : <p className="public-listings-empty">Aucune résidence disponible pour le moment.</p>}</section>
       {selectedResidence && <div className="agency-modal-overlay"><div className="agency-modal-card public-residence-details" role="dialog" aria-modal="true" aria-labelledby="public-residence-title"><div className="agency-modal-header"><h2 id="public-residence-title">{selectedResidence.name}</h2><button type="button" className="agency-modal-close" onClick={() => setSelectedResidence(null)} aria-label="Fermer">×</button></div><div className="agency-modal-form"><p>{[selectedResidence.address, selectedResidence.city].filter(Boolean).join(', ')}</p><p>{selectedResidence.description}</p><div className="public-residence-images">{(selectedResidence.images || []).map((image, index) => <img key={index} src={getImageUrl(typeof image === 'string' ? image : image.imageUrl)} alt={`Photo ${index + 1} de ${selectedResidence.name}`} />)}</div></div></div></div>}

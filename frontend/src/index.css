@@ -7771,6 +7771,25 @@ img {
   gap: 12px;
   flex-wrap: wrap;
 }
+.admin-report-types { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
+.admin-report-type { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 16px; border: 1px solid #dbe4ef; border-radius: 11px; background: white; color: #475569; font: inherit; font-weight: 600; cursor: pointer; }
+.admin-report-type.active { border-color: #0f172a; background: #0f172a; color: white; }
+.admin-report-type span { min-width: 23px; padding: 3px 6px; border-radius: 999px; background: #e8eef6; color: #475569; font-size: .75rem; text-align: center; }
+.admin-report-type.active span { background: rgba(255,255,255,.18); color: white; }
+.admin-report-type:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.admin-user-details { width: min(700px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+.admin-user-details-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.admin-user-details-header h2 { margin: 0 0 4px; }
+.admin-user-details-header p { margin: 0; }
+.admin-user-details-avatar { display: grid; place-items: center; flex: 0 0 56px; height: 56px; overflow: hidden; border-radius: 50%; background: #e9f1fb; color: #244b79; font-size: 1.4rem; font-weight: 700; }
+.admin-user-details-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.admin-user-details-close { margin-left: auto; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f1f5f9; color: #334155; font-size: 1.5rem; cursor: pointer; }
+.admin-user-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 18px; border-radius: 12px; background: #f8fafc; }
+.admin-user-details-grid dt { margin-bottom: 4px; color: #64748b; font-size: .8rem; font-weight: 600; }
+.admin-user-details-grid dd { margin: 0; color: #0f172a; overflow-wrap: anywhere; }
+.admin-user-details-bio { margin-top: 22px; }
+.admin-user-details-bio h3 { margin: 0 0 8px; font-size: 1rem; }
+.admin-user-details-bio p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .admin-btn-back {
   display: inline-flex;

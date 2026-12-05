@@ -7,6 +7,7 @@ const AdminReports = () => {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('ALL');
+  const [reportType, setReportType] = useState('LISTING');
   const [actionLoading, setActionLoading] = useState(null);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
 
@@ -44,6 +45,10 @@ const AdminReports = () => {
         navigate(`/admin/properties?type=${type}&id=${report.propertyId || report.residenceId}`);
         return;
       }
+      if (status === 'RESOLVED' && (report.reportedUserId || report.reportedUser?.id)) {
+        navigate(`/admin/users?id=${report.reportedUserId || report.reportedUser.id}`);
+        return;
+      }
       setFeedback({
         type: 'success',
         message:
@@ -63,17 +68,19 @@ const AdminReports = () => {
     }
   };
 
-  const filteredReports = reports.filter((r) => {
+  const isListingReport = r => r.propertyId != null || r.residenceId != null;
+  const categoryReports = reports.filter(r => reportType === 'LISTING' ? isListingReport(r) : !isListingReport(r));
+  const filteredReports = categoryReports.filter((r) => {
     if (filterStatus === 'PENDING' && r.status !== 'PENDING') return false;
     if (filterStatus === 'RESOLVED' && r.status !== 'RESOLVED') return false;
     if (filterStatus === 'DISMISSED' && r.status !== 'DISMISSED') return false;
     return true;
   });
 
-  const countTotal = reports.length;
-  const countPending = reports.filter((r) => r.status === 'PENDING').length;
-  const countResolved = reports.filter((r) => r.status === 'RESOLVED').length;
-  const countDismissed = reports.filter((r) => r.status === 'DISMISSED').length;
+  const countTotal = categoryReports.length;
+  const countPending = categoryReports.filter((r) => r.status === 'PENDING').length;
+  const countResolved = categoryReports.filter((r) => r.status === 'RESOLVED').length;
+  const countDismissed = categoryReports.filter((r) => r.status === 'DISMISSED').length;
 
   const formatDate = (dateString) => {
     if (!dateString) return '—';
@@ -112,6 +119,11 @@ const AdminReports = () => {
           {feedback.message}
         </div>
       )}
+
+      <div className="admin-report-types" role="group" aria-label="Type de signalement">
+        <button type="button" className={`admin-report-type ${reportType === 'LISTING' ? 'active' : ''}`} aria-pressed={reportType === 'LISTING'} onClick={() => { setReportType('LISTING'); setFilterStatus('ALL'); }}>Annonces <span>{reports.filter(isListingReport).length}</span></button>
+        <button type="button" className={`admin-report-type ${reportType === 'PROFILE' ? 'active' : ''}`} aria-pressed={reportType === 'PROFILE'} onClick={() => { setReportType('PROFILE'); setFilterStatus('ALL'); }}>Clients et agences <span>{reports.filter(r => !isListingReport(r)).length}</span></button>
+      </div>
 
       {/* Toolbar: Filtres */}
       <div className="admin-table-toolbar">
@@ -174,7 +186,7 @@ const AdminReports = () => {
               <tr>
                 <th style={{ width: '60px' }}>ID</th>
                 <th>Utilisateur signalé</th>
-                <th>Annonce</th>
+                <th>{reportType === 'LISTING' ? 'Annonce' : 'Profil'}</th>
                 <th>Raison</th>
                 <th>Date</th>
                 <th>Statut</th>
@@ -220,7 +232,7 @@ const AdminReports = () => {
                       </div>
                     </td>
 
-                    <td>{r.propertyId || r.residenceId ? <button type="button" className="btn-action btn-secondary" onClick={() => navigate(`/admin/properties?type=${r.propertyId ? 'property' : 'residence'}&id=${r.propertyId || r.residenceId}`)}>{r.listingTitle || (r.propertyId ? `Bien #${r.propertyId}` : `Résidence #${r.residenceId}`)}</button> : 'Profil utilisateur'}</td>
+                    <td>{isListingReport(r) ? <button type="button" className="btn-action btn-secondary" onClick={() => navigate(`/admin/properties?type=${r.propertyId ? 'property' : 'residence'}&id=${r.propertyId || r.residenceId}`)}>{r.listingTitle || (r.propertyId ? `Bien #${r.propertyId}` : `Résidence #${r.residenceId}`)}</button> : (r.reportedUserId || r.reportedUser?.id) ? <button type="button" className="btn-action btn-secondary" onClick={() => navigate(`/admin/users?id=${r.reportedUserId || r.reportedUser.id}`)}>Voir le profil</button> : 'Profil indisponible'}</td>
                     {/* Raison */}
                     <td style={{ maxWidth: '300px' }}>
                       <span className="report-reason-text">{r.reason || 'Non spécifiée'}</span>
