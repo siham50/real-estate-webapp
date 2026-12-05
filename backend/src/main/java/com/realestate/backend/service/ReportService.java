@@ -12,6 +12,7 @@ import com.realestate.backend.repository.PropertyRepository;
 import com.realestate.backend.repository.ResidenceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
@@ -26,16 +27,19 @@ public class ReportService {
     private final PropertyRepository propertyRepository;
     private final ResidenceRepository residenceRepository;
 
+    @Transactional
     public ReportDTO createUserReport(Long userId, String reason, String email) {
         User reporter = userRepository.findByEmail(email).orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
         User target = userRepository.findById(userId == null ? -1L : userId).filter(u -> u.isActive() && (u.getRole() == Role.CLIENT || u.getRole() == Role.PROFESSIONAL)).orElseThrow(() -> new IllegalArgumentException("Profil introuvable."));
         if (reporter.getId().equals(target.getId())) throw new IllegalArgumentException("Vous ne pouvez pas signaler votre propre profil.");
         if (reason == null || reason.isBlank() || reason.length() > 2000) throw new IllegalArgumentException("Indiquez un motif de 2 000 caractères maximum.");
         Report saved = reportRepository.save(Report.builder().reporter(reporter).reportedUser(target).reason(reason.trim()).status(ReportStatus.PENDING).build());
+        notificationService.createNotification(target, "Votre profil a fait l’objet d’un signalement. L’équipe Urbanet va l’examiner.", "ACCOUNT");
         try { for (User admin : userRepository.findByRole(Role.ADMIN)) notificationService.createNotification(admin.getId(), "Nouveau signalement de profil", "REPORT"); } catch (RuntimeException ignored) { }
         return DtoMapper.toReportDTO(saved);
     }
 
+    @Transactional
     public ReportDTO createListingReport(ReportDTO dto, String email) {
         if (dto == null || (dto.getPropertyId() == null) == (dto.getResidenceId() == null))
             throw new IllegalArgumentException("Une annonce est requise.");
@@ -59,6 +63,8 @@ public class ReportService {
                 .propertyId(dto.getPropertyId()).residenceId(dto.getResidenceId()).listingTitle(title)
                 .status(ReportStatus.PENDING).build();
         Report saved = reportRepository.save(report);
+        String listingType = dto.getResidenceId() != null ? "résidence" : "bien";
+        notificationService.createNotification(owner, "Votre annonce de " + listingType + " « " + title + " » a fait l’objet d’un signalement. L’équipe Urbanet va l’examiner.", dto.getResidenceId() != null ? "RESIDENCE" : "PROPERTY");
         try {
             for (User admin : userRepository.findByRole(Role.ADMIN)) {
                 notificationService.createNotification(admin.getId(), "Nouveau signalement : " + title, "REPORT");
