@@ -927,6 +927,7 @@ img {
 .header-user-name { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .urbanet-header .urbanet-btn-header-logout { min-height: 42px; border-radius: 12px !important; }
 .urbanet-header button:focus-visible, .urbanet-header a:focus-visible, .urbanet-header input:focus-visible { outline: 3px solid #7bb9eb; outline-offset: 3px; }
+.urbanet-header .urbanet-header-search-input:focus-visible { outline: none; }
 
 .urbanet-header--guest .urbanet-header-actions { gap: 10px; }
 .urbanet-header--guest .urbanet-btn-outline,

@@ -28,7 +28,7 @@ public class PublicProfileController {
     private final com.realestate.backend.service.FileStorageService fileStorage;
 
     public record PublicProfile(Long id, String firstName, String lastName, String companyName, Role role,
-                                boolean verified, long reviewCount, Double averageRating, String profileImageUrl, String bio) {}
+                                boolean verified, long reviewCount, Double averageRating, String profileImageUrl, String bio, java.time.LocalDateTime createdAt) {}
 
     private PublicProfile profile(User user) {
         var agency = agencies.findByUserId(user.getId()).orElse(null);
@@ -38,7 +38,7 @@ public class PublicProfileController {
             + residences.findByOwnerIdAndIsDeletedFalse(user.getId()).stream().filter(r -> r.getVerificationStatus() == VerificationStatus.VERIFIED).count();
         boolean verified = user.getRole() == Role.PROFESSIONAL ? agency != null && agency.isVerified()
             : user.getRole() == Role.CLIENT && published > 10 && ownerReviews.size() >= 5 && average >= 4;
-        return new PublicProfile(user.getId(), user.getFirstName(), user.getLastName(), agency == null ? null : agency.getCompanyName(), user.getRole(), verified, ownerReviews.size(), ownerReviews.isEmpty() ? null : average, user.getProfileImageUrl(), user.getBio());
+        return new PublicProfile(user.getId(), user.getFirstName(), user.getLastName(), agency == null ? null : agency.getCompanyName(), user.getRole(), verified, ownerReviews.size(), ownerReviews.isEmpty() ? null : average, user.getProfileImageUrl(), user.getBio(), user.getCreatedAt());
     }
 
     public record BioRequest(String bio) {}

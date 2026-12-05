@@ -37,7 +37,8 @@ class PublicProfileControllerTest {
         var residences = mock(ResidenceRepository.class);
         var reviews = mock(ReviewRepository.class);
         var controller = new PublicProfileController(users, agencies, properties, residences, reviews, mock(FileStorageService.class));
-        var user = User.builder().id(1L).firstName("A").lastName("B").role(Role.CLIENT).isActive(true).build();
+        var createdAt = java.time.LocalDateTime.of(2024, 8, 15, 12, 0);
+        var user = User.builder().id(1L).firstName("A").lastName("B").role(Role.CLIENT).isActive(true).createdAt(createdAt).build();
         when(users.findById(1L)).thenReturn(Optional.of(user));
         when(agencies.findByUserId(1L)).thenReturn(Optional.empty());
         when(residences.findByOwnerIdAndIsDeletedFalse(1L)).thenReturn(List.of());
@@ -48,6 +49,8 @@ class PublicProfileControllerTest {
         assertFalse(controller.get(1L).verified());
         assertFalse(controller.get(1L).verified());
         assertFalse(controller.get(1L).verified());
-        assertTrue(controller.get(1L).verified());
+        var verifiedProfile = controller.get(1L);
+        assertTrue(verifiedProfile.verified());
+        assertEquals(createdAt, verifiedProfile.createdAt());
     }
 }
