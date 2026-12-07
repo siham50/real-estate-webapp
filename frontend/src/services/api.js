@@ -8,6 +8,8 @@ const api = axios.create({
 });
 
 export const getFavorites = async () => (await api.get('/favorites')).data;
+export const getMyDocuments = async () => (await api.get('/owner/documents')).data;
+export const getMyDocument = async (type, listingId, index) => (await api.get(`/owner/documents/${encodeURIComponent(type)}/${listingId}/${index}`, { responseType: 'blob' })).data;
 export const getPublicProfile = async id => (await api.get(`/public/profiles/${id}`)).data;
 export const searchPublicProfiles = async query => (await api.get('/public/profiles', { params: { query } })).data;
 export const reportPublicProfile = async (userId, reason) => (await api.post('/reports/user', { userId, reason })).data;

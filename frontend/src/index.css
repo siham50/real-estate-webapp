@@ -8049,6 +8049,21 @@ img {
 .conversation-property-title svg, .chat-header-property-tag svg { flex-shrink: 0; }
 .residence-profile-actions { align-items: stretch; }
 .residence-profile-actions > .agency-btn-cancel { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 200px; min-height: 48px; margin: 0; text-align: center; }
+.my-documents { margin-top: 24px; }
+.my-documents-groups { display: grid; gap: 14px; }
+.my-documents-group { padding: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+.my-documents-group h3 { margin: 0 0 12px; color: #17243a; font-size: .95rem; }
+.my-documents-list { display: grid; gap: 8px; }
+.my-documents-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 1px solid #dbe5f0; border-radius: 9px; color: #273f5d; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.my-documents-list button span:last-child { margin-left: auto; color: #1760a8; font-weight: 600; }
+.my-documents-list button:disabled { opacity: .65; cursor: wait; }
+.my-documents-list button:hover:not(:disabled) { border-color: #8cb9e6; }
+.my-documents-empty { color: #64748b; }
+.my-document-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, .65); }
+.my-document-dialog { display: flex; flex-direction: column; width: min(900px, 100%); height: min(85vh, 850px); padding: 18px; border-radius: 16px; background: #fff; }
+.my-document-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.my-document-header button { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #243b5a; cursor: pointer; }
+.my-document-dialog iframe, .my-document-dialog img { width: 100%; min-height: 0; flex: 1; border: 0; object-fit: contain; background: #f1f5f9; }
 @media (max-width: 480px) { .property-details-price-banner { align-items: flex-start; flex-direction: column; } .property-details-price-value { text-align: left; } }
 
 .agency-tabs { flex-wrap: wrap; border-radius: 16px; }
