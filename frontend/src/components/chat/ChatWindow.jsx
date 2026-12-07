@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import UserAvatarContent from '../UserAvatarContent';
@@ -195,7 +196,7 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
             <h3 className="chat-header-name">{interlocutorName}</h3>
             {conversation?.property && (
               <span className="chat-header-property-tag">
-                🏡 {conversation.property.title || 'Bien immobilier'}
+                <DetailIcon name="home" size={18} /> {conversation.property.title || 'Bien immobilier'}
               </span>
             )}
           </div>
@@ -220,11 +221,11 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
           </div>
         ) : error ? (
           <div className="chat-error-state">
-            <p>⚠️ {error}</p>
+            <p><DetailIcon name="alert" size={18} /> {error}</p>
           </div>
         ) : messages.length === 0 ? (
           <div className="chat-empty-state">
-            <div className="chat-empty-icon">💬</div>
+            <div className="chat-empty-icon"><DetailIcon name="message" size={18} /></div>
             <h4>Démarrez la conversation</h4>
             <p>
               Envoyez un message pour échanger sur ce bien immobilier avec {interlocutorName}.

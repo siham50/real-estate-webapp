@@ -1,3 +1,4 @@
+import DetailIcon from './property/DetailIcon';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllResidences, getAllProperties, incrementResidenceViews } from '../services/api';
@@ -267,7 +268,7 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                   <span className="residence-modal-badge">Résidence & Programme Neuf</span>
                   <h2 className="residence-modal-title">{selectedResidence.name}</h2>
                   <p className="residence-modal-location">
-                    📍 {selectedResidence.address ? `${selectedResidence.address}, ` : ''}{selectedResidence.city || 'Maroc'}
+                    <DetailIcon name="pin" size={18} /> {selectedResidence.address ? `${selectedResidence.address}, ` : ''}{selectedResidence.city || 'Maroc'}
                   </p>
                 </div>
                 <button
@@ -337,13 +338,13 @@ const FeaturedResidences = ({ onSelectResidence }) => {
                     </div>
                     <div className="residence-detail-item">
                       <span className="detail-item-label">Consultations</span>
-                      <span className="detail-item-val">
-                        👁️ {selectedResidence.views != null ? selectedResidence.views : 0} vues
+                      <span className="detail-item-val residence-views-value">
+                        <DetailIcon name="eye" size={18} /> <span>{selectedResidence.views != null ? selectedResidence.views : 0} vues</span>
                       </span>
                     </div>
                   </div>
 
-                  <div className="residence-modal-actions">
+                  <div className="residence-modal-actions residence-profile-actions">
                     {selectedResidence.owner?.id && <Link className="agency-btn-cancel public-profile-link" to={`/vendeurs/${selectedResidence.owner.id}`}>{user?.id === selectedResidence.owner.id ? 'Voir mon profil' : selectedResidence.owner.role === 'PROFESSIONAL' ? 'Voir le profil de l’agence' : 'Voir le profil du propriétaire'}</Link>}
                     {isAuthenticated && user?.role === 'CLIENT' && selectedResidence.owner?.id && user.id !== selectedResidence.owner.id && (
                       <button type="button" className="agency-btn-cancel" onClick={() => setReportResidence(selectedResidence)}>Signaler cette annonce</button>

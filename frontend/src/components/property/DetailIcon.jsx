@@ -12,6 +12,13 @@ const paths = {
   flag: <><path d="M5 21V4m0 1c5-3 9 3 14 0v10c-5 3-9-3-14 0"/></>,
   alert: <><path d="M12 3 2 21h20L12 3ZM12 9v5M12 17h.01"/></>,
   card: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></>,
+  message: <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-3 2v-6a8.5 8.5 0 1 1 19-4.5Z"/></>,
+  user: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
+  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></>,
+  search: <><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></>,
+  file: <><path d="M5 3h9l5 5v13H5Z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></>,
+  image: <><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></>,
+  refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a7 7 0 0 1 12-3l3 3M19 15a7 7 0 0 1-12 3l-3-3"/></>,
 };
 
 export default function DetailIcon({ name, size = 18 }) {

@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -114,7 +115,7 @@ const ClientBookings = () => {
 
       {error && (
         <div className="client-booking-alert-error" role="alert">
-          <span>⚠️ {error}</span>
+          <span><DetailIcon name="alert" size={18} /> {error}</span>
         </div>
       )}
 
@@ -215,17 +216,17 @@ const ClientBookings = () => {
                   </h3>
 
                   <div className="booking-prop-meta">
-                    {prop.city && <span>📍 {prop.city}</span>}
+                    {prop.city && <span><DetailIcon name="pin" size={18} /> {prop.city}</span>}
                     {prop.price && (
                       <span className="booking-prop-price">
-                        💰 {Number(prop.price).toLocaleString('fr-FR')} MAD
+                        {Number(prop.price).toLocaleString('fr-FR')} MAD
                       </span>
                     )}
                   </div>
 
                   {/* Date & Horaires */}
                   <div className="booking-schedule-box">
-                    <div className="schedule-icon">🗓️</div>
+                    <div className="schedule-icon"><DetailIcon name="calendar" size={18} /></div>
                     <div className="schedule-details">
                       <span className="schedule-date">{formatDateDisplay(avail.date)}</span>
                       {(avail.startTime || avail.endTime) && (
@@ -249,7 +250,7 @@ const ClientBookings = () => {
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '1.2rem' }}>🔄</span>
+                        <span style={{ fontSize: '1.2rem' }}><DetailIcon name="refresh" size={18} /></span>
                         <strong style={{ color: '#1e40af', fontSize: '0.92rem' }}>
                           L'agence propose une nouvelle date
                         </strong>

@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getAllUsersAdmin, getModerationActions, toggleUserStatus, verifyUser } from '../../services/api';
@@ -353,7 +354,7 @@ const AdminUsers = () => {
                           <span className="user-fullname">{fullName}</span>
                           {u.companyName && (
                             <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748b' }}>
-                              🏢 {u.companyName}
+                              <DetailIcon name="building" size={18} /> {u.companyName}
                             </span>
                           )}
                         </div>

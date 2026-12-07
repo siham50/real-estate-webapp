@@ -8044,6 +8044,11 @@ img {
 .property-details-price-value { font-size: clamp(1.65rem, 3vw, 2.1rem); text-align: right; line-height: 1.2; }
 .property-details-actions .agency-btn-cancel, .loan-badge span, .section-card-title, .property-details-sidebar-column .no-slots-icon { display: inline-flex; align-items: center; gap: 8px; }
 .property-details-main-column svg, .property-details-sidebar-column svg { vertical-align: middle; flex-shrink: 0; }
+.residence-views-value { display: inline-flex; align-items: center; gap: 7px; line-height: 1.25; }
+.conversation-property-title, .chat-header-property-tag { display: flex; align-items: center; gap: 6px; line-height: 1.3; }
+.conversation-property-title svg, .chat-header-property-tag svg { flex-shrink: 0; }
+.residence-profile-actions { align-items: stretch; }
+.residence-profile-actions > .agency-btn-cancel { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 200px; min-height: 48px; margin: 0; text-align: center; }
 @media (max-width: 480px) { .property-details-price-banner { align-items: flex-start; flex-direction: column; } .property-details-price-value { text-align: left; } }
 
 .agency-tabs { flex-wrap: wrap; border-radius: 16px; }

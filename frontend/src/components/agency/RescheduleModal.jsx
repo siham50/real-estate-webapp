@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api, { rescheduleBooking } from '../../services/api';
@@ -190,7 +191,7 @@ const RescheduleModal = ({ booking, isOpen, onClose, onSuccess }) => {
                 fontSize: '0.85rem',
               }}
             >
-              ⚠️ {error}
+              <DetailIcon name="alert" size={18} /> {error}
             </div>
           )}
 
@@ -210,7 +211,7 @@ const RescheduleModal = ({ booking, isOpen, onClose, onSuccess }) => {
                 Créneau initialement réservé :
               </div>
               <div style={{ fontWeight: 600, color: '#334155' }}>
-                🗓️ {formatDateDisplay(currentAvail.date)}
+                <DetailIcon name="calendar" size={18} /> {formatDateDisplay(currentAvail.date)}
                 {(currentAvail.startTime || currentAvail.endTime) && (
                   <span>
                     {' '}(de {String(currentAvail.startTime).substring(0, 5)} à {String(currentAvail.endTime).substring(0, 5)})
@@ -244,7 +245,7 @@ const RescheduleModal = ({ booking, isOpen, onClose, onSuccess }) => {
                   color: '#92400e',
                 }}
               >
-                ⚠️ Aucun autre créneau libre disponible. Veuillez d'abord ajouter de nouvelles disponibilités dans votre calendrier.
+                <DetailIcon name="alert" size={18} /> Aucun autre créneau libre disponible. Veuillez d'abord ajouter de nouvelles disponibilités dans votre calendrier.
               </div>
             ) : (
               <select

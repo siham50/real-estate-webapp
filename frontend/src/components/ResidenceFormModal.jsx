@@ -1,3 +1,4 @@
+import DetailIcon from './property/DetailIcon';
 import React, { useState } from 'react';
 import { createResidence, updateResidence, uploadFile, uploadPanorama } from '../services/api';
 import PanoramaUploadField, { validatePanoramas } from './PanoramaUploadField';
@@ -296,7 +297,7 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
 
         {error && (
           <div className="agency-notice-banner agency-notice-warning" role="alert">
-            <span className="agency-notice-icon">⚠️</span>
+            <span className="agency-notice-icon"><DetailIcon name="alert" size={18} /></span>
             <div className="agency-notice-content">
               <div className="agency-notice-title">Notice de publication</div>
               <div className="agency-notice-text">{error}</div>
@@ -495,7 +496,7 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden' }}>
                         {doc.isPdf ? (
-                          <span style={{ fontSize: '22px' }}>📕</span>
+                          <span style={{ fontSize: '22px' }}><DetailIcon name="file" size={18} /></span>
                         ) : doc.preview ? (
                           <img
                             src={doc.preview}
@@ -503,7 +504,7 @@ const ResidenceFormModal = ({ onClose, onCreated, onUpdated, residenceToEdit = n
                             style={{ width: '38px', height: '38px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #cbd5e1' }}
                           />
                         ) : (
-                          <span style={{ fontSize: '22px' }}>📄</span>
+                          <span style={{ fontSize: '22px' }}><DetailIcon name="file" size={18} /></span>
                         )}
                         <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           <div style={{ fontSize: '0.86rem', fontWeight: 600, color: '#1e293b' }}>

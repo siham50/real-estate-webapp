@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState } from 'react';
 import api from '../../services/api';
 
@@ -128,7 +129,7 @@ const CancelBookingModal = ({ booking, isOpen, onClose, onCancelled }) => {
                 fontSize: '0.85rem',
               }}
             >
-              ⚠️ {error}
+              <DetailIcon name="alert" size={18} /> {error}
             </div>
           )}
 

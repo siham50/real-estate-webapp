@@ -1,3 +1,4 @@
+import DetailIcon from '../components/property/DetailIcon';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -133,7 +134,7 @@ const MessagesPage = () => {
                 </div>
               ) : error ? (
                 <div className="conversations-sidebar-error">
-                  <p>⚠️ {error}</p>
+                  <p><DetailIcon name="alert" size={18} /> {error}</p>
                   <button
                     type="button"
                     onClick={() => fetchConversations()}
@@ -145,7 +146,7 @@ const MessagesPage = () => {
                 </div>
               ) : filteredConversations.length === 0 ? (
                 <div className="conversations-sidebar-empty">
-                  <div className="empty-chat-icon">✉️</div>
+                  <div className="empty-chat-icon"><DetailIcon name="message" size={18} /></div>
                   <h4>Aucune conversation</h4>
                   <p>
                     {searchFilter
@@ -192,7 +193,7 @@ const MessagesPage = () => {
                         {/* Titre du bien concerné */}
                         {conv.property && (
                           <div className="conversation-property-title">
-                            🏡 {conv.property.title}
+                            <DetailIcon name="home" size={18} /> {conv.property.title}
                           </div>
                         )}
 
@@ -221,7 +222,7 @@ const MessagesPage = () => {
             ) : (
               <div className="chat-no-selection">
                 <div className="no-selection-card">
-                  <div className="no-selection-icon">💬</div>
+                  <div className="no-selection-icon"><DetailIcon name="message" size={18} /></div>
                   <h3>Vos messages Urbanet</h3>
                   <p>
                     Sélectionnez une conversation dans la liste de gauche pour échanger en direct

@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import UserAvatarContent from '../UserAvatarContent';
@@ -230,7 +231,7 @@ const AgencyBookings = () => {
                                 lineHeight: '1.25',
                               }}
                             >
-                              <span>⚠️ Raison : {booking.cancellationReason || 'Non précisée'}</span>
+                              <span><DetailIcon name="alert" size={18} /> Raison : {booking.cancellationReason || 'Non précisée'}</span>
                             </div>
                           )}
                         </div>
@@ -242,7 +243,7 @@ const AgencyBookings = () => {
                       </span>
                       {booking.property?.city && (
                         <span className="booking-property-city">
-                          📍 {booking.property.city}
+                          <DetailIcon name="pin" size={18} /> {booking.property.city}
                         </span>
                       )}
                     </td>

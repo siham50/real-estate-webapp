@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { getReviewsByClient } from '../../services/api';
 import { useLanguage } from '../../context/LanguageContext';
@@ -74,7 +75,7 @@ const ClientReviewsList = ({ clientId }) => {
             justifyContent: 'center',
             fontSize: '1.25rem'
           }}>
-            💬
+            <DetailIcon name="message" size={18} />
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#0f172a', fontWeight: 600 }}>
@@ -124,7 +125,7 @@ const ClientReviewsList = ({ clientId }) => {
           borderRadius: '8px',
           border: '1px dashed #cbd5e1'
         }}>
-          <div style={{ fontSize: '2rem', marginBottom: '8px' }}>✍️</div>
+          <div style={{ fontSize: '2rem', marginBottom: '8px' }}><DetailIcon name="file" size={18} /></div>
           <p style={{ color: '#0f172a', fontWeight: 600, margin: '0 0 4px 0' }}>
             {t('reviewsEmpty')}
           </p>
@@ -164,7 +165,7 @@ const ClientReviewsList = ({ clientId }) => {
                   <div>
                     {rev.propertyTitle && (
                       <div style={{ fontSize: '1rem', fontWeight: 600, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>🏠</span>
+                        <span><DetailIcon name="home" size={18} /></span>
                         <span>{rev.propertyTitle}</span>
                         {rev.propertyCity && (
                           <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 400 }}>

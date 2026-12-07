@@ -1,3 +1,4 @@
+import DetailIcon from './property/DetailIcon';
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../utils/imageUtils';
@@ -233,7 +234,7 @@ const PropertyCard = ({
               className="property-residence-badge"
               title={`Résidence : ${effectiveResidenceName}`}
             >
-              🏢 {effectiveResidenceName}
+              <DetailIcon name="building" size={18} /> {effectiveResidenceName}
             </span>
           )}
         </div>

@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -127,15 +128,15 @@ const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavi
   const getNotificationIcon = (type) => {
     switch ((type || '').toUpperCase()) {
       case 'BOOKING':
-        return '📅';
+        return <DetailIcon name="calendar" />;
       case 'ACCOUNT':
-        return '👤';
+        return <DetailIcon name="user" />;
       case 'PROPERTY':
-        return '🏠';
+        return <DetailIcon name="home" />;
       case 'RESIDENCE':
-        return '🏢';
+        return <DetailIcon name="building" />;
       default:
-        return '🔔';
+        return <DetailIcon name="bell" />;
     }
   };
 
@@ -331,7 +332,7 @@ const NotificationDropdown = ({ sidebar = false, label = 'Notifications', onNavi
                   fontSize: '0.88rem',
                 }}
               >
-                <div style={{ fontSize: '1.8rem', marginBottom: '8px' }}>🔕</div>
+                <div style={{ fontSize: '1.8rem', marginBottom: '8px' }}><DetailIcon name="bell" size={18} /></div>
                 Aucune notification pour le moment.
               </div>
             ) : (

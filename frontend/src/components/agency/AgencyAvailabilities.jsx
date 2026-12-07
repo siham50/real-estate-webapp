@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -146,7 +147,7 @@ const AgencyAvailabilities = () => {
 
         {formError && (
           <div className="agency-alert-error mb-14" role="alert">
-            <span>⚠️ {formError}</span>
+            <span><DetailIcon name="alert" size={18} /> {formError}</span>
           </div>
         )}
 
@@ -267,7 +268,6 @@ const AgencyAvailabilities = () => {
             <table className="agency-table">
               <thead>
                 <tr>
-                  <th>ID</th>
                   <th>Date</th>
                   <th>Horaires</th>
                   <th>Statut</th>
@@ -282,11 +282,8 @@ const AgencyAvailabilities = () => {
                   return (
                     <tr key={slot.id}>
                       <td>
-                        <span className="agency-table-id">#{slot.id}</span>
-                      </td>
-                      <td>
                         <strong className="avail-date-text">
-                          📅 {formatDateDisplay(slot.date)}
+                          <DetailIcon name="calendar" size={18} /> {formatDateDisplay(slot.date)}
                         </strong>
                       </td>
                       <td>
