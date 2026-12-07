@@ -1,3 +1,4 @@
+import DetailIcon from './DetailIcon';
 import React, { useState, useEffect, useMemo } from 'react';
 
 const LoanCalculator = ({ price: propPrice }) => {
@@ -81,7 +82,7 @@ const LoanCalculator = ({ price: propPrice }) => {
       {/* En-tête du calculateur */}
       <div className="loan-calculator-header">
         <div className="loan-badge">
-          <span>💳 Simulation financière</span>
+          <span><DetailIcon name="card" size={16} /> Simulation financière</span>
         </div>
         <h3 className="loan-calculator-title">Calculateur de prêt</h3>
         <p className="loan-calculator-subtitle">

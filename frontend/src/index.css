@@ -8031,6 +8031,21 @@ img {
 .property-details-favorite:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 .property-details-favorite:disabled { opacity: .6; cursor: wait; }
 
+/* Résumé du bien */
+.property-details-header { padding: clamp(24px, 3vw, 36px); border-radius: 20px; box-shadow: 0 8px 28px rgba(15, 23, 42, .05); }
+.property-details-tags { align-items: center; gap: 9px; margin-bottom: 20px; }
+.details-tag-purpose, .details-tag-type, .details-tag-verified, .details-tag-views { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 12px; line-height: 1.2; border-radius: 999px; }
+.details-tag-views { color: #526681; background: #f1f5f9; border: 1px solid #e2e8f0; font-size: .78rem; font-weight: 600; }
+.property-details-title { margin: 0 0 12px; font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -.035em; }
+.property-details-location-row { align-items: flex-start; line-height: 1.5; margin-bottom: 24px; }
+.property-details-location-row svg { flex: none; margin-top: 2px; }
+.property-details-price-banner { gap: 12px; align-items: center; padding: 20px 24px; border-color: #e7edf5; background: #f7f9fc; }
+.property-details-price-banner .price-label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+.property-details-price-value { font-size: clamp(1.65rem, 3vw, 2.1rem); text-align: right; line-height: 1.2; }
+.property-details-actions .agency-btn-cancel, .loan-badge span, .section-card-title, .property-details-sidebar-column .no-slots-icon { display: inline-flex; align-items: center; gap: 8px; }
+.property-details-main-column svg, .property-details-sidebar-column svg { vertical-align: middle; flex-shrink: 0; }
+@media (max-width: 480px) { .property-details-price-banner { align-items: flex-start; flex-direction: column; } .property-details-price-value { text-align: left; } }
+
 .agency-tabs { flex-wrap: wrap; border-radius: 16px; }
 .agency-tab { min-height: 42px; border-radius: 11px; }
 .agency-tabs-bar { gap: 10px; }

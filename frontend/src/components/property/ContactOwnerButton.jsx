@@ -1,3 +1,4 @@
+import DetailIcon from './DetailIcon';
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -59,7 +60,7 @@ const ContactOwnerButton = ({ property, className = '' }) => {
 
   return (
     <div className="contact-owner-container">
-      {error && <div className="contact-owner-error">⚠️ {error}</div>}
+      {error && <div className="contact-owner-error"><DetailIcon name="alert" size={16} /> {error}</div>}
       <button
         type="button"
         onClick={handleContact}

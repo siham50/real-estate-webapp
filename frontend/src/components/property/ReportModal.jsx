@@ -1,3 +1,4 @@
+import DetailIcon from './DetailIcon';
 import React, { useState } from 'react';
 import { createReport, reportPublicProfile } from '../../services/api';
 
@@ -60,7 +61,7 @@ const ReportModal = ({ property, profile, user, onClose, isResidence = false }) 
       <div className="agency-modal-card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" onClick={(e) => e.stopPropagation()}>
         <div className="agency-modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.25rem' }}>🚩</span>
+            <DetailIcon name="flag" size={20} />
             <h2 id="report-modal-title" className="agency-modal-title">{isProfile ? 'Signaler ce profil' : 'Signaler cette annonce'}</h2>
           </div>
           {onClose && (

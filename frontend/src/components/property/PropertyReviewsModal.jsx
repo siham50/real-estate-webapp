@@ -189,7 +189,6 @@ const PropertyReviewsModal = ({ property, targetUserId, onClose }) => {
                 border: '1px dashed #cbd5e1',
               }}
             >
-              <div style={{ fontSize: '2.2rem', marginBottom: '8px' }}>📭</div>
               <p style={{ color: '#0f172a', fontWeight: 600, margin: '0 0 4px 0' }}>
                 Aucun avis pour le moment
               </p>
@@ -237,7 +236,7 @@ const PropertyReviewsModal = ({ property, targetUserId, onClose }) => {
                     >
                       <div>
                         <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.95rem' }}>
-                          👤 {clientName}
+                          {clientName}
                         </div>
                         {rev.propertyTitle && !property && (
                           <div style={{ fontSize: '0.82rem', color: '#2563eb', marginTop: '2px' }}>
