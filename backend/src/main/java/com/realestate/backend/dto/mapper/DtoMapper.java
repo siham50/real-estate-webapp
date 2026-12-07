@@ -60,6 +60,7 @@ public class DtoMapper {
                 .lastName(user.getLastName())
                 .email(user.getEmail())
                 .role(user.getRole())
+                .profileImageUrl(user.getProfileImageUrl())
                 .build();
     }
 

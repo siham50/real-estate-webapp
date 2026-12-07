@@ -9,6 +9,7 @@ import {
   incrementPropertyViews,
 } from '../services/api';
 import Header from '../components/Header';
+import UserAvatarContent from '../components/UserAvatarContent';
 import Footer from '../components/Footer';
 import PropertyMap from '../components/property/PropertyMap';
 import LoanCalculator from '../components/property/LoanCalculator';
@@ -610,7 +611,7 @@ const PropertyDetailsPage = () => {
                   <h2 className="section-card-title">Propriétaire & Gestionnaire</h2>
                   <div className="owner-profile-row">
                     <div className="owner-avatar-circle">
-                      {ownerName.charAt(0).toUpperCase()}
+                      <UserAvatarContent user={property.owner} name={ownerName} />
                     </div>
                     <div className="owner-profile-meta">
                       <h3 className="owner-profile-name">{ownerName}</h3>
@@ -676,7 +677,7 @@ const PropertyDetailsPage = () => {
                             <div className="review-card-header">
                               <div className="review-client-info">
                                 <div className="review-client-avatar">
-                                  {clientName.charAt(0).toUpperCase()}
+                                  <UserAvatarContent user={rev.client} name={clientName} />
                                 </div>
                                 <div>
                                   <strong className="review-client-name">{clientName}</strong>

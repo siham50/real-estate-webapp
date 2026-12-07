@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getUserConversations } from '../services/api';
 import Header from '../components/Header';
 import ChatWindow from '../components/chat/ChatWindow';
+import UserAvatarContent from '../components/UserAvatarContent';
 
 const MessagesPage = () => {
   const { user } = useAuth();
@@ -170,7 +171,7 @@ const MessagesPage = () => {
                       className={`conversation-item ${isSelected ? 'active' : ''}`}
                     >
                       <div className="conversation-avatar">
-                        {otherName.charAt(0).toUpperCase()}
+                        <UserAvatarContent user={other} name={otherName} />
                       </div>
 
                       <div className="conversation-item-body">

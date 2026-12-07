@@ -4,6 +4,7 @@ import { getAllUsersAdmin, getModerationActions, toggleUserStatus, verifyUser } 
 import AdminUserDocumentsModal from './AdminUserDocumentsModal';
 import ModerationReasonModal from './ModerationReasonModal';
 import AdminUserDetailsModal from './AdminUserDetailsModal';
+import UserAvatarContent from '../UserAvatarContent';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -346,7 +347,7 @@ const AdminUsers = () => {
                     <td className="user-cell-name">
                       <div className="user-name-wrapper">
                         <div className="user-avatar-mini">
-                          {u.firstName ? u.firstName.charAt(0).toUpperCase() : 'U'}
+                          <UserAvatarContent user={u} name={fullName} fallback="U" />
                         </div>
                         <div>
                           <span className="user-fullname">{fullName}</span>
