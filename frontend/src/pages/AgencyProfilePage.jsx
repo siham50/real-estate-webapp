@@ -3,6 +3,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import EditProfileForm from '../components/profile/EditProfileForm';
 import ProfileImages from '../components/profile/ProfileImages';
+import MyDocuments from '../components/profile/MyDocuments';
 import { useAuth } from '../context/AuthContext';
 
 const AgencyProfilePage = () => {
@@ -102,6 +103,7 @@ const AgencyProfilePage = () => {
             </div>
           </div>
 
+          <MyDocuments />
         </div>
       </main>
       <Footer />

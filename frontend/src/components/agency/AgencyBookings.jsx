@@ -1,5 +1,7 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import UserAvatarContent from '../UserAvatarContent';
 import { useAuth } from '../../context/AuthContext';
 import { getOwnerBookings, updateBookingStatus } from '../../services/api';
 import RescheduleModal from './RescheduleModal';
@@ -205,7 +207,7 @@ const AgencyBookings = () => {
                     </td>
                     <td>
                       <div className="booking-client-cell">
-                        {booking.client?.id ? <Link className="client-avatar-mini profile-avatar-link" to={`/vendeurs/${booking.client.id}`} aria-label={`Voir le profil de ${formatClientName(booking.client)}`} title="Voir le profil">{formatClientName(booking.client).charAt(0).toUpperCase()}</Link> : <div className="client-avatar-mini">{formatClientName(booking.client).charAt(0).toUpperCase()}</div>}
+                        {booking.client?.id ? <Link className="client-avatar-mini profile-avatar-link" to={`/vendeurs/${booking.client.id}`} aria-label={`Voir le profil de ${formatClientName(booking.client)}`} title="Voir le profil"><UserAvatarContent user={booking.client} name={formatClientName(booking.client)} /></Link> : <div className="client-avatar-mini"><UserAvatarContent user={booking.client} name={formatClientName(booking.client)} /></div>}
                         <div>
                           <strong className="agency-table-name">
                             {formatClientName(booking.client)}
@@ -229,7 +231,7 @@ const AgencyBookings = () => {
                                 lineHeight: '1.25',
                               }}
                             >
-                              <span>⚠️ Raison : {booking.cancellationReason || 'Non précisée'}</span>
+                              <span><DetailIcon name="alert" size={18} /> Raison : {booking.cancellationReason || 'Non précisée'}</span>
                             </div>
                           )}
                         </div>
@@ -241,7 +243,7 @@ const AgencyBookings = () => {
                       </span>
                       {booking.property?.city && (
                         <span className="booking-property-city">
-                          📍 {booking.property.city}
+                          <DetailIcon name="pin" size={18} /> {booking.property.city}
                         </span>
                       )}
                     </td>

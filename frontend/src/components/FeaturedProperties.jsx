@@ -1,3 +1,4 @@
+import DetailIcon from './property/DetailIcon';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllProperties, getAllResidences } from '../services/api';
@@ -301,7 +302,7 @@ const FeaturedProperties = ({ filterResidenceId }) => {
                   </span>
                   <h2 className="residence-modal-title">{selectedProperty.title}</h2>
                   <p className="residence-modal-location">
-                    📍 {selectedProperty.address ? `${selectedProperty.address}, ` : ''}{selectedProperty.city || 'Maroc'}
+                    <DetailIcon name="pin" size={18} /> {selectedProperty.address ? `${selectedProperty.address}, ` : ''}{selectedProperty.city || 'Maroc'}
                   </p>
                 </div>
                 <button

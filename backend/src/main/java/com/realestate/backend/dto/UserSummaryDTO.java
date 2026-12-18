@@ -16,4 +16,5 @@ public class UserSummaryDTO {
     private String lastName;
     private String email;
     private Role role;
+    private String profileImageUrl;
 }

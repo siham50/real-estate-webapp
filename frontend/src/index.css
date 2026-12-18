@@ -5277,6 +5277,7 @@ img {
 .profile-avatar-link { text-decoration: none; transition: background-color .2s, box-shadow .2s; }
 .profile-avatar-link:hover { background: #244a7c; color: #fff; }
 .profile-avatar-link:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+.user-avatar-image { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 
 .client-email-sub {
   display: block;
@@ -8029,6 +8030,41 @@ img {
 .property-details-favorite:hover svg, .property-details-favorite.is-favorite svg { color: #e11d48; }
 .property-details-favorite:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 .property-details-favorite:disabled { opacity: .6; cursor: wait; }
+
+/* Résumé du bien */
+.property-details-header { padding: clamp(24px, 3vw, 36px); border-radius: 20px; box-shadow: 0 8px 28px rgba(15, 23, 42, .05); }
+.property-details-tags { align-items: center; gap: 9px; margin-bottom: 20px; }
+.details-tag-purpose, .details-tag-type, .details-tag-verified, .details-tag-views { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 12px; line-height: 1.2; border-radius: 999px; }
+.details-tag-views { color: #526681; background: #f1f5f9; border: 1px solid #e2e8f0; font-size: .78rem; font-weight: 600; }
+.property-details-title { margin: 0 0 12px; font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -.035em; }
+.property-details-location-row { align-items: flex-start; line-height: 1.5; margin-bottom: 24px; }
+.property-details-location-row svg { flex: none; margin-top: 2px; }
+.property-details-price-banner { gap: 12px; align-items: center; padding: 20px 24px; border-color: #e7edf5; background: #f7f9fc; }
+.property-details-price-banner .price-label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+.property-details-price-value { font-size: clamp(1.65rem, 3vw, 2.1rem); text-align: right; line-height: 1.2; }
+.property-details-actions .agency-btn-cancel, .loan-badge span, .section-card-title, .property-details-sidebar-column .no-slots-icon { display: inline-flex; align-items: center; gap: 8px; }
+.property-details-main-column svg, .property-details-sidebar-column svg { vertical-align: middle; flex-shrink: 0; }
+.residence-views-value { display: inline-flex; align-items: center; gap: 7px; line-height: 1.25; }
+.conversation-property-title, .chat-header-property-tag { display: flex; align-items: center; gap: 6px; line-height: 1.3; }
+.conversation-property-title svg, .chat-header-property-tag svg { flex-shrink: 0; }
+.residence-profile-actions { align-items: stretch; }
+.residence-profile-actions > .agency-btn-cancel { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 200px; min-height: 48px; margin: 0; text-align: center; }
+.my-documents { margin-top: 24px; }
+.my-documents-groups { display: grid; gap: 14px; }
+.my-documents-group { padding: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+.my-documents-group h3 { margin: 0 0 12px; color: #17243a; font-size: .95rem; }
+.my-documents-list { display: grid; gap: 8px; }
+.my-documents-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 1px solid #dbe5f0; border-radius: 9px; color: #273f5d; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.my-documents-list button span:last-child { margin-left: auto; color: #1760a8; font-weight: 600; }
+.my-documents-list button:disabled { opacity: .65; cursor: wait; }
+.my-documents-list button:hover:not(:disabled) { border-color: #8cb9e6; }
+.my-documents-empty { color: #64748b; }
+.my-document-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, .65); }
+.my-document-dialog { display: flex; flex-direction: column; width: min(900px, 100%); height: min(85vh, 850px); padding: 18px; border-radius: 16px; background: #fff; }
+.my-document-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.my-document-header button { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #243b5a; cursor: pointer; }
+.my-document-dialog iframe, .my-document-dialog img { width: 100%; min-height: 0; flex: 1; border: 0; object-fit: contain; background: #f1f5f9; }
+@media (max-width: 480px) { .property-details-price-banner { align-items: flex-start; flex-direction: column; } .property-details-price-value { text-align: left; } }
 
 .agency-tabs { flex-wrap: wrap; border-radius: 16px; }
 .agency-tab { min-height: 42px; border-radius: 11px; }

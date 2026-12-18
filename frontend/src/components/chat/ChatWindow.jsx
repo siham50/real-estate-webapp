@@ -1,5 +1,7 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import UserAvatarContent from '../UserAvatarContent';
 import { getConversationMessages, markConversationRead, sendMessage, updateConversationPresence } from '../../services/api';
 
 function createPresenceTabId() {
@@ -189,12 +191,12 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
       {/* En-tête de la fenêtre de discussion */}
       <div className="chat-window-header">
         <div className="chat-header-user">
-          {interlocutor?.id ? <Link className="chat-avatar-circle profile-avatar-link" to={`/vendeurs/${interlocutor.id}`} aria-label={`Voir le profil de ${interlocutorName}`} title="Voir le profil">{interlocutorName.charAt(0).toUpperCase()}</Link> : <div className="chat-avatar-circle">{interlocutorName.charAt(0).toUpperCase()}</div>}
+          {interlocutor?.id ? <Link className="chat-avatar-circle profile-avatar-link" to={`/vendeurs/${interlocutor.id}`} aria-label={`Voir le profil de ${interlocutorName}`} title="Voir le profil"><UserAvatarContent user={interlocutor} name={interlocutorName} /></Link> : <div className="chat-avatar-circle"><UserAvatarContent user={interlocutor} name={interlocutorName} /></div>}
           <div className="chat-header-info">
             <h3 className="chat-header-name">{interlocutorName}</h3>
             {conversation?.property && (
               <span className="chat-header-property-tag">
-                🏡 {conversation.property.title || 'Bien immobilier'}
+                <DetailIcon name="home" size={18} /> {conversation.property.title || 'Bien immobilier'}
               </span>
             )}
           </div>
@@ -219,11 +221,11 @@ const ChatWindow = ({ conversationId, currentUser, conversation }) => {
           </div>
         ) : error ? (
           <div className="chat-error-state">
-            <p>⚠️ {error}</p>
+            <p><DetailIcon name="alert" size={18} /> {error}</p>
           </div>
         ) : messages.length === 0 ? (
           <div className="chat-empty-state">
-            <div className="chat-empty-icon">💬</div>
+            <div className="chat-empty-icon"><DetailIcon name="message" size={18} /></div>
             <h4>Démarrez la conversation</h4>
             <p>
               Envoyez un message pour échanger sur ce bien immobilier avec {interlocutorName}.

@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { getPublicProfile, getAllProperties, getAllResidences, getReviewsByTargetUser } from '../services/api';
 import ReportModal from '../components/property/ReportModal';
 import { getImageUrl } from '../utils/imageUtils';
+import UserAvatarContent from '../components/UserAvatarContent';
 import { accountAge } from '../utils/accountAge';
 
 export default function PublicProfilePage() {
@@ -38,7 +39,7 @@ export default function PublicProfilePage() {
   const p = data?.profile;
   return <div className="urbanet-app-root"><Header/><main className="profile-page-main"><div className="urbanet-container public-profile">
     {error ? <p role="alert">{error}</p> : !data ? <p>Chargement du profil…</p> : <>
-      <section className="public-profile-header"><div className="public-profile-avatar">{p.profileImageUrl ? <img src={getImageUrl(p.profileImageUrl)} alt="" /> : (p.companyName || p.firstName || '?').charAt(0).toUpperCase()}</div><div><h1>{p.companyName || `${p.firstName} ${p.lastName}`}</h1><p>{p.role === 'PROFESSIONAL' ? 'Agence immobilière' : 'Particulier'} {p.verified && <span className="public-profile-badge">✓ Vérifié Urbanet</span>}</p>{accountAge(p.createdAt) && <p>{accountAge(p.createdAt)}</p>}<p>{p.reviewCount ? `Moyenne des biens : ${Number(p.averageRating).toFixed(1)} / 5 · ${p.reviewCount} avis` : 'Aucun avis sur les biens'}</p></div>
+      <section className="public-profile-header"><div className="public-profile-avatar"><UserAvatarContent user={p} name={p.companyName || p.firstName} /></div><div><h1>{p.companyName || `${p.firstName} ${p.lastName}`}</h1><p>{p.role === 'PROFESSIONAL' ? 'Agence immobilière' : 'Particulier'} {p.verified && <span className="public-profile-badge">✓ Vérifié Urbanet</span>}</p>{accountAge(p.createdAt) && <p>{accountAge(p.createdAt)}</p>}<p>{p.reviewCount ? `Moyenne des biens : ${Number(p.averageRating).toFixed(1)} / 5 · ${p.reviewCount} avis` : 'Aucun avis sur les biens'}</p></div>
         {['CLIENT', 'PROFESSIONAL'].includes(user?.role) && String(user.id) !== id && <button className="agency-btn-cancel" onClick={() => setReporting(true)}>Signaler ce profil</button>}
       </section>
       {p.bio && <section className="public-profile-bio"><h2>À propos</h2><p>{p.bio}</p></section>}
@@ -52,7 +53,7 @@ export default function PublicProfilePage() {
           const visibleProperty = data.properties.some(property => String(property.id) === String(review.propertyId));
           const author = review.clientFirstName || review.client?.firstName || 'Client';
           return <article className="public-profile-review" key={review.id}>
-            <div className="public-profile-review-heading"><div className="public-review-author"><span className="public-review-avatar" aria-hidden="true">{author.charAt(0).toUpperCase()}</span><div><strong>{author}</strong><span className="public-review-author-label">Avis après visite</span></div></div><span className="public-review-rating" aria-label={`Note : ${review.rating} sur 5`}><span aria-hidden="true">★</span> {review.rating} <span className="public-review-rating-total">/ 5</span></span></div>
+            <div className="public-profile-review-heading"><div className="public-review-author"><span className="public-review-avatar" aria-hidden="true"><UserAvatarContent user={review.client} name={author} /></span><div><strong>{author}</strong><span className="public-review-author-label">Avis après visite</span></div></div><span className="public-review-rating" aria-label={`Note : ${review.rating} sur 5`}><span aria-hidden="true">★</span> {review.rating} <span className="public-review-rating-total">/ 5</span></span></div>
             <p className="public-profile-review-property"><span>Bien visité</span> {visibleProperty ? <Link to={`/properties/${review.propertyId}`}>{review.propertyTitle || 'Voir le bien'}</Link> : review.propertyTitle || 'Annonce indisponible'}</p>
             <p className="public-profile-review-comment">{review.comment || 'Note sans commentaire.'}</p>
           </article>;

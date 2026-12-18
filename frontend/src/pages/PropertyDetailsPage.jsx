@@ -9,8 +9,10 @@ import {
   incrementPropertyViews,
 } from '../services/api';
 import Header from '../components/Header';
+import UserAvatarContent from '../components/UserAvatarContent';
 import Footer from '../components/Footer';
 import PropertyMap from '../components/property/PropertyMap';
+import DetailIcon from '../components/property/DetailIcon';
 import LoanCalculator from '../components/property/LoanCalculator';
 import ContactOwnerButton from '../components/property/ContactOwnerButton';
 import ReportModal from '../components/property/ReportModal';
@@ -362,7 +364,7 @@ const PropertyDetailsPage = () => {
           {/* État d'erreur du bien */}
           {!loadingProperty && propertyError && (
             <div className="property-details-error-card">
-              <div className="error-icon">⚠️</div>
+              <div className="error-icon"><DetailIcon name="alert" size={28} /></div>
               <h2>Bien introuvable</h2>
               <p>{propertyError}</p>
               <Link to="/" className="urbanet-btn-primary">
@@ -390,20 +392,9 @@ const PropertyDetailsPage = () => {
                     </span>
                     <span
                       className="details-tag-views"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        background: '#f1f5f9',
-                        color: '#334155',
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        fontSize: '0.82rem',
-                        fontWeight: 600,
-                      }}
                       title="Nombre de vues de cette annonce"
                     >
-                      <span>👁️</span>
+                      <DetailIcon name="eye" size={16} />
                       <span>
                         {property.views != null ? property.views : 0}{' '}
                         {(property.views || 0) === 1 ? 'vue' : 'vues'}
@@ -415,7 +406,7 @@ const PropertyDetailsPage = () => {
 
                   <div className="property-details-actions">
                     {isClient && <button type="button" className={`property-details-favorite ${favorites.some(item => item.id === property.id) ? 'is-favorite' : ''}`} disabled={pendingFavorites.includes(property.id)} onClick={() => toggleFavorite(property)} aria-pressed={favorites.some(item => item.id === property.id)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>{favorites.some(item => item.id === property.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>}
-                    {canReport && <button type="button" className="agency-btn-cancel" onClick={() => setIsReportModalOpen(true)}>🚩 Signaler cette annonce</button>}
+                    {canReport && <button type="button" className="agency-btn-cancel" onClick={() => setIsReportModalOpen(true)}><DetailIcon name="flag" size={17} /> Signaler cette annonce</button>}
                   </div>
                   {isClient && favoritesError && <p role="alert" className="agency-alert-error">{favoritesError}</p>}
 
@@ -547,7 +538,7 @@ const PropertyDetailsPage = () => {
                 {/* Grille des caractéristiques clés */}
                 <div className="property-specs-grid-cards">
                   <div className="spec-card-box">
-                    <div className="spec-card-icon">🏠</div>
+                    <div className="spec-card-icon"><DetailIcon name="home" size={22} /></div>
                     <div className="spec-card-content">
                       <span className="spec-card-label">Type de bien</span>
                       <strong className="spec-card-value">
@@ -557,7 +548,7 @@ const PropertyDetailsPage = () => {
                   </div>
 
                   <div className="spec-card-box">
-                    <div className="spec-card-icon">📐</div>
+                    <div className="spec-card-icon"><DetailIcon name="measure" size={22} /></div>
                     <div className="spec-card-content">
                       <span className="spec-card-label">Surface</span>
                       <strong className="spec-card-value">
@@ -567,7 +558,7 @@ const PropertyDetailsPage = () => {
                   </div>
 
                   <div className="spec-card-box">
-                    <div className="spec-card-icon">📍</div>
+                    <div className="spec-card-icon"><DetailIcon name="pin" size={22} /></div>
                     <div className="spec-card-content">
                       <span className="spec-card-label">Ville</span>
                       <strong className="spec-card-value">{property.city || 'Casablanca'}</strong>
@@ -575,7 +566,7 @@ const PropertyDetailsPage = () => {
                   </div>
 
                   <div className="spec-card-box">
-                    <div className="spec-card-icon">🏢</div>
+                    <div className="spec-card-icon"><DetailIcon name="building" size={22} /></div>
                     <div className="spec-card-content">
                       <span className="spec-card-label">Résidence</span>
                       <strong className="spec-card-value">
@@ -610,7 +601,7 @@ const PropertyDetailsPage = () => {
                   <h2 className="section-card-title">Propriétaire & Gestionnaire</h2>
                   <div className="owner-profile-row">
                     <div className="owner-avatar-circle">
-                      {ownerName.charAt(0).toUpperCase()}
+                      <UserAvatarContent user={property.owner} name={ownerName} />
                     </div>
                     <div className="owner-profile-meta">
                       <h3 className="owner-profile-name">{ownerName}</h3>
@@ -620,7 +611,7 @@ const PropertyDetailsPage = () => {
                           : 'Propriétaire Particulier Vérifié'}
                       </span>
                       <p className="owner-safety-note">
-                        🛡️ Compte vérifié et coordonnées protégées par le protocole Urbanet
+                        <DetailIcon name="shield" size={16} /> Compte vérifié et coordonnées protégées par le protocole Urbanet
                       </p>
                     </div>
                   </div>
@@ -676,7 +667,7 @@ const PropertyDetailsPage = () => {
                             <div className="review-card-header">
                               <div className="review-client-info">
                                 <div className="review-client-avatar">
-                                  {clientName.charAt(0).toUpperCase()}
+                                  <UserAvatarContent user={rev.client} name={clientName} />
                                 </div>
                                 <div>
                                   <strong className="review-client-name">{clientName}</strong>
@@ -722,7 +713,7 @@ const PropertyDetailsPage = () => {
                 <div className="urbanet-booking-sticky-widget">
                   <div className="booking-widget-header">
                     <div className="booking-widget-header-badge">
-                      <span>🗓️ Visite sur place</span>
+                      <span><DetailIcon name="calendar" size={16} /> Visite sur place</span>
                     </div>
                     <h3 className="booking-widget-title">Réserver une visite</h3>
                     <p className="booking-widget-subtitle">
@@ -821,7 +812,7 @@ const PropertyDetailsPage = () => {
                         <form onSubmit={handleConfirmBooking} className="booking-form">
                           {bookingError && (
                             <div className="booking-alert-error" role="alert">
-                              <span>⚠️ {bookingError}</span>
+                              <span><DetailIcon name="alert" size={16} /> {bookingError}</span>
                             </div>
                           )}
 
@@ -837,7 +828,7 @@ const PropertyDetailsPage = () => {
                               </div>
                             ) : availabilities.length === 0 ? (
                               <div className="booking-no-slots-box">
-                                <span className="no-slots-icon">📅</span>
+                                <span className="no-slots-icon"><DetailIcon name="calendar" size={28} /></span>
                                 <p className="no-slots-text">
                                   Aucun créneau de visite n'est disponible pour l'instant.
                                 </p>
@@ -897,7 +888,7 @@ const PropertyDetailsPage = () => {
                                 <strong>Créneau retenu</strong>
                               </div>
                               <p className="preview-details">
-                                📅 {formatSlotDate(selectedSlot.date)} de{' '}
+                                <DetailIcon name="calendar" size={16} /> {formatSlotDate(selectedSlot.date)} de{' '}
                                 {formatSlotTime(selectedSlot.startTime)} à{' '}
                                 {formatSlotTime(selectedSlot.endTime)}
                               </p>
@@ -923,7 +914,7 @@ const PropertyDetailsPage = () => {
                           </button>
 
                           <p className="booking-security-footnote">
-                            🔒 Réservation instantanée sans engagement. Vous pourrez annuler ou replanifier si besoin.
+                            <DetailIcon name="lock" size={16} /> Réservation instantanée sans engagement. Vous pourrez annuler ou replanifier si besoin.
                           </p>
                         </form>
                       )}

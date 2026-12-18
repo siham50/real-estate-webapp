@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState } from 'react';
 import { createReview } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -93,7 +94,7 @@ const ReviewModal = ({ booking, isOpen, onClose, onReviewAdded }) => {
         <form onSubmit={handleSubmit} className="modal-review-form">
           {error && (
             <div className="client-booking-alert-error mb-12" role="alert">
-              <span>⚠️ {error}</span>
+              <span><DetailIcon name="alert" size={18} /> {error}</span>
             </div>
           )}
 

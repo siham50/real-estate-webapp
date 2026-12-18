@@ -1,9 +1,11 @@
+import DetailIcon from '../property/DetailIcon';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getAllUsersAdmin, getModerationActions, toggleUserStatus, verifyUser } from '../../services/api';
 import AdminUserDocumentsModal from './AdminUserDocumentsModal';
 import ModerationReasonModal from './ModerationReasonModal';
 import AdminUserDetailsModal from './AdminUserDetailsModal';
+import UserAvatarContent from '../UserAvatarContent';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -346,13 +348,13 @@ const AdminUsers = () => {
                     <td className="user-cell-name">
                       <div className="user-name-wrapper">
                         <div className="user-avatar-mini">
-                          {u.firstName ? u.firstName.charAt(0).toUpperCase() : 'U'}
+                          <UserAvatarContent user={u} name={fullName} fallback="U" />
                         </div>
                         <div>
                           <span className="user-fullname">{fullName}</span>
                           {u.companyName && (
                             <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748b' }}>
-                              🏢 {u.companyName}
+                              <DetailIcon name="building" size={18} /> {u.companyName}
                             </span>
                           )}
                         </div>

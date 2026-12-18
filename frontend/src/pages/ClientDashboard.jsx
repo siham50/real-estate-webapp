@@ -1,3 +1,4 @@
+import DetailIcon from '../components/property/DetailIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -195,7 +196,7 @@ const ClientDashboard = () => {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: '24px' }}>⚠️</span>
+                <span style={{ fontSize: '24px' }}><DetailIcon name="alert" size={18} /></span>
                 <div>
                   <h4 style={{ margin: '0 0 4px 0', color: '#92400e', fontSize: '0.98rem', fontWeight: 600 }}>
                     Vous devez vérifier votre CIN avant de publier

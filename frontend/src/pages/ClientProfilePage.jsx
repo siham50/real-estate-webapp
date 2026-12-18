@@ -6,6 +6,7 @@ import EditProfileForm from '../components/profile/EditProfileForm';
 import ProfileImages from '../components/profile/ProfileImages';
 import { useAuth } from '../context/AuthContext';
 import { uploadFile, updateIdentityDocuments } from '../services/api';
+import MyDocuments from '../components/profile/MyDocuments';
 
 const ClientProfilePage = () => {
   const { user, updateUserState, logout } = useAuth();
@@ -235,6 +236,7 @@ const ClientProfilePage = () => {
             </div>
           </div>
 
+          <MyDocuments refreshKey={`${user?.identityDocumentUrl || ''}|${user?.identityDocumentUrl2 || ''}`} />
           {/* Quick Actions / Navigation Cards */}
           <div className="profile-actions-grid">
             <div className="action-card">

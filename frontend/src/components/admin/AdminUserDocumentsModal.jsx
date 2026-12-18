@@ -1,3 +1,4 @@
+import DetailIcon from '../property/DetailIcon';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { getImageUrl } from '../../utils/imageUtils';
@@ -141,7 +142,7 @@ export const AdminUserDocumentsModal = ({ user, onClose, onVerify, actionLoading
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '1.25rem' }}>📄</span>
+              <span style={{ fontSize: '1.25rem' }}><DetailIcon name="file" size={18} /></span>
               <h3 style={{ margin: 0, fontSize: '1.18rem', color: '#0f172a', fontWeight: 700 }}>
                 Documents Justificatifs
               </h3>
@@ -164,7 +165,7 @@ export const AdminUserDocumentsModal = ({ user, onClose, onVerify, actionLoading
                 border: isVerified ? '1px solid #10b981' : '1px solid #f59e0b',
               }}
             >
-              {isVerified ? '✓ Compte Approuvé' : '⏳ En attente de validation'}
+              {isVerified ? '✓ Compte Approuvé' : 'En attente de validation'}
             </span>
 
             <button
@@ -265,7 +266,7 @@ export const AdminUserDocumentsModal = ({ user, onClose, onVerify, actionLoading
                   <div key={index} className="admin-doc-item-card">
                     <div className="admin-doc-item-header">
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '1.1rem' }}>{isPdf(docUrl) ? '📄' : '🖼️'}</span>
+                        <span style={{ fontSize: '1.1rem' }}><DetailIcon name={isPdf(docUrl) ? 'file' : 'image'} size={20} /></span>
                         <strong style={{ fontSize: '0.92rem', color: '#1e293b' }}>
                           {doc.title || `Document ${index + 1}`}
                         </strong>

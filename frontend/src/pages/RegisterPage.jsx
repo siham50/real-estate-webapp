@@ -1,3 +1,4 @@
+import DetailIcon from '../components/property/DetailIcon';
 import React, { useEffect, useState } from 'react';
 import PasswordInput from '../components/PasswordInput';
 import GoogleAccountButton from '../components/GoogleAccountButton';
@@ -502,7 +503,7 @@ const RegisterPage = () => {
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden' }}>
                             <span style={{ fontSize: '1.25rem' }}>
-                              {file.name.toLowerCase().endsWith('.pdf') ? '📕' : '🖼️'}
+                              <DetailIcon name={file.name.toLowerCase().endsWith('.pdf') ? 'file' : 'image'} size={20} />
                             </span>
                             <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                               <span style={{ fontWeight: 600, color: '#1e293b', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', maxWidth: '240px' }}>

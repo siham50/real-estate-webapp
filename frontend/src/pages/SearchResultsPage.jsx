@@ -1,3 +1,4 @@
+import DetailIcon from '../components/property/DetailIcon';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -361,7 +362,7 @@ const SearchResultsPage = () => {
               {/* Erreur */}
               {!loading && error && (
                 <div className="search-error-state">
-                  <div className="error-icon">⚠️</div>
+                  <div className="error-icon"><DetailIcon name="alert" size={18} /></div>
                   <h3>Une erreur est survenue</h3>
                   <p>{error}</p>
                   <button
@@ -378,7 +379,7 @@ const SearchResultsPage = () => {
               {/* Aucun résultat */}
               {!loading && !error && properties.length === 0 && (
                 <div className="search-empty-state">
-                  <div className="empty-state-icon">🔍</div>
+                  <div className="empty-state-icon"><DetailIcon name="search" size={18} /></div>
                   <h3 className="empty-state-title">Aucun bien ne correspond à vos critères.</h3>
                   <p className="empty-state-desc">
                     Essayez d'élargir votre recherche en modifiant la ville, le type de bien ou en augmentant le budget maximal.

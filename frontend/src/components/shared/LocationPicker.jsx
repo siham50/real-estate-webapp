@@ -208,7 +208,7 @@ const LocationPicker = ({
       </div>
 
       <div className="location-picker-hint">
-        <span>💡 Vous pouvez déplacer le marqueur ou cliquer sur la carte pour ajuster précisément la position.</span>
+        <span>Vous pouvez déplacer le marqueur ou cliquer sur la carte pour ajuster précisément la position.</span>
         {(latitude || longitude) && (
           <span className="location-picker-coords">
             {Number(currentLat).toFixed(4)}, {Number(currentLng).toFixed(4)}

@@ -1,3 +1,4 @@
+import DetailIcon from './DetailIcon';
 import React from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -29,10 +30,10 @@ const PropertyMap = ({ latitude, longitude, title }) => {
     return (
       <div className="property-details-section-card property-map-card">
         <h2 className="section-card-title">
-          <span>📍</span> Localisation du bien
+          <DetailIcon name="pin" /> Localisation du bien
         </h2>
         <div className="property-map-unavailable">
-          <div className="map-unavailable-icon">📍</div>
+          <div className="map-unavailable-icon"><DetailIcon name="pin" size={28} /></div>
           <p className="map-unavailable-title">Position non disponible</p>
           <span className="map-unavailable-hint">
             Les coordonnées GPS précises de ce bien n'ont pas encore été renseignées.
@@ -48,7 +49,7 @@ const PropertyMap = ({ latitude, longitude, title }) => {
     <div className="property-details-section-card property-map-card">
       <div className="property-map-header">
         <h2 className="section-card-title">
-          <span>📍</span> Localisation du bien
+          <DetailIcon name="pin" /> Localisation du bien
         </h2>
         <span className="property-map-coords-badge">
           {lat.toFixed(4)}°, {lng.toFixed(4)}°
@@ -70,7 +71,7 @@ const PropertyMap = ({ latitude, longitude, title }) => {
             <Popup>
               <div className="map-popup-body">
                 <strong>{title || 'Bien immobilier Urbanet'}</strong>
-                <p>📍 {lat.toFixed(4)}, {lng.toFixed(4)}</p>
+                <p>{lat.toFixed(4)}, {lng.toFixed(4)}</p>
               </div>
             </Popup>
           </Marker>

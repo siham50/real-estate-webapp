@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAllReportsAdmin, updateReportStatus } from '../../services/api';
+import UserAvatarContent from '../UserAvatarContent';
 
 const AdminReports = () => {
   const navigate = useNavigate();
@@ -219,7 +220,7 @@ const AdminReports = () => {
                           className="user-avatar-mini"
                           style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}
                         >
-                          !
+                          <UserAvatarContent user={reported} name={reportedDisplay} fallback="!" />
                         </div>
                         <div>
                           <span className="user-fullname">{reportedDisplay}</span>

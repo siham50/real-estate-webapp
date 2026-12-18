@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getUnreadConversationCount, searchPublicProfiles } from '../services/api';
 import AppSidebar from './layout/AppSidebar';
 import NotificationDropdown from './layout/NotificationDropdown';
+import UserAvatarContent from './UserAvatarContent';
 import { useLanguage } from '../context/LanguageContext';
 
 const Icon = ({ name }) => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -72,7 +73,7 @@ export default function Header() {
           {isLoggedIn && !isAdmin ? <div className="header-compact-actions">
             <NotificationDropdown />
             {isClient && <Link to="/client/favorites" className="header-round-action" aria-label={t('favorites')} title={t('favorites')}><Icon name="heart"/></Link>}
-            <Link to={isAgency ? '/profile/agency' : '/profile/client'} className="header-round-action header-profile-action" aria-label={t('profile')} title={t('profile')}><Icon name="profile"/></Link>
+            <Link to={isAgency ? '/profile/agency' : '/profile/client'} className="header-round-action header-profile-action" aria-label={t('profile')} title={t('profile')}><UserAvatarContent user={user} fallback={<Icon name="profile"/>}/></Link>
             <button type="button" className="header-round-action" aria-label={t('open')} aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Icon name="menu"/></button>
           </div> : isAdmin ? <Link to="/admin" className="urbanet-btn-outline">Administration</Link> : <>
             <button type="button" className="urbanet-btn-outline" onClick={() => navigate('/login')}>{t('login')}</button>
